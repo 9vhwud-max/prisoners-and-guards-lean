@@ -1,0 +1,540 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Diagonal folds, periodic Hall matchings and a sharp five-site obstruction},
+ pdfsubject={Regular Hall inequalities for square king graphs}}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad DIAGONAL FOLDS}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad XIII\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\newcommand{\ex}{E_*}
+\newcommand{\pr}{\Lambda}
+\newcommand{\HD}{D_*}
+\newcommand{\sg}{\delta}
+\newcommand{\sh}{\mathcal S}
+\newcommand{\nw}{T}
+\newcommand{\E}{E_{\rm reg}}
+\newcommand{\act}{R_{\rm a}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\del}{\delta}
+\newcommand{\occ}{\mathrm{occ}}
+\newcommand{\tp}{T}
+\newcommand{\ph}{\pi}
+\newcommand{\NE}{N_{\rm a}}
+\newcommand{\clash}{\mathcal X}
+\newcommand{\vect}{\mathbf e}
+\newcommand{\Add}{\mathcal E}
+\newcommand{\delh}{\mathcal H}
+\newcommand{\sqr}{\square}
+\newcommand{\old}{\mathrm P}
+\newcommand{\pluscell}{\color{sea}\mathrm A}
+\begin{document}
+
+\tagline{PRISONERS AND GUARDS\quad / \quad NOTE XIII}
+
+{\sffamily\huge\bfseries\color{ink} Diagonal folds, periodic Hall matchings\\[3pt]
+and a sharp five-site obstruction\par}
+\vspace{4pt}
+
+\lead{Question}When a finite square-board edit is repeated at diagonal
+pitch ten, several copies can delete the same prisoner. Does the saving
+always cover the insertions one must forgo to restore legality?
+
+\lead{Answer}No. Even on an active Hall cut with equality, one can have
+no repeated deletions and a strictly positive loss. We exhibit two such
+cuts on ordinary boards of side 120. Both have perfect active matchings
+on their requests. The counterexamples concern the proposed proof
+mechanism, \emph{not} regular Hall.
+
+\lead{A positive result}Fix the diagonal period $(10,10)$ and allow any
+half-width $w\ge0$. Outside $|x-y|\le w$ prescribe the corner template
+of the earlier notes. Among legal periodic configurations the largest
+population of the band in one period is precisely
+\[
+  \color{sea}
+  M(w)=
+  \begin{cases}
+  6,18,29,42 & w=0,1,2,3\text{ respectively},\\
+  12w+5 & w\ge4.
+  \end{cases}
+\]
+Moreover every such periodic configuration has a displacement-at-most-two
+injection of its added sites into its missing sites, commuting with the
+period. We derive this from the strict square bound in Note XII \src{2}.
+
+\lead{Local structure}For the fold of a finite edit, the minimum loss
+is the transversal number of a hypergraph whose edges have at most
+five vertices. The bound five is sharp, even for a legal source board
+with distinct insertion phases. Ordinary pair conflicts alone need not
+detect the obstruction.
+
+The unrestricted regular Hall question and the proposed linear coefficient
+$1/5$ for general squares remain open in this work.
+\code{Fold.Strip.exact_period; Fold.Strip.equivariant; Fold.Sharp.sharp}
+
+\newpage
+\topic{1}{The square and the diagonal template}
+
+Use zero-based coordinates $(x,y)$, column first. A prisoner must have
+at most half of its available king neighbours occupied \src{1}. On a
+full $3\times3$ window this means: if the centre is occupied, the
+closed window contains at most five prisoners. Write $P(f)$ for the
+population and $P_n$ for the square maximum. We use two prior results
+from this project, for $n\ge20$:
+\[
+ \begin{split}
+  5P(W_n)&=3n^2+n-c_{n\bmod20},\qquad c_{n\bmod20}\le34,\\
+  39520P_n &\le23712n^2+15805n+15934 .
+ \end{split}
+\]
+Here $W_n$ is the legal repaired reference. Subtracting gives the
+uniform budget
+\[
+                39520(P_n-P(W_n))\le7901n+284670.                  \tag{1}
+\]
+
+\lead{Template}Put $d=x-y$, $t=\min(x,y)$. For $|d|\le4$ the value
+$T(x,y)$ is bit $4+d$ (least significant bit numbered zero) of mask
+number $t\bmod10$ in the following zero-indexed list:
+\[
+     (223,288,255,458,21,511,160,415,373,170).
+\]
+For $|d|>4$ read entry $t\bmod5$ of
+$(1,0,1,b,b)$ with $b=1-(\max(x,y)\bmod2)$. Thus $T$ is invariant
+under translation by $\vect=(10,10)$. It agrees with the northwest
+part of $W_n$ where both coordinates $u$ satisfy $u\ge10$, $2u+50\le n$.
+For odd side length, all four reflected corner profiles agree in inward
+coordinates. These are the corner identities of Note IX.
+
+A northwest (NW) edit changes $W_n$ only where both coordinates satisfy
+$u\ge12$, $2u+54\le n$. The two extra cells of clearance allow us to
+compare entire king windows around its insertions. We do not assume
+the edited board legal unless explicitly stated.
+\code{CornerNormalTemplate.lean; Fold.Strip.template_law; Pressure.Trace.square_upper}
+
+\newpage
+\topic{2}{A signed accounting identity}
+
+For a binary NW edit $f$ let $E=f\setminus W_n$, $H=W_n\setminus f$.
+Identify sites modulo the period by
+\[
+                  \ph(x,y)=(x-y,\ y\bmod10).
+\]
+Two sites have equal phase precisely when their difference is an integer
+multiple of $\vect$. No insertion and deletion have the same phase:
+the template is constant on phases.
+
+\lead{Fold}Choose $R\subseteq E$ to retain. In the periodic template
+erase every phase in $\ph H$, and insert every phase in $\ph R$.
+Denote the resulting pattern by $U_R$. Call $R$ feasible if its phases
+are distinct and $U_R$ passes the interior rule. Only the nine centres
+around each retained representative need checking. Indeed all changed
+windows containing an insertion translate to such windows. Elsewhere
+the pattern is dominated by $T$. This local test is equivalent to
+legality of the entire lift, including all affected periods.
+
+Define the saving and loss, counting actual source sites, by
+\[
+    S=|H|-|\ph H|,\qquad L(R)=|E|-|R|.
+\]
+The saving credits each hole with a strictly deeper hole of the same
+phase, leaving just the deepest uncredited one per phase. The gain in
+one period for a feasible retention is exactly
+\[
+             |R|-|\ph H|=(|E|-|H|)+S-L(R).                       \tag{2}
+\]
+Distinctness is essential: an insertion on top of a previous copy is
+not a new site. In contrast, a repeated deletion is free.
+
+\lead{Theorem 1 (capacity)}Every feasible retention satisfies
+\[
+     \color{sea}|R|+S\le|H|,\qquad P(f)-P(W_n)\le L(R)-S.
+\]
+In particular, the original edit cannot be profitable if there exists
+a feasible choice losing at most $S$ sites. The converse fails.
+\code{Fold.phase_iff, strip_iff, capacity, price; FoldQuotient.lean}
+
+\newpage
+\topic{3}{Realization with two deletion collars}
+
+\lead{Proof of Theorem 1}For $k>2n$ take an odd target square of side
+$N=2n+1+20k$. In each of the four corners, use shifts $j\vect$,
+$0\le j<k$, in inward coordinates. At every shift erase all sites in
+$H$ and insert $R$ only for $n\le j<k-n$. Thus there are $n$ layers of
+deletions alone at each end. This avoids assuming that truncation of a
+legal periodic pattern remains legal.
+
+Different corners cannot interfere by the NW margins. The period and
+reflected reference identities place every insertion on an initially
+empty site. Distinct phases in $R$ preclude a second insertion at the
+same location. For $j\ge n$, each credited hole is already empty:
+if $a=p+t\vect$ is a deeper hole then the copy of $a$ at $j-t$ erased
+the image of $p$. Here $0<t<n$. No later insertion can refill it.
+
+\lead{Why the final board is legal}In a window meeting an insertion,
+pull back by its shift and corner reflection. Every projected deletion
+visible there is present in the stack: the necessary shift differs
+from the insertion shift by at most $n$, since the source site and
+the pulled-back site lie in the source square. The collars supply both
+directions. Thus the whole window is dominated by one window of $U_R$.
+Windows missing all insertions are dominated by the target reference.
+Intermediate arrays need only be binary.
+
+Writing $B$ for the final board and $A=|R|+S$, the count is
+\[
+        P(B)-P(W_N)\ \ge\ (4k-8n)A-4k|H|.
+\]
+If $A\ge|H|+1$, (1) would imply
+\[
+  158080k-39520\cdot8n A \le 158020k+7901(2n+1)+284670 .
+\]
+This fails for large $k$. The formal proof takes
+$k=39520\cdot8n A+7901(2n+1)+284671+2n$. \fin
+\code{Fold.vacant, saved, empty, profit, pattern_bound, realizes, capacity}
+
+\newpage
+\topic{4}{Exact optimum at every half-width}
+
+\lead{Theorem 2}Let $u$ be binary, invariant under $\vect$, and equal
+to $T$ outside $|x-y|\le w$. Require the closed window rule at every
+centre with positive coordinates. The maximum of
+\[
+ \sum_{\substack{12\le\min(x,y)<22\\ |x-y|\le w}}u(x,y)
+\]
+is $M(w)$ as on page 1, attained by $T$.
+
+\emph{Proof.} The region in the sum contains one representative of
+each phase in the band. Take $n=2w+100$ and replace the NW reference
+by $u$ just in this region. Each changed site satisfies the NW margins.
+The $E$ and $H$ of this edit have one representative per changed phase.
+Folding restores $u$; in particular all insertions can be retained
+and $S=0$. Theorem 1 gives $|E|\le |H|$. A single-period crop of $u$
+need not itself be a legal edit with the unmodified reference around it;
+the proof of capacity never needed that assumption.
+
+It remains to count $T$. Its legality follows by translating any fixed
+window to the interior of a sufficiently large $W_n$. Directly reading
+the nine central diagonals of the masks in Section 1 gives
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Half-width $w$&0&1&2&3&4\\
+\midrule
+Number of sites&10&30&50&70&90\\
+Template population&6&18&29&42&53\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each new signed diagonal at $|d|\ge5$ contains six occupied sites
+in ten successive values of $t$. The two full residues contribute
+four, and the last two residues contribute one apiece by alternation.
+The recurrence adds twelve per increase in $w$ above four. \fin
+
+This is an exact extremum for the fixed period and prescribed exterior,
+not for strips with free edges, longer periods, or unrestricted squares.
+\code{Fold.Strip.population_balance, upper, formula, exact_period}
+
+\newpage
+\topic{5}{From a quotient to a site-by-site matching}
+
+\lead{Theorem 3}Under Theorem 2's hypotheses, each added site $p$ with
+both coordinates at least two can be assigned a distinct missing site
+$F(p)$ with
+\[
+ \|p-F(p)\|_\infty\le2,\qquad F(p+j\vect)=F(p)+j\vect\quad(j\ge0).
+\]
+Here additions and holes are relative to $T$. Depth two in the domain
+simply keeps all displacements inside the natural quadrant.
+
+\lead{Quotient Hall inequality}More generally consider a feasible retention
+$R$ as in Theorem 1. Represent every deletion phase by its deepest member
+of $H$. Link $a\in R$ to such a representative $b$ when some $q$ within
+two of $a$ has $\ph q=\ph b$. For any $D\subseteq R$, keep just $D$
+and erase only the deletion phases linked to $D$.
+
+This smaller fold remains legal. First remove $R\setminus D$; then restore
+the unlinked deletion phases. Within distance two of each remaining
+insertion, no restoration has changed the pattern. Every window not
+meeting an insertion is dominated by $T$. The same transformation is a
+finite edit before folding, so Theorem 1 gives
+\[
+                      |D|\le|\{\text{deletion phases linked to } D\}|.
+\]
+Hall's theorem \src{3} gives a simultaneous choice $b(a)$ of different
+phases, not just different representatives.
+
+\lead{Lifting}Apply this to the edit in Section 4. For each insertion
+representative $a$ fix $q(a)$ witnessing its link. For an actual added
+site $p$ of phase $\ph a$ set $F(p)=p+q(a)-a$. Its image is a hole by
+periodicity. Equal images have equal phases, so the matching first forces
+equal representatives. The common displacement then forces equal source
+sites. The shift identity follows from the same definition. \fin
+
+On a nonperiodic board the chosen translated hole need not actually be
+absent. That is exactly why a quotient match is not general regular Hall.
+\code{Fold.bank_inj, local_cut, phase_matching; Fold.Strip.quotient, equivariant}
+
+\newpage
+\topic{6}{The price of a finite Hall cut}
+
+In the square put $\ell(x)=\min(x,n-1-x)$. The regular requests of a
+legal board $f$ are the sites of $f\setminus W_n$ whose two depths
+$\ell(x),\ell(y)$ satisfy $12\le u$ and $2u+54\le n$. Regular Hall
+asks for an injection into $W_n\setminus f$ of distance at most two.
+
+\lead{Active relation}An active edge has an occupied overfull centre
+in $f\cup W_n$ whose closed king window contains both endpoints.
+A centre missing from $W_n$ must itself be the request; a centre missing
+from $f$ must be the hole. These edges have length at most two.
+For a chosen set $Q$ of requests, let $\NE(Q)$ be its active neighbours.
+
+\lead{Theorem 4}Prune to $Q$ and $\NE(Q)$ and normalize the edit into
+one NW corner as in Notes IX--XII. For every feasible retention of this
+specific edit,
+\[
+     \color{sea}|Q|+S\ \le\ |\NE(Q)|+L(R).                         \tag{3}
+\]
+\emph{Proof.} Pruning leaves a legal board. Any failure would see both a
+kept request and a restored hole because the two source boards are legal.
+Choosing a changed centre as its own endpoint would witness an active
+edge to a restored hole. The normalized board preserves the gain
+$|Q|-|\NE(Q)|$; apply Theorem 1. \fin
+
+Thus any uniform bound $L(R)-S\le d$ attainable separately on every
+subcut yields a matching missing at most $d$ requests. A minimal
+deficient set has deficiency one, so every feasible choice on its
+packed edit must lose at least $S+1$ insertions. Conversely, to exclude
+minimal violations it would suffice to pay the loss on such circuits.
+The reverse implication of \file{FoldHall.regular_iff} in the direction
+from universal Hall to certificates on circuits is vacuous: universal
+Hall precludes the circuits. It does not give certificates on all cuts.
+
+When $Q$ changes, so can its holes and its savings. A single computation
+for the full set is not a certificate for all subsets.
+\code{RigidCut.FoldHall.signed, active_defect, subset_matching, violation, regular}
+
+\newpage
+\topic{7}{Two counterexamples to full compensation}
+
+\lead{Four requests}Start with $W_{120}$. Insert the first row of the table
+and delete the second. Columns give an explicit active matching.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Request&$(16,23)$&$(16,25)$&$(26,29)$&$(26,31)$\\
+Hole&$(15,24)$&$(17,24)$&$(25,30)$&$(27,30)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All four deletion phases are different: $S=0$. Folding brings $(26,31)$
+to $(16,21)$, near $(16,23)$. At the occupied centre $(15,22)$
+the folded closed window is
+\[
+ \begin{array}{ccc}
+  \cdot&\old&\pluscell\\
+  \old&\old&\cdot\\
+  \cdot&\old&\pluscell
+ \end{array}
+ \qquad
+ \begin{array}{l}
+    \old:\ \text{original prisoner}\\
+    \pluscell:\ \text{inserted phase}\\
+    \cdot:\ \text{vacancy}
+ \end{array}
+\]
+There are six prisoners including the centre. Omitting $(16,23)$
+restores the whole periodic pattern. Thus $\min L=1>S$.
+
+\lead{Ten requests}The second example includes six of the marked requests
+of Note IX. Read the following two lists in corresponding order for a
+matching:
+\[
+\begin{array}{l}
+ E:\ (16,19),(16,21),(29,21),(31,21),(25,24),\\
+ \phantom{E:\ }(27,24),(28,24),(29,24),(28,26),(26,27);\\
+ H:\ (15,20),(17,20),(30,20),(30,22),(25,26),\\
+ \phantom{H:\ }(26,23),(28,23),(29,25),(28,25),(27,26).
+\end{array}
+\]
+The same six-site overload occurs at $(25,28)$; dropping $(26,27)$
+suffices. Again $\min L=1>S=0$. Both original boards are legal; every
+hole is active. Packing these NW edits just adds $(20,20)$, preserving
+phases. Lean rules out zero-budget coverage even after pruning and
+packing. The sites still match on the original boards.
+\code{FoldExample.small_not_covered, marked_not_covered; scripts/fold_example.py}
+
+\newpage
+\topic{8}{Exact loss and a sharp rank bound}
+
+\lead{A positive control}On $W_{120}$ add $(14,15),(24,23)$ and delete
+$(14,14),(14,16),(24,22),(24,24)$. The first and last deletion
+have the same phase, so $S=1$. The full fold overloads $(13,14)$;
+omitting $(24,23)$ suffices. Here $\min L=S=1$. Both the source and
+the repaired fold have net gain $-2$.
+
+\lead{Theorem 5}Fix all deletions of a NW edit. On the original insertion
+set take as hyperedges the inclusion-minimal infeasible subsets. These
+edges have size at most five. The least possible loss equals the least
+size of a set meeting every edge.
+
+\emph{Proof.} Feasibility is hereditary: removing insertions preserves
+uniqueness and can only decrease occupancy. Repeated phases already give
+two-site obstructions. Otherwise a failure of the interior rule is
+witnessed by an occupied centre and five occupied neighbours.
+For a binary board in general that gives six positions.
+
+For this particular template every full closed king window contains
+\emph{at least four} original prisoners. For absolute centre offset at
+most six this is checked for both signs and the ten phases. At offsets
+at least seven the window is entirely in one stripe and only the parity
+of the larger coordinate matters once the smaller coordinate is fixed
+modulo ten. The finite checks are in \file{FoldFloor.lean}.
+
+Consequently there are at most five originally vacant sites in a window.
+For each such site occupied by the fold, retain one source insertion
+forcing it. The original occupied sites of the window are fixed by the
+deletion phases. The failure therefore persists with at most five
+insertions. Conversely an infeasible subset prevents every superset
+from being feasible. The discarded set must and need only meet all
+minimal obstructions. A minimum exists since the empty retention
+is feasible. \fin
+\code{Fold.floor_four, five_slots, five_block, rank_five, attainment}
+
+\newpage
+\topic{9}{Five sites really are necessary}
+
+On $W_{120}$ take the following five additions and eight deletions:
+\[
+ \begin{array}{ll}
+ E:&(18,14),(26,24),(27,24),(26,26),(28,26),\\
+ H:&(18,13),(19,15),(26,23),(27,23),\\
+   & (26,25),(28,25),(25,26),(27,26).
+ \end{array}
+\]
+All five requests are marked. All eight holes are active and have distinct
+phases. An active matching in the stated request order uses
+$(18,13),(26,23),(27,23),(26,25),(28,25)$.
+
+The upper-right insertion in the following window is already present in
+the source near $(17,15)$. The other four arrive from one period deeper.
+The central prisoner survives:
+\[
+ \begin{array}{ccc}
+  \cdot&\cdot&\cdot\\
+  \old&\old&\old\\
+  \cdot&\old&\cdot
+ \end{array}
+ \quad\xrightarrow{\ \text{fold all five}\ }\quad
+ \begin{array}{ccc}
+  \pluscell&\pluscell&\pluscell\\
+  \cdot&\old&\cdot\\
+  \pluscell&\cdot&\pluscell
+ \end{array}.
+\]
+Checking all five single omissions shows that each restores the entire
+periodic lift, not merely the displayed window. By monotonicity every
+proper subset is feasible. Hence the unique minimal obstruction here
+has size five. A complete test based only on infeasible pairs, triples
+or quadruples would miss it.
+
+\lead{A separate packing consequence}Join additions if one lies within
+two of a positive diagonal translate of the other. This geometric
+graph overestimates actual conflicts. Removing any vertex cover leaves
+a feasible retention by the source-window comparison. For a legal NW
+edit of positive gain $\Delta$, Theorem 1 forces every such cover to
+have size at least $\Delta+S$. The endpoints of a maximal matching cover
+the graph, so there are at least $\lceil(\Delta+S)/2\rceil$ disjoint
+geometric clashes. Their existence alone does not imply overload.
+\code{Fold.Sharp.exact_test, sharp; Fold.cover_lower, disjoint_clashes}
+
+\newpage
+\topic{10}{Verification and scope}
+
+\lead{Reproduce}At the repository root with the pinned toolchain:
+\begin{quote}\ttfamily\small
+lake build\\
+lake env lean scripts/Audit.lean\\
+python -B scripts/verify.py\\
+python -B scripts/fold\_loss.py\\
+python -B scripts/fold\_loss.py --example sharp --conflicts
+\end{quote}
+The audit covers 838 declarations. Of these, 490 depend on native
+evaluation; none depend on \file{sorryAx}. The rank-five example and
+the three other board checks use native evaluation. The standalone
+Python search is an independent implementation, not a proof oracle.
+
+\lead{Loss solver}The program accepts a square and an optional subset of
+regular requests. It recomputes active neighbours using the full original
+union. It charges forced duplicates first, keeps one representative per
+addition phase, then solves the remaining minimum hitting-set problem by
+branching on an uncovered edge. It verifies the returned periodic lift
+directly. Resource limits report failure rather than a partial optimum.
+
+\lead{What is unresolved}No general finite Hall violation is exhibited.
+The two negative tests have equality, not deficiency. Any general proof
+by cancellation must distinguish actual deficient circuits from these
+tight cuts or allow a more flexible rearrangement than a single fold.
+The unrestricted square coefficient remains bounded as in Note XII;
+the separate near-optimizer condition has not been eliminated.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, Notes V--XII, especially
+\file{paper/pressure.pdf}. The inherited density tables credit
+J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean};
+see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

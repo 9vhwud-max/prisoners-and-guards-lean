@@ -1,0 +1,750 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Minimal Hall violations and the two-request restoration law},
+ pdfsubject={Regular Hall inequalities for square king graphs}}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad MINIMAL CUTS}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad XV\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\newcommand{\ex}{E_*}
+\newcommand{\pr}{\Lambda}
+\newcommand{\HD}{D_*}
+\newcommand{\sg}{\delta}
+\newcommand{\sh}{\mathcal S}
+\newcommand{\nw}{T}
+\newcommand{\E}{E_{\rm reg}}
+\newcommand{\act}{R_{\rm a}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\del}{\delta}
+\newcommand{\occ}{\mathrm{occ}}
+\newcommand{\tp}{T}
+\newcommand{\ph}{\pi}
+\newcommand{\NE}{N_{\rm a}}
+\newcommand{\clash}{\mathcal X}
+\newcommand{\vect}{\mathbf e}
+\newcommand{\Add}{\mathcal E}
+\newcommand{\delh}{\mathcal H}
+\newcommand{\sqr}{\square}
+\newcommand{\old}{\mathrm P}
+\newcommand{\pluscell}{\color{sea}\mathrm A}
+\newcommand{\gain}{\mathop{\rm gain}}
+\newcommand{\cost}{\mathop{\rm cost}}
+\newcommand{\free}{\mathop{\rm Free}}
+\newcommand{\parA}{\textcolor{sea}{\mathbf{+}}}
+\newcommand{\parD}[1]{\textcolor{cross}{\mathbf{#1}}}
+\begin{document}
+\tagline{PRISONERS AND GUARDS\quad / \quad NOTE XV}
+
+{\sffamily\huge\bfseries\color{ink} Minimal Hall violations and the\\[3pt]
+two-request restoration law\par}
+\vspace{6pt}
+
+\lead{Abstract}A minimal deficient set of requests has exactly one
+more member than its neighbourhood. We use this identity in two ways:
+to count the cost of an alternating search front exactly, and to
+locate the last step of a possible first population gain. The latter
+uses a new local recovery theorem for the northwest template.
+
+\begin{center}
+\setlength{\fboxsep}{10pt}
+\colorbox{stone}{\begin{minipage}{.91\linewidth}
+\textbf{\color{sea}Restoration law.}
+In every legal northwest edit with at least one deletion, some
+deleted site can be restored by withdrawing at most two insertions.
+It can be found within distance two of a specified end of the first
+deletion diagonal. Both twos are necessary.
+\end{minipage}}
+\end{center}
+
+At the first winning deletion budget the gain is therefore exactly
+one, even without minimizing the number of insertions. We prove
+that failure of regular Hall is equivalent to the existence of a
+\emph{saturated tie} admitting a two-for-one replacement. The tie
+has at least six deletions. Each proposed new site fails by itself
+before the common old site is removed.
+
+On arbitrary legal squares, any seven regular requests have distinct
+active payments. Every cut of at most four requests containing a
+marked site has a spare payment. Five requests can tie: we give a
+legal example and its exact costs for all 32 reversal sets. Only a
+complete reversal can break even.
+
+\lead{Status}Neither the existence nor the impossibility of the
+saturated replacement is established. The examples disprove stronger
+local statements, not regular Hall. The unrestricted linear
+coefficient remains open here.
+
+\code{Cost.Twin.two_near; Cost.switch_iff; Split.match_seven; Cost.Five.prices}
+
+\newpage
+\topic{1}{The board and the two graphs}
+
+Coordinates are zero based, column first. Write $P(f)$ for the
+number of prisoners on a square board $f$. At an occupied site
+at most half of the available king neighbours can be prisoners
+\src{1}. At an interior occupied centre this is a cap of five on
+the closed $3\times3$ window. Empty centres impose no constraint.
+All distances are in the maximum norm.
+
+For $n\ge20$ let $W=W_n$ be the repaired reference of the previous
+notes \src{2}. Write $E=f\setminus W$ and $H=W\setminus f$ for the
+insertions and holes. Thus
+\[
+             P(f)-P(W)=|E|-|H|.
+\]
+A regular request is an insertion for which both coordinate depths
+$u=\min(i,n-1-i)$ satisfy $12\le u$ and $2u+54\le n$.
+Regular Hall asks whether on \emph{every} legal square all such
+requests inject into holes at distance at most two.
+
+\lead{Active graph}Use the smaller relation $p\sim q$ if some
+centre $z$ sees both $p,q$ in its closed window, is occupied and
+overloaded in $f\cup W$, and satisfies
+\[
+ (z\in W\text{ or }z=p),\qquad (z\in f\text{ or }z=q).
+\]
+Overload here uses the actual clipped degree. Write $N(Q)$ for
+the active neighbours of a set $Q$ of requests. An illegal reversal
+would exhibit such an incidence between a retained request and a
+restored hole. Consequently retaining just $Q$ and $N(Q)$ gives a
+legal edit. This statement uses edges computed \emph{before} pruning.
+
+\lead{Packing}One can reflect the four quadrants and place the
+resulting patches in separated diagonal intervals of a larger
+northwest (NW) board \src{2}. Every changed coordinate $u$ itself
+then satisfies $12\le u$ and $2u+54\le n$. Packing preserves all
+$|Q|$ insertions and uses at most $|N(Q)|$ holes. The previous
+universal equivalence identifies failure of regular Hall with a
+positive NW edit at some order divisible by 20. It does not
+identify the two graphs on an individual board.
+
+\code{RigidCut.safe_undo; RigidCut.active_iff; Layer.demand_length; regular_iff_nw}
+
+\newpage
+\topic{2}{Why a deficit of one matters}
+
+A \emph{circuit} is an inclusion-minimal deficient request set $X$.
+Restrict the right shore to $Y=N(X)$. Deleting any one request
+leaves a matchable set by Hall's theorem \src{3}. Hence
+\[
+ |X|=|Y|+1,\qquad
+ |N^{-1}(J)|\ge |J|+1\quad(\varnothing\ne J\subseteq Y).
+\]
+For the second assertion apply Hall to the proper subset
+$X\setminus N^{-1}(J)$, which can only use $Y\setminus J$.
+In particular every hole is shared.
+
+\lead{A tree with one label per hole}Fix a root $r\in X$ and
+any matching $M$ missing just $r$. It bijects $X\setminus\{r\}$
+with $Y$. Put an arc $z\to x$ whenever $z$ is adjacent to $M(x)$
+in the graph. All vertices are reachable from $r$: the neighbourhood
+of the reachable set consists precisely of the labels of its
+nonroot vertices, so that set is deficient. Minimality forces it
+to be all of $X$.
+
+Let $d$ be the shortest directed distance from $r$. For every
+$x\ne r$ choose a predecessor of depth $d(x)-1$. The two incidences
+of $M(x)$ with $x$ and that predecessor suffice. The chosen edges
+give a rooted tree after contracting labels; along the unique root
+path one can shift payments to miss any desired vertex. Thus even
+this sparse relation is a circuit and satisfies strict reverse
+expansion. Removing a retained incidence destroys that expansion
+on a singleton label.
+
+\lead{Scope of sparsification}This is a matching certificate.
+Discarded edges need not be irrelevant to occupancy. We use the
+\emph{full} active relation for legal pruning and the next identities.
+A circuit on a subcut can be studied on its restricted shores.
+For geometric conclusions we specify explicitly when the full edit
+must be minimal.
+
+\code{Hall.Circuit.tree; Hall.CircuitTree.of_route; Hall.CircuitTree.reroute}
+\code{Hall.CircuitTree.circuit; Hall.CircuitTree.reverse; Hall.CircuitTree.minimal}
+
+\newpage
+\topic{3}{The exact cost of an alternating front}
+
+Write $B_i=\{x:d(x)\le i\}$, $S_i=\{x:d(x)=i\}$.
+Shortest paths and the chosen predecessors give both inclusions in
+\[
+ N(B_i)=M(B_{i+1}\setminus\{r\}),\qquad
+ |N(B_i)|-|B_i|=|S_{i+1}|-1.
+\]
+Indeed any incidence with a vertex of $B_i$ places the owner of
+the label at distance at most $i+1$, and every such owner has a
+predecessor in $B_i$. In the active graph of a full NW circuit
+this is exactly the population loss of the legal pruned edit. A
+front of size one produces a tie, not a gain.
+
+\lead{A second, smaller front}Let $J=Y\setminus N(B_i)$ and put
+$R=S_{i+1}\cap N^{-1}(J)$. Each label in $J$ belongs to a vertex
+of depth at least $i+2$ and conversely. Hence
+\[
+ N^{-1}(J)=(X\setminus B_{i+1})\ \dot\cup\ R,\qquad
+ |N^{-1}(J)|=|J|+|R|.
+\]
+Every vertex in $S_{i+1}\setminus R$ can be included without
+changing the hole set. Pruning to this enlarged prefix has loss
+$|R|-1$. When $J\ne\varnothing$, strict reverse expansion gives
+$|R|\ge1$. These identities distinguish a wide initial search
+front from the part of it that actually reaches unused holes.
+
+\lead{Canonical boards}At a fixed admissible order, choose a
+positive NW edit minimizing $|E|+|H|$, if one exists. Call it
+canonical. It gains exactly one (otherwise drop a request), and a
+legal reversal of any nonempty $J\subseteq H$ must drop at least
+$|J|+1$ requests. All holes are active and the whole edit is an
+active circuit. Thus the preceding formulas apply without assuming
+that an arbitrary pruned graph is unchanged by pruning.
+
+\code{Hall.CircuitTree.frontier; Hall.CircuitTree.reverse_frontier}
+\code{TreeBoard.prefix_loss; TreeBoard.saturated_loss; Canonical.active_tree}
+
+\newpage
+\topic{4}{Strict expansion up to four requests}
+
+To specify the marked sites, let $d$ be the signed difference of
+the two depths and $t$ the smaller packed coordinate modulo ten.
+For $d=-2,\ldots,7$ test bit $t$ (low bit first) of the corresponding
+entry in
+\[
+ (72,80,72,153,722,274,597,338,586,258).
+\]
+All other types are unmarked. The earlier wing reduction proves
+Hall for entirely unmarked active cuts. Thus every circuit contains
+a mark. There are 33 possible marked types.
+
+\lead{Theorem}Every nonempty cut has at least two active holes.
+When $|Q|\le4$ and $Q$ contains a mark, $|N(Q)|\ge |Q|+1$.
+If $Q$ lies in a circuit, at least two of its holes also serve the
+complement: the complementary proper cut has at least its own
+cardinality in neighbours, and the full circuit has deficit one.
+For an all-marked set of at most four requests, an arbitrary
+hole can be excluded from the matching. For a mixed set one must
+check the unmarked subcuts after the exclusion.
+
+\lead{Proof of the local step}Pack the pruned board. A single
+insertion cannot be made legal by at most one deletion: test each
+of the 25 possible deletion locations in its radius-two box.
+A deletion outside cannot affect these windows. Ten phases, twelve
+gap representatives and both orientations suffice, by the stripe
+parity outside the central band.
+
+For the marked assertion suppose $|N(Q)|\le |Q|\le4$. Start at a
+marked insertion. An overloaded occupied window requires another
+actual deletion within it. When the known deletions outnumber the
+known insertions, another insertion is required. The search uses
+the packed support and tests the radius-two neighbourhood of the
+known holes (the next page gives the justification). At equality
+it may \emph{not} demand another insertion. All 33 roots close by
+the fourth deletion budget. This is not a test restricted to one $n$.
+
+\code{CircuitBlock.two_active; CircuitBlock.strict_four; CircuitBlock.two_ports}
+\code{CircuitBlock.restore_marked; CircuitBlock.avoid_one}
+
+\newpage
+\topic{5}{Seven simultaneous payments}
+
+The earlier six-payment theorem rules out a deficient active cut
+with fewer than six active holes. In the small packed board on
+page 5 this gives Hall on every complement: requests outside the
+known peer set use only the remaining holes. As there are at least
+as many insertions as holes, $j$ known holes require at least $j$
+peers. This proves the non-strict search rule used there.
+
+\lead{Stronger rule for a circuit}Here $j>0$ holes require
+\emph{more than} $j$ peers. This implication for separated sets
+survives packing a pruned circuit; it uses reverse expansion in the
+source, not minimality of the packed board. Previously six active
+holes were forced within distance 14 of each marked request in a
+circuit. We now obtain seven within distance 18.
+
+Suppose not. In packed coordinates there are exactly six such
+holes in the inner square and none in the extra four layers.
+Start with the marked site, maintain partial additions $A$ and
+deletions $D$, and use the following rules.
+\begin{enumerate}
+\item For the most recent addition $a$, if its present neighbour
+load plus $|D|$ exceeds $4+6$, reject. It must stay occupied;
+each new hole reduces its load by at most one. Otherwise an
+overloaded occupied centre seeing $a$ forces a fresh deletion
+in that window, including possibly the centre.
+\item If no such overload remains, choose a singleton of $D$
+with at most one known peer if available; otherwise try $D$.
+If the selected nonempty set has at most its size in known peers,
+branch over new peers in its radius-two neighbourhood.
+\end{enumerate}
+Each peer is within 16 of the root; each new hole is within 18,
+hence within 14 by the gap. This also justifies the load cutoff.
+Failing to find a rule or exhausting depth returns \emph{inconclusive}.
+
+\code{Split.load_step; Split.bound; Split.first_real; Split.refute; Split.upgrade}
+
+\newpage
+\topic{6}{Exclusion and translated collisions}
+
+\lead{Disjoint branching}Order the candidates in each branch.
+A child commits to the first actual change and forbids all
+earlier candidates of the same sign. A genuine completion follows
+one child by the first-element principle. Neither rechecking every
+centre nor remembering a particular matching is needed for soundness.
+The Lean check closes at fuel 13 on the 33 roots. Shifting a root
+to the sample by a multiple of $(10,10)$ preserves the template.
+At distance 18 the quadrant intervals in the packing are still
+disjoint, so the resulting seven neighbours pull back to seven
+distinct active holes of the original circuit.
+
+\lead{Theorem}Every deficient active cut contains at least eight
+requests and at least seven active holes. Indeed it contains a
+circuit; that circuit has a mark. Applying the same result to every
+subcut proves simultaneous matching for any seven requests.
+A canonical edit changes at least 15 cells. In the square error
+estimate one can now charge only the previously charged requests
+also passing the seven-within-18 test, by discarding all such
+requests and using Hall on the remainder.
+
+\lead{Return to the folding question}In a canonical edit suppose
+$q$ is within two of $p+(10t,10t)$, $t\ge1$. The six-edges-per-period
+bound of Note XIV implies $d(q)\ge3t$ in a tree rooted at $p$.
+If $p$ is marked, the front has width at least two whenever
+$|B_i|\le4$. Hence $|B_1|\ge3$, $|B_2|\ge5$, and $|B_i|\ge i+3$
+for $2\le i\le d(q)$. If also $q$ is marked and $t\ge2$, independent
+trees at the two ends have disjoint balls of radii $3t-3$ and 2,
+forcing $|E|\ge3t+5$.
+
+If $p$ is marked and $|B_{3t}|<6t+1$, at the first missed growth
+target $|B_i|\ge2i+1$ the new front is a singleton. The preceding
+prefix is a legal tie with $5\le |B_{i-1}|\le2(i-1)+1$.
+
+\code{Split.seven_local; Split.match_seven; Split.area_price; TreeBoard.marked_tie}
+\code{TreeBoard.disjoint_balls; TreeBoard.marked_clash; TreeBoard.both_marked}
+
+\newpage
+\topic{7}{A tie that cannot be undone in parts}
+
+The following edit of $W_{140}$ has five requests, three marked.
+Letters label old occupied sites to be deleted. Pluses are new
+prisoners. Dots are unchanged blanks and P denotes unchanged
+prisoners. The coordinate axes refer to the original square.
+
+\begin{center}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{r|cccccccc}
+$y\backslash x$ & 36&37&38&39&40&41&42&43\\ \hline
+29&P&.&P&.&P&.&P&.\\
+30&P&P&P&P&$\parD a$&P&P&P\\
+31&.&.&.&$\parA$&.&$\parA$&.&.\\
+32&.&P&P&P&$\parD b$&P&P&P\\
+33&P&P&$\parD c$&.&P&.&P&.\\
+34&.&.&$\parA$&$\parA$&P&.&P&.\\
+35&P&P&$\parD d$&$\parD e$&P&P&P&P\\
+36&.&P&$\parA$&P&.&.&.&.\\
+37&.&P&.&.&P&P&P&P\\
+\end{tabular}
+\end{center}
+
+The full active neighbourhood is exactly $\{a,b,c,d,e\}$. For
+$J$ among these holes, let $\cost(J)$ be the minimum number of
+the five insertions withdrawn to restore exactly $J$ legally.
+All other bits stay fixed.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+$|J|$ & Lower price and where attained & Other sets\\
+\midrule
+0 & 0 & ---\\
+1 & 2 on $a,d,e$ & 3\\
+2 & 3 on $ab,de$ & 4\\
+3 & 4 if both or neither of $a,b$ belong to $J$ & 5\\
+4 & 5 everywhere & ---\\
+5 & 5 & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The checker tests the $32\times32$ choices of the two subsets;
+an overload must see a restored site. Every proper nonempty $J$
+costs more than $|J|$. By safe reversal and complementation every
+proper nonempty request cut has surplus. The full cut ties. Without
+marks even a two-request cut can tie: add $(21,33),(21,35)$ and
+delete $(20,34),(22,34)$ on the same reference, as a separate edit.
+
+\code{CircuitBlock.sharp; CircuitBlock.unmarked_sharp; Cost.Five.prices; Cost.Five.proper}
+
+\newpage
+\topic{8}{Which hole should be restored?}
+
+In this and the following sections the edit is NW. No positivity,
+connectedness or minimality is assumed for the restoration theorem.
+A restoration of $q$ keeps every other hole and can withdraw a
+subset of insertions. Its price counts the withdrawn insertions.
+
+\lead{First attempt}Order holes by $(x+y,x)$. The first has
+price at most three. In its radius-four patch, keep the earlier
+old occupied cells and test each potential insertion in the inner
+radius-two patch individually. Actual insertions must pass by
+monotonicity. For every subset of candidates a finite table finds
+at most three to drop, covering every insertion within one of $q$
+and meeting every centre that sees both $q$ and a surviving
+insertion. At $q$ the reference bounds the load. At other
+affected centres the covering withdrawals cancel the new neighbour
+or empty the centre. This proves legality.
+
+\lead{A sharp obstruction}On $W_{120}$ use
+\[
+\begin{aligned}
+ E&=\{(24,20),(23,21),(24,21)\},\\
+ H&=\{(23,20),(25,20),(22,22),(23,22),(24,22)\}.
+\end{aligned}
+\]
+The unique first-diagonal hole $(23,20)$ sees four unchanged
+prisoners and all three insertions. Restoring it requires all three
+withdrawals, and they suffice. Every other hole is exactly two
+steps away. This example will also prove the necessity of radius
+two in the improved rule.
+
+\lead{Change of order}On the first antidiagonal $x+y=\min_H(x+y)$,
+let $l,r$ minimize and maximize $x$. If $l_x-l_y\le4$, take $l$
+and break ties towards smaller $x$. Otherwise take $r$ and break
+ties towards larger $x$; then $r_x-r_y\ge4$. We will not insist on
+restoring the chosen endpoint itself.
+
+\code{Cost.earliest_three; Cost.FirstSharp.exact_three; Cost.FirstSharp.radius_sharp}
+\code{Cost.Twin.ends; Cost.Twin.extreme}
+
+\newpage
+\topic{9}{The two-centre certificate}
+
+\lead{Theorem}If $H\ne\varnothing$, within distance two of the
+endpoint chosen on page 9 there is a hole restorable at cost at most
+two. The cost bound is sharp even on a tie by page 8.
+
+\lead{Template}For $|x-y|\le4$, use bit $4+x-y$ of mask
+\[
+ (223,288,255,458,21,511,160,415,373,170)_{\min(x,y)\bmod10}.
+\]
+For $y-x\ge5$ use the entry indexed by $x\bmod5$ in
+$(1,0,1,1-y\bmod2,1-y\bmod2)$; for $x-y\ge5$ transpose.
+Here $1-y\bmod2$ means $1-(y\bmod2)$. A radius-six sample needs
+only ten phases and gaps $0,\dots,18$. Gaps above 16 cannot
+enter the masked strip, so only their parity matters in a given
+orientation.
+
+\lead{Soundness}Start with earlier old occupied sites and no
+other commitments. Enumerate occupancies in the endpoint's
+radius-two square, keeping the hole empty. At a proposed insertion,
+a failed test on the partial board also fails on every extension
+retaining its occupied centre. Thus the actual patch survives. An
+early exit uses the covering argument of page 9 with two withdrawals.
+
+Otherwise test whether the endpoint can be restored, trying zero,
+one or two actual local insertions as withdrawals. If not, choose
+a second hole in the fixed square. Test \emph{every} surviving
+extension to its radius-two square without changing the overlap.
+For each extension find a repair of the second centre. A restoration
+can create overloads only within one of the restored site, so this
+test is sufficient. The two levels of quantification are essential:
+a neighbour must work for all extensions, but its withdrawals may
+depend on the extension.
+
+\code{Cost.Twin.verify; Cost.Twin.completion; Cost.Twin.verified; Cost.Twin.two_near}
+
+\newpage
+\topic{10}{From local tests to a cut bound}
+
+\lead{Boundary of the sample}A radius-two query about the second
+hole, with the screening windows of candidate sites, fits in the
+radius-six sample. The sample is the infinite template with the
+actual changes superposed. It need not agree everywhere with the
+finite board. A window meeting a change lies in the reference
+margin where the two descriptions agree; away from changes it
+passes by the infinite template law. This justifies screening even
+at the edge of the NW region.
+
+\lead{Deletion slope}Write $h=|H|$. For every $0\le m\le h$
+there is a legal NW subedit $u$, with both signs restricted to
+subsets of the original changes, such that
+\[
+                  |H_u|=m,\qquad P(f)\le P(u)+h-m.
+\]
+Indeed restoring one hole while withdrawing at most two requests
+loses at most one prisoner. Iterate, choosing the endpoint anew.
+This argument does not require the restored hole to remain the
+earliest hole.
+
+With $m=\min(6,h)$, $u$ cannot gain: all insertions are regular
+and a deficient cut would need seven holes. Consequently
+\[
+ P(f)-P(W)\le [h-6]_+,\qquad
+ \boxed{\quad |Q|\le b+[b-6]_+,\qquad b=|N(Q)|.\quad}
+\]
+The boxed inequality holds on \emph{arbitrary} legal squares:
+prune and pack $Q$, use the preceding estimate and monotonicity
+in the number of holes. In particular a deficit $s>0$ requires
+at least $6+s$ holes and $6+2s$ requests. A deficit of one is
+still possible numerically at $8/7$; the inequality does not
+assert the existence of that configuration.
+
+\code{Cost.Twin.passes; Cost.Twin.lift; Cost.peel; Cost.slope}
+\code{Cost.profile; Cost.cut_profile}
+
+\newpage
+\topic{11}{The first winning budget}
+
+Fix an order admitting a canonical edit $f$ and let $h=|H_f|$.
+This is a conditional analysis, not a claim that such an order
+exists. One has $|E_f|=h+1$ and $h\ge7$.
+
+\lead{A genuine minimum}Any winning NW edit on this square has at
+least $h$ holes and $h+1$ insertions. Otherwise thin it one
+insertion at a time to gain one without changing its holes, beating
+minimality of the symmetric difference. In particular even if
+the deletion catalogue is chosen afresh, the minimum cost of
+retaining exactly $E_f$ is $h$, and so is the minimum cost for
+$E_f\setminus\{p\}$ for each $p\in E_f$. The latter is attained by
+just withdrawing $p$; a cheaper completion would win with fewer
+than $h$ insertions.
+
+\lead{Uniform rank}For any NW edit $g$ with $h$ holes and gain $s$,
+every reversal of a nonempty hole set $J$ must withdraw at least
+$|J|+s$ requests. Otherwise the new edit wins with fewer holes.
+In particular $|N_g^{-1}(J)|\ge |J|+s$. Taking complements gives
+\[
+                |N_g(A)|\ge\min(h,|A|)\qquad(A\subseteq E_g).
+\]
+Indeed if $J=H_g\setminus N_g(A)$ is nonempty, the complement
+of $A$ pays for it. Hence every selection of at most $h$ insertions
+has an active matching on $g$.
+
+\lead{No double gain}The two-centre theorem applied to a singleton
+gives $s\le1$. Equality is equivalent to being canonical at this
+budget. At any budget $b$ the gain is at most $[b+1-h]_+$:
+below $h$ use minimality, and above $h$ use the deletion slope.
+This is a bound on all NW edits of this order, not just reversals
+of one winner.
+
+\code{Cost.lower; Cost.full_minimum; Cost.coatom; Cost.super_reverse}
+\code{Cost.super_matching; Cost.critical; Cost.beyond}
+
+\newpage
+\topic{12}{An equivalent three-site obstruction}
+
+A \emph{tie} $u$ is a legal NW edit with equally many insertions
+and holes. Call it \emph{saturated} if filling any single empty
+NW site is illegal, whether that site was empty or occupied in
+the reference.
+
+\lead{Switch theorem}Regular Hall fails if and only if the following
+objects exist on some square of order $n\ge20$ divisible by 20.
+\begin{enumerate}
+\item A saturated tie $u$ with at least six holes.
+\item A site $q$ occupied in both $u$ and $W$, and two distinct
+sites $a,b$ vacant in both, all in the NW region. Removing $q$ and
+inserting $a,b$ simultaneously is legal.
+\item For each $p=a,b$ there is a centre $z$ seeing both $p$ and
+$q$ which overloads when $p$ alone is inserted into $u$.
+Either $z=p$ or $z$ was occupied and tight in $u$.
+\end{enumerate}
+
+\lead{Proof}Choose a canonical edit $f$. Apply the two-centre
+theorem. The only possible price of the supplied restoration is
+two: a cheaper one leaves a smaller win. The result $u$ is a tie
+with $h-1\ge6$ holes. It is saturated since filling any one vacancy
+would give a win with at most $h-1$ holes. In particular each of
+the two withdrawn requests is blocked individually. Compare the
+failed insertion with the legal board obtained from $f$ by dropping
+the other request. The only additional occupied site on the failed
+side is $q$, so every witnessing overload sees it. This gives the
+stated geometry. Conversely the replacement gains exactly one and
+remains NW, contradicting NW stability. \fin
+
+The Lean formulation records $u$ as the exact reversal of the two
+insertions and one hole of the resulting board. The forward proof
+also locates $q$ within two of the selected extremal hole of that
+board. The unresolved step is to exclude such a switch, not to
+exclude all neutral edits.
+
+\code{Cost.saturate; Cost.Switch.win; Cost.pair_blocked; Cost.switch_near; Cost.switch_iff}
+
+\newpage
+\topic{13}{How many replacements can survive?}
+
+Call a vacant NW site \emph{free} if it was also vacant in $W$
+and can be inserted legally on its own. On a tie with $h$ holes
+every free insertion yields another canonical edit. On a shorter
+tie there are no free sites. At budget $h$ two distinct free sites
+on a tie cannot coexist after insertion, since that would give
+gain two. They are at distance at most two and have a concrete
+common witness: either one sees the other and already has four
+neighbours, or an occupied centre seeing both has three neighbours.
+
+\lead{A sharp colouring}Join template blanks of coordinates
+at least 12 at distance at most two. This infinite graph has
+chromatic number five. The upper certificate is the explicit
+$29\times10$ table in \file{CircuitCloudColor.lean}. The column
+is $\min(x,y)\bmod10$; use nine signed rows for $-4\le x-y\le4$
+and ten gap-residue rows for each of the two exteriors. Check the
+range and distinctness on radius-two boxes, reducing by the diagonal
+period and exterior residues. The lower certificate is the clique
+\[
+        (13,13),\ (13,15),\ (14,13),\ (14,15),\ (15,14).
+\]
+This is a clique of \emph{reference blanks}, not an assertion that
+these sites are simultaneously free in a critical tie.
+
+\lead{Packing free sites}At any NW board $g$ with $h$ holes,
+all free sites of one colour can be inserted together: no window
+sees two. Applying the first-budget bound to each colour yields
+\[
+            |\free(g)|\le 5\big(P(W)+1-P(g)\big).
+\]
+A canonical board has no free site. Upon withdrawing any of its
+requests, one obtains a tie with between one and five replacement
+choices, counting the original site.
+
+\code{Cost.Cloud.proper; Cost.Cloud.optimal; Cost.critical_cloud}
+\code{Cost.Tie.precise; Cost.alternatives; Cost.cloud_empty}
+
+\newpage
+\topic{14}{A missing site cuts five down to four}
+
+Consider a critical tie $g$ with $h$ holes. Suppose that restoring a
+nonempty set $J$ while withdrawing at most $|J|$ insertions is legal.
+The result must be a shorter tie: any strict saving would win.
+Every free site on $g$ now fails. Comparing with its old legal
+insertion shows that some restored site witnesses this failure.
+In particular every pairwise distance-greater-than-four set of
+free sites injects into $J$.
+
+\lead{The common-hole case}For $J=\{q\}$ every free site is
+within two of the same missing old site $q$. More generally this
+last condition alone implies at most four free sites. Indeed
+the free sites and $q$ fit together in a $3\times3$ box. At most
+five positions of any such box are template blanks. If all five
+were free, the template table supplies two nonadjacent blanks
+whose incompatibility requires the central site as a common
+occupied witness. At least one of the four old sites is missing,
+namely $q$. The central site is therefore either empty or has at
+most two neighbours inside its entire window. Neither option
+permits the three-neighbour witness of page 14.
+
+\lead{Application to the switch}For either withdrawn request $a$
+of the two-site repair, look at the critical tie $f\setminus\{a\}$.
+Restoring $q$ and withdrawing the other request is a legal
+one-for-one reversal. Thus at least two requests of every canonical
+edit have at most four replacement choices each, counting identity.
+These are two restrictions on the same edit, not bounds for
+different minimizers.
+
+\lead{Remaining question}Can a saturated tie on one fewer hole
+have the joint obstruction of page 13 while both critical ties
+satisfy these common-hole restrictions? The local restoration
+argument alone does not decide that question.
+
+\code{Cost.Move.hits; Cost.Move.packing; Cost.Move.common; Cost.four_near}
+\code{Cost.Move.four; Cost.pair_four; Cost.two_restricted}
+
+\newpage
+\topic{15}{Verification and scope}
+
+The entry point is \file{GuardStrips.lean}.
+The finite tests use \file{native_decide}; they are not
+independent of Lean's compiler and runtime. The executable checks
+below are independent replays, not axioms supplied to Lean.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Python check & Count\\
+\midrule
+Four-hole non-strict search, distinct states & 658,068\\
+Six-hole disjoint search, visits & 3,134,948\\
+Occupied endpoint types, both orders & 226\\
+First patches checked without cover shortcut & 335,417\\
+First patches needing a second hole & 53\\
+Second-patch tests in the chosen order & 24,391\\
+\bottomrule
+\end{tabular}
+\end{center}
+Counts depend on traversal and representation. In particular the
+Python endpoint census uses 380 signed phase/order cases; Lean
+also repeats gap zero in the transposed parameterization.
+
+{\small\ttfamily
+lake build\\
+lake env lean scripts/Audit.lean\\
+python -B scripts/circuit\_block.py --search\\
+python -B scripts/circuit.py\\
+python -B scripts/circuit\_twin.py\par}
+
+\lead{The square coefficient}The project's
+\file{SquareHall.fifth_iff_hall} also requires legal boards within
+$o(n)$ of optimality and within $o(n^2)$ changed sites of $W_n$.
+A proof of regular Hall alone would not discharge this second
+condition. We claim neither the full coefficient nor a counterexample
+to it here.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, Notes V--XIV, especially
+\file{paper/layers.pdf}. The inherited density tables credit
+J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean};
+see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

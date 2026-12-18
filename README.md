@@ -1,4 +1,233 @@
-# 囚犯与守卫：方板线性上界与正则 Hall 的对角平移判据
+# 囚犯与守卫：极小 Hall 违例与两点恢复定理
+
+**Prisoners and Guards · V15 — Minimal Hall violations and the two-request restoration law**
+
+[第十五篇论文（16 页 PDF）](paper/circuits.pdf) · [LaTeX](paper/circuits.tex) · [Lean 证明入口](GuardStrips/CircuitCloudMove.lean) · [公理审计](scripts/Audit.lean) · [独立局部核验](scripts/circuit_twin.py)
+
+**一般正则 Hall 若不成立，就一定有一种很具体的反例：一张与参考布局等量、不能在西北区单独加点的棋盘，删去一个旧点后，可以同时放入两个原本分别被阻塞的新点。反过来，找到这样的合法交换就能否定正则 Hall。** 这是[等价定理](GuardStrips/CircuitSlope.lean)，不是已经找到了反例。任意合法方板上的同时匹配保证也从 6 个正则请求提高到 **7 个**。
+
+## V15：怎么看这三个位置？
+
+棋盘坐标从 0 开始，先列后行，距离取切比雪夫距离。与修复布局 $W_n$ 比较，新增的囚犯称为新增点，删除的旧囚犯称为孔。正则请求是两个坐标深度 $u=\min(i,n-1-i)$ 都满足 $12\le u$、$2u+54\le n$ 的新增点。西北区（NW）对两个坐标本身施加同样的界。正则 Hall 要求对每张合法方板，把所有正则请求一一匹配到距离至多 2 的不同孔。项目还研究[活跃边](GuardStrips/RigidCutActive.lean)：两端必须共同影响一个可能超载的窗口。它比普通距离关系更严格。
+
+[三点交换的精确定义](GuardStrips/CircuitSwitch.lean)限定 $n\ge20$ 且 $20\mid n$，编辑只发生在 NW。起点是一张合法等量板：新增点数与删孔数相同，至少删了 6 孔，且在 NW 任何空位单独加点都会违法。只改变三处：
+
+1. 删掉一个在等量板和 $W_n$ 上都被占据的点 $q$。
+2. 同时填入两个在两板上都空着的点 $a,b$，结果合法。
+3. 在原等量板上单独插入 $a$ 或 $b$ 时，各有一个超载窗口同时看见该点和 $q$，所以两点都离 $q$ 至多 2 步。
+
+为什么能从任意反例压缩到这里？先用既有裁剪与打包定理取得 NW 正增益编辑，再选改动总数最小的一个。它的新增点恰比孔多一个。根据下面的恢复定理，有一孔能用至多两个新增点恢复；若代价小于二，就能得到更小的正增益编辑。因此恰好撤回两点，得到等量板。若这张板还能在 NW 单独加点，就会以更少孔获利，与[最小费用定理](GuardStrips/CircuitCost.lean)矛盾。
+
+## V15：恢复一孔最多撤掉两点，两个常数都最优
+
+[两点恢复定理](GuardStrips/CircuitTwin.lean)不要求正增益或极小性。对任一合法 NW 编辑，只要有孔，就选 $x+y$ 最小的删孔对角线。若最左端满足 $x-y\le4$ 就取最左端，否则取最右端。在所选端点的**半径 2 内**一定能找到一个孔，恢复它只需撤掉**至多 2 个**新增点，其余孔不变。
+
+- [120 阶反例](GuardStrips/CircuitRadius.lean)：首条删孔对角线上只有 $(23,20)$，恢复它恰需三点，其他孔离它均为 2。半径不能减到 1。
+- [140 阶等量例](GuardStrips/CircuitPrices.lean)：下列五孔逐个恢复的最低代价依次为 $2,3,3,2,2$。代价上界不能减到 1。
+
+~~~text
++ (39,31) (41,31) (38,34) (39,34) (38,36)
+- (40,30) (40,32) (38,33) (38,35) (39,35)
+~~~
+
+更强的是，这张 140 阶板上，恢复任意非空真子集 $J$ 都必须撤掉至少 $|J|+1$ 个新增点。只有恢复全部五孔才能打平。论文第 8 页列出全部 32 个子集的精确费用。**这个例子有完整匹配**，否定的是“总能通过一次局部等价恢复继续缩小”的想法。
+
+## V15：极小违例集上的匹配与占用
+
+设 $Q$ 是正则请求子集，$N_a(Q)$ 是活跃邻孔集，$b=|N_a(Q)|$。这部分结论适用于任意合法方板，$n\ge20$。
+
+| 结论 | Lean |
+|---|---|
+| 非空割至少两个活跃孔。不含标记时两个请求就能取等。 | [CircuitBlockDegree](GuardStrips/CircuitBlockDegree.lean) |
+| 含标记且至多四点的割满足 $b\ge\lvert Q\rvert+1$；在极小违例集内，它与补集至少共享两孔。五点等量例含三个标记，说明阈值最优。 | [CircuitBlock](GuardStrips/CircuitBlock.lean) |
+| 任意七个请求同时可匹配；极小违例集的每个标记请求周围 18 步内至少有七个活跃邻孔。 | [CircuitSeven](GuardStrips/CircuitSeven.lean) |
+| $\,\lvert Q\rvert\le b+\max(0,b-6)$。亏损 $s>0$ 至少需要 $6+s$ 孔和 $6+2s$ 请求。 | [CircuitSlope](GuardStrips/CircuitSlope.lean) |
+
+标记指[原有的 33 类例外相位](GuardStrips/WingResidual.lean)。在极小违例集里，每个孔都被共享。任选一个未匹配根，其余请求的匹配恰好用光所有孔。在[交替树](GuardStrips/CircuitTree.lean)中，设 $B_i$ 是深度至多 $i$ 的请求，$S_i$ 是第 $i$ 层，则
+
+$$
+|N_a(B_i)|-|B_i|=|S_{i+1}|-1.
+$$
+
+这正是保留该前缀和其邻孔的合法编辑相对参考板的亏损。还可以把不触及外部孔的下一层请求全部纳入前缀，[只按真正接触外部的点计费](GuardStrips/CircuitTreeReverse.lean)。以标记请求为根时，前两步分别至少到达 3、5 个请求。在最小正增益编辑中，跨 $t\ge2$ 个周期的[两端均标记的碰撞](GuardStrips/CircuitTreeBlock.lean)至少需要 $3t+5$ 个请求。
+
+## V15：首个获利预算的刚性
+
+固定一个确实允许 NW 正增益的阶数，令 $h$ 为获利所需的最少删孔数。以下都是**条件结论**，并不假定已找到这样的阶数。
+
+- 恰删 $h$ 孔的任何合法编辑至多多放一个囚犯；多删 $t$ 孔至多多放 $1+t$ 个。恰删 $h$ 孔时，任取至多 $h$ 个新增点都能[同时活跃匹配](GuardStrips/CircuitSuper.lean)。
+- [模板空位的距离二图恰好需要五色](GuardStrips/CircuitCloudColor.lean)。同色可单独插入的点也能同时插入。因此恰删 $h$ 孔的板 $g$ 上，可单独填入的 NW 模板空位至多有 $5(P(W_n)+1-P(g))$ 个。
+- 从最小正增益编辑撤掉任一请求，再选合法替代点，连原位置在内有 [1 至 5 种选择](GuardStrips/CircuitRigidity.lean)。所有选择两两相距至多 2。至少两个请求各自[至多只有 4 种选择](GuardStrips/CircuitCloudMove.lean)。
+
+## V15：复现与未决问题
+
+~~~bash
+lake build
+lake env lean scripts/Audit.lean
+python -B scripts/verify.py
+python -B scripts/circuit_block.py --search
+python -B scripts/circuit.py
+python -B scripts/circuit_twin.py
+~~~
+
+Python 3.10+，新增脚本只用标准库。独立核验分别覆盖 658,068 个四孔搜索状态、3,134,948 次六孔搜索访问，以及 335,417 个首孔局部布局（其中 53 个需要检查第二孔）。Lean 不读取这些搜索结果。本版新增 204 条公开声明的审计，累计 1,165 条；其中 697 条依赖链含原生计算，未发现 `sorryAx`。首次构建会执行有限枚举，耗时高于增量构建。
+
+**还没排除的是饱和等量板上的三点交换。** 下一步可在同一张等量板上同时检查两个超载窗口、恢复孔和两组受限替代点，而不是要求所有等量板都能局部缩小。一般正则 Hall 及一般方板最优线性系数 $1/5$ 仍未在本项目中证明。[已有等价定理](GuardStrips/RegularHall.lean)还要求存在距最优值 $o(n)$、距模板 $o(n^2)$ 个位置的合法布局序列。下文保留历史版本及当时结论。
+
+---
+
+## V14 存档：多层折叠、相位重分配与线性费用缺口
+
+**Prisoners and Guards · V14 — Multiple folds, phase transport and a linear price gap**
+
+[第十四篇论文（13 页 PDF）](paper/layers.pdf) · [LaTeX](paper/layers.tex) · [Lean 入口](GuardStrips.lean) · [公理审计](scripts/Audit.lean) · [精确分层求解器](scripts/layer.py)
+
+**上一版的五点冲突恰好需要两层，且不必多删一个孔。但这种分法不能推广到所有正则请求集。** 在一张 140 阶合法棋盘上，六个请求有九个活跃邻孔。即使允许任意多层、任意有理权重、从整个周期模板重新选孔，覆盖六个请求的最低删除费用仍是 **10**。原板上这六个请求有完整匹配，所以这是否定一种证明方案，不是否定正则 Hall。
+
+## V14：哪些费用可以重分配？
+
+比较合法棋盘与修复布局 $W_n$。把选定的正则请求及其活跃邻孔保留下来，按项目既有方法变换到西北角。把对角平移 $(10,10)$ 的轨道称为相位，记为 $\pi(x,y)=(x-y,y\bmod 10)$。每层在模板上插入若干相位、删除若干相位；同层新增相位不能重复，受影响的窗口都必须合法。
+
+- **精确分层**：每个实际新增点和删孔恰好使用一次。若只给各删孔相位设置容量，也允许剩余额度。
+- **固定支持**：只用原来的删孔相位，可以跨层复用，每用一次付一次费用。
+- **自由选孔**：可以改删模板上其他原本被占据的相位，仍逐次计费。新增请求的相位和重数不变。
+- **分数层**：取任意正整数 $k$，每个新增相位必须覆盖至少原重数的 $k$ 倍，费用为总删除次数除以 $k$。这等价于允许有限个有理权重的层。
+
+| 实例 | 请求 / 活跃孔 | 精确分层 | 固定支持最低费用 | 自由选孔最低费用 |
+|---|---:|---:|---:|---:|
+| V13 的 small、marked、paid、sharp | 分别为 4/4、10/10、2/4、5/8 | 均恰好 2 层 | — | — |
+| chain，120 阶 | 4/9 | 不可行 | 10 | 9 |
+| winding，140 阶 | 6/9 | 不可行 | 10 | 10 |
+| twist，140 阶 | 6/9 | 不可行 | 10 | 10 |
+
+表中费用均为分数层下界，并有整数层达到。横线表示本表不列该项。所有实例在原板上均能匹配。
+
+## V14：从五点冲突到四请求最小障碍
+
+[染色定理](GuardStrips/LayerExampleActive.lean)要求活跃边两端同色、非零周期平移后的碰撞两端异色。每个颜色类可独立折叠。V13 的四个例子都只需沿 $x=22$ 分开：左侧 $x<22$，右侧 $x\ge22$。在 [sharp](GuardStrips/LayerExample.lean) 中，两层分别处理 1 和 4 个请求、2 和 6 个孔。另有[任意多条缓冲带的分层定理](GuardStrips/LayerExampleBands.lean)。
+
+反过来，若合法西北角编辑无法精确分层，则某一活跃连通分量内有跨 $t\ge1$ 个周期的碰撞。连接它们的最短活跃路径至少有 $6t$ 条边，分量内至少有 $3t+1$ 个请求。见[势函数证明](GuardStrips/LayerPace.lean)和[独立的四步证明](GuardStrips/LayerSix.lean)。因此每个分量至多三个请求时必可分层。[四请求、六条边的下界均可取等](GuardStrips/LayerSixSharp.lean)。
+
+[chain](GuardStrips/LayerChain.lean) 中，相邻两个请求都必须消费它们之间的共享孔，但首尾不能同层。四个请求只对应三个共享孔，分数分层也无法遵守各相位容量。设总删除次数为 $M$，其中使用原支持之外相位的次数为 $J$，则
+
+$$
+M\ge 9k,\qquad M+J\ge 10k.
+$$
+
+[固定支持](GuardStrips/LayerDual.lean)时费用恰为 10。[允许换孔](GuardStrips/LayerSwap.lean)后，仅将 $(17,17)$ 换成 $(17,16)$，便能在一层中以 9 个孔保留全部四点。这个交换只发生在周期证明中，不改变原棋盘。
+
+## V14：同时击破两种方案的六请求实例
+
+从 $W_{140}$ 出发，按下列坐标插入和删除。第一、二行按列给出原板上的活跃匹配；第三行是另外三个活跃孔。
+
+~~~text
++ (29,27) (31,28) (34,31) (36,32) (38,34) (39,37)
+- (28,28) (30,28) (34,32) (37,33) (38,35) (39,38)
+- (30,27) (32,29) (35,31)
+~~~
+
+[twist](GuardStrips/LayerTwist.lean) 的首尾请求同相位，九个删孔却各不相同，故 V13 的单层折叠至少损失一点而没有重复删除节省。[winding](GuardStrips/LayerWinding.lean) 有同一组请求，但恰有一次重复删除，单层方案反而成功。
+
+为什么自由选孔也不够？给六个请求依次定价 $(2,2,2,1,1,2)$。[三组局部窗口不等式](GuardStrips/LayerWindingPrice.lean)证明每层的删除次数至少等于它覆盖的请求总价。首尾同相位仍要覆盖两次，最低总价为 10，两层按 $8+2$ 达到。[两种检验在 twist 同一个割上都失败](GuardStrips/LayerGap.lean)，包括先剪枝、再打包的版本。
+
+**缺口不是常数。** 对每个 $m\ge1$，在 $n=140+2800m$ 的棋盘上分开放置 $m$ 份 twist。所有 $6m$ 个请求都能匹配，全部 $9m$ 个孔都是活跃邻孔。即使允许把不同副本的请求混合分层，最低自由选孔费用仍为 $10m$。故不存在适用于所有这类割的 $o(n)$ 额外额度。见[相位重数缩放](GuardStrips/LayerScale.lean)、[活跃匹配迁移](GuardStrips/LayerRepeatActive.lean)和[线性缺口定理](GuardStrips/LayerLinear.lean)。这条线性下界针对必须覆盖全部请求的方案，不针对允许舍弃请求的单层检验，更不是棋盘最优值的线性项。
+
+## V14：距离正则 Hall 还差什么？
+
+[逐层容量与平移匹配](GuardStrips/LayerPrice.lean)和[任意相位费用下界](GuardStrips/LayerFund.lean)把证明接回[普通棋盘的活跃割](GuardStrips/LayerHall.lean)。若每个子割都能用单层抵扣或自由选孔中的一种在预算内通过，就得到原板上的活跃匹配。但相位匹配本身不等于原板匹配。
+
+下一步应利用极小违例集的必要条件 $|N_a(Q)|=|Q|-1$，而不是再要求所有割都能分层。上述六请求例有三个孔的余量，不能作为 Hall 反例。**一般正则 Hall 和一般方板最优线性系数 $1/5$ 都没有在本版中证明。** 项目的[已有等价定理](GuardStrips/RegularHall.lean)还要求存在与最优值相差 $o(n)$、与模板相差 $o(n^2)$ 个位置的合法布局序列。
+
+## V14：复现
+
+~~~bash
+lake build
+lake env lean scripts/Audit.lean
+python -B scripts/verify.py
+python -B scripts/layer.py --example sharp --layers 2
+python -B scripts/layer.py --example chain --fractional --pooled --free-pooled
+python -B scripts/layer.py --example twist --fractional --pooled --free-pooled
+~~~
+
+Python 3.10+，只使用标准库。也支持 `--file board.txt` 和 `--subset-file points.json`，格式与 [fold_loss.py](scripts/fold_loss.py) 相同。每次验证一个割，不是所有子割。`layers.minimum` 为 `null` 表示逐相位容量下无解；两个 pooled 模式优化删除费用而非层数。分数解使用有理数并核验对偶证书。搜索超过限制会报错，不把超时算作无解。
+
+Lean 审计共 961 条声明，其中 569 条的依赖链含原生计算，未发现 `sorryAx`。Python 搜索结果不是 Lean 的证明前提。下文保留历史版本及当时的结论。
+
+---
+
+## V13 存档：对角折叠、周期匹配与五点冲突
+
+**Prisoners and Guards · V13 — Diagonal folds, periodic Hall matchings and a sharp five-site obstruction**
+
+[第十三篇论文（11 页 PDF）](paper/diagonal-folds.pdf) · [LaTeX](paper/diagonal-folds.tex) · [Lean 入口](GuardStrips.lean) · [公理审计](scripts/Audit.lean) · [反例复核](scripts/fold_example.py) · [精确折叠求解器](scripts/fold_loss.py)
+
+**重复删除不一定能抵消对角碰撞的损失。** 两个 120 阶合法实例都恰好有足够的活跃孔，原板上所有请求均可匹配，但重复删除节省为零，折叠后必须且只需舍弃一个新增点。这否定了对任意请求集都能完全抵扣的猜想，**并不否定正则 Hall**。本版同时证明了任意带宽、固定周期的精确最优值及逐点匹配定理。
+
+## V13：任意带宽的周期问题已解决
+
+在棋盘内区，每个囚犯至多有四个王步囚犯邻居。取项目的[西北角模板](GuardStrips/CornerNormalTemplate.lean) $T$，规定布局在平移 $(10,10)$ 下不变，在 $|x-y|>w$ 的带外与 $T$ 一致。半宽 $w$ 可为任意非负整数。只统计带内一个周期，即 $12\le\min(x,y)<22$ 的部分。
+
+| 半宽 $w$ | 0 | 1 | 2 | 3 | $w\ge4$ |
+|---|---:|---:|---:|---:|---:|
+| 每周期最大人数 | 6 | 18 | 29 | 42 | $12w+5$ |
+
+[exact_period](GuardStrips/FoldFormula.lean) 同时证明上界与模板取等。这不是自由边界条带或任意周期的结论。
+
+[phase_matching](GuardStrips/FoldQuotient.lean) 证明相位之间的 Hall 匹配；[equivariant](GuardStrips/FoldLift.lean) 把它提升为实际位置之间的单射。每个相对于模板的新增点 $p$ 都可分到不同的缺失点 $F(p)$，距离至多 2，并满足 $F(p+(10k,10k))=F(p)+(10k,10k)$。Lean 在自然数象限上要求源点两坐标均至少为 2，避免向负坐标越界。
+
+## V13：一般正则 Hall 还差哪一步？
+
+对普通 $n\times n$ 方板，比较合法布局与修复布局 $W_n$。正则请求是两个坐标深度 $u$ 都满足 $12\le u,\ 2u+54\le n$ 的新增点，深度为 $\min(x,n-1-x)$。给定一组正则请求 $Q$，只保留它们和活跃邻孔 $N_a(Q)$，再把各角区变换到西北角。在这个编辑中，把同一对角平移轨道记为相位 $\pi(x,y)=(x-y,y\bmod 10)$。
+
+- 重复删除的节省量为 $S=|H|-|\pi H|$，其中 $H$ 是变换后的删除点集。
+- 每个新增相位最多保留一次，删除相位全部生效。在折叠图案仍合法的前提下，舍弃新增点的最少数量记为 $L_{\min}$。
+
+由[两端仅删除的重复放置](GuardStrips/FoldLegal.lean)、[精确计费](GuardStrips/FoldCount.lean)和 [V12 的严格线性上界](GuardStrips/TraceSquare.lean)，得到[任意活跃割的不等式](GuardStrips/FoldHall.lean)：
+
+$$
+|Q|-|N_a(Q)|\le L_{\min}-S.
+$$
+
+因此，真正的极小违例必有 $L_{\min}\ge S+1$，反向不成立。对净增益为 $\Delta>0$ 的西北角编辑，还必须存在至少 $\lceil(\Delta+S)/2\rceil$ 对[端点互异的几何碰撞](GuardStrips/FoldPacking.lean)。一般方板的正则 Hall 和线性系数 $1/5$ 尚未证明。非周期板上，相位匹配选中的孔未必恰好在需要的那次平移中被删去。
+
+## V13：四张可复核的 120 阶棋盘
+
+| 测试 | 请求 | 活跃邻孔 | 节省 $S$ | 最小损失 | 结论 |
+|---|---:|---:|---:|---:|---|
+| small | 4 | 4 | 0 | 1 | [不能完全抵扣](GuardStrips/FoldExamplePack.lean) |
+| marked | 10 | 10 | 0 | 1 | 含六个标记请求，仍不能完全抵扣 |
+| paid | 2 | 4 | 1 | 1 | [重复删除恰好抵扣](GuardStrips/FoldExample.lean) |
+| sharp | 5 | 8 | 0 | 1 | [五点同时保留才冲突](GuardStrips/FoldSharp.lean) |
+
+四张原板均有完整活跃匹配。例如 small 从 $W_{120}$ 出发，按下列两行依次插入、删除；同一列就是一个有效配对：
+
+~~~text
++ (16,23) (16,25) (26,29) (26,31)
+- (15,24) (17,24) (25,30) (27,30)
+~~~
+
+折叠把 $(26,31)$ 平移到 $(16,21)$，使 $(15,22)$ 的闭窗口内有六名囚犯。舍弃 $(16,23)$ 即可恢复整个周期图案的合法性。
+
+**为什么检测两两碰撞还不够？** 模板中任一完整的 $3\times3$ 窗口至少有[四个原占用点](GuardStrips/FoldFloor.lean)。因此一个不可行保留集总含一个至多五点的不可行子集。最小损失正好是命中所有这些冲突集合所需的最少删除次数。[rank_five](GuardStrips/FoldFive.lean) 证明上界，sharp 证明五不能改成四。
+
+## V13：复现
+
+~~~bash
+lake build
+lake env lean scripts/Audit.lean
+python -B scripts/verify.py
+python -B scripts/fold_loss.py
+python -B scripts/fold_loss.py --example sharp --conflicts
+python -B scripts/fold_loss.py --example small --subset '[[16,23],[26,31]]'
+~~~
+
+求解器也接受 `--file board.txt` 和可选的 `--subset-file points.json`。方板用 01 或点井号，子集为零基坐标数组。默认计算全部正则请求形成的**一个割**，不是所有子割。超出搜索上限时会报错，不返回未经证明的最优值。Python 只使用标准库，独立于 Lean 证明。
+
+V13 审计 838 条声明，490 条的依赖链含原生计算，未发现 `sorryAx`。下面保留历史版本及其当时的问题状态。
+
+---
+
+## V12 存档：方板线性上界与正则 Hall 的对角平移判据
 
 **Prisoners and Guards · V12 — A strict boundary bound and a diagonal Hall criterion**
 

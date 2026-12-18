@@ -209,6 +209,16 @@ def main():
     pressure.main()
     cost_flow.main()
     print("PASS: V12 directional pressure and signed overlap certificates")
+    import fold_example
+    for label, data in fold_example.CASES.items():
+        fold_example.verify(label, *data)
+    print("PASS: V13 diagonal fold losses on three ordinary boards")
+    import layer
+    layer.regression()
+    print("PASS: V14 multiple sheets, transport and winding obstructions")
+    import circuit_block
+    circuit_block.verify()
+    print("PASS: V15 sharp five-site circuit prices and two-site restoration")
 
 
 if __name__ == "__main__":

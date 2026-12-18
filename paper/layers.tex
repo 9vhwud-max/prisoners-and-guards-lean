@@ -1,0 +1,653 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Multiple folds, phase transport and a linear price gap},
+ pdfsubject={Regular Hall inequalities for square king graphs}}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad MULTIPLE SHEETS}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad XIV\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\newcommand{\ex}{E_*}
+\newcommand{\pr}{\Lambda}
+\newcommand{\HD}{D_*}
+\newcommand{\sg}{\delta}
+\newcommand{\sh}{\mathcal S}
+\newcommand{\nw}{T}
+\newcommand{\E}{E_{\rm reg}}
+\newcommand{\act}{R_{\rm a}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\del}{\delta}
+\newcommand{\occ}{\mathrm{occ}}
+\newcommand{\tp}{T}
+\newcommand{\ph}{\pi}
+\newcommand{\NE}{N_{\rm a}}
+\newcommand{\clash}{\mathcal X}
+\newcommand{\vect}{\mathbf e}
+\newcommand{\Add}{\mathcal E}
+\newcommand{\delh}{\mathcal H}
+\newcommand{\sqr}{\square}
+\newcommand{\old}{\mathrm P}
+\newcommand{\pluscell}{\color{sea}\mathrm A}
+\begin{document}
+\tagline{PRISONERS AND GUARDS\quad / \quad NOTE XIV}
+
+{\sffamily\huge\bfseries\color{ink} Multiple folds, phase transport\\[3pt]
+and a linear price gap\par}
+\vspace{6pt}
+
+\lead{Question}Can one certify the regular Hall inequalities by spreading
+every requested insertion over legal copies of the period-ten template?
+The copies may have different deletion patterns. Even if a single fold
+loses an insertion, different layers might be able to retain it.
+
+\lead{Answer}Two layers resolve the sharp five-site obstruction of
+Note XIII. However, even fractional layers with arbitrary new deletion
+phases do not suffice in general. The obstruction can have a cost
+linear in the side of the square. It is not an obstruction to matching
+on the original board.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Source & Requests & Holes & Fixed support & Free support\\
+\midrule
+Four-site chain & 4 & 9 & 10 & \textcolor{sea}{9}\\
+Winding, either version & 6 & 9 & 10 & \textcolor{cross}{10}\\
+Separated copies & $6m$ & $9m$ & --- & \textcolor{cross}{$10m$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two columns give minimum total deletion charges, allowing
+reuse at full cost. The lower bounds hold for rational schedules.
+The finite examples attain their prices with one or two integral
+layers. All the displayed sources have complete active matchings.
+
+\lead{Three results}We prove a sharp four-request threshold for
+failure of exact splitting, a one-for-one trade between new phases
+and old deletion costs, and a six-request counterexample to universal
+full-demand funding. Even choosing between the old one-fold test and
+the new test separately on each cut does not certify every cut.
+
+\lead{Scope}All periods here are $(10,10)$. Free support allows
+new deletion phases, not a new period.
+Regular Hall for all squares and the unrestricted coefficient $1/5$
+remain open in this work.
+
+\code{Layer.Chain.sharp; Layer.Chain.trade; Layer.Winding.both_fail}
+\code{Layer.Winding.linear; Layer.Winding.not_sublinear}
+
+\newpage
+\topic{1}{Boards and cuts}
+
+Use zero-based coordinates $(x,y)$, column first. A prisoner may have
+at most half of its available king neighbours occupied \src{1}. Thus an
+occupied interior centre allows at most five prisoners in its closed
+$3\times3$ window. Compare a legal board $f$ of order $n\ge20$
+to the repaired reference $W_n$ of the earlier notes \src{2}. An
+insertion has bit $0$ in $W_n$ and $1$ in $f$; a hole has the reverse
+bits. Distances are in the maximum norm.
+
+\lead{Regular Hall}Put $\ell(x)=\min(x,n-1-x)$. A request is an
+insertion with both depths $u=\ell(x),\ell(y)$ satisfying
+\[
+                  u\ge12,\qquad 2u+54\le n .
+\]
+Regular Hall asks for an injection of requests into holes at distance
+at most two. The quantifier ranges over all legal boards, not just
+optimizers. We often use a smaller graph: an edge $pq$ from request
+$p$ to hole $q$ is \emph{active} if a window with centre $z$ contains
+both and
+\begin{itemize}
+ \item the union $f\cup W_n$ occupies $z$ and at least six window sites;
+ \item $W_n$ occupies $z$ or $z=p$, and $f$ occupies $z$ or $z=q$.
+\end{itemize}
+Write $\NE(Q)$ for the active neighbours of the requests in $Q$.
+The universal ordinary and active Hall principles are equivalent by
+the earlier pruning argument. Their edges need not agree.
+
+\lead{Reduction}Prune to $Q$ and $\NE(Q)$ and pack the four corner
+regions into one larger northwest (NW) region, where each coordinate
+itself satisfies the displayed depth bounds. These operations preserve
+legality. Denote the resulting insertion list by $E$. Then
+$|E|=|Q|$: every retained insertion has exactly one image under the
+injective packing map, and every insertion of the packed board comes
+from one of them. For an all-NW source on the full cut, packing just
+adds $(20,20)$ to every request. This preserves all phases.
+
+\code{RigidCut.active_iff; Layer.packed_perm; Layer.demand_length; Layer.full_scale}
+
+\newpage
+\topic{2}{What a layer pays for}
+
+Put $d=x-y$, $s=\min(x,y)$ and $\vect=(10,10)$. For $|d|\le4$,
+$T(x,y)$ is bit $4+d$ (least significant bit zero) of mask number
+$s\bmod10$ in
+\[
+        (223,288,255,458,21,511,160,415,373,170).
+\]
+Elsewhere read entry $s\bmod5$ of $(1,0,1,b,b)$ with
+$b=1-(\max(x,y)\bmod2)$. In the NW region and its two-cell collar
+$W_n=T$. Define $\ph(x,y)=(x-y,y\bmod10)$. Equality of phases is
+translation by an integer multiple of $\vect$. The template is
+constant on every phase.
+
+\lead{Sheet}Choose a list $A$ of insertions from $E$ and a deletion
+list $B$ of template ones. Set the phases of $A$ to one and those of
+$B$ to zero in $T$. A sheet is sound if $A$ has distinct phases and
+the resulting pattern passes the interior rule at each of the nine
+centres seeing each member of $A$. Every window seeing an inserted
+phase is a translate of a tested one; all others are dominated by $T$.
+The charge is $|B|$, including any repetitions.
+
+\lead{Three budgets}Let $H$ be the source holes.
+\begin{enumerate}
+ \item An exact split partitions the actual lists $E,H$ among
+ sound sheets. With phase budgets one can instead cover insertion
+ multiplicities and spend at most the supply of each deletion phase.
+ \item With fixed support and pooled costs, a deletion phase must
+ come from $H$ but may be paid for repeatedly.
+ \item With free support, any occupied phase of $T$ is available.
+ A finite catalogue fits in some NW region by taking sufficiently
+ deep representatives and a sufficiently large square.
+\end{enumerate}
+
+\lead{Fractional model}Clear denominators to obtain a finite list of
+sheets and $k>0$. Every phase must occur among their insertions at
+least $k$ times its multiplicity in $E$. The total charge divided by
+$k$ is the price. Write $F(E,d)$ if some free plan has price at most
+$d$. The Lean counts test all unions of phases, equivalently all
+individual phases.
+
+\code{Layer.Sound; Layer.Split; Layer.Schedule; Layer.Allocation; Layer.Funded}
+
+\newpage
+\topic{3}{From layers back to Hall}
+
+\lead{Theorem 1}Every free plan of denominator $k$ costs at least
+$k|E|$ before division. On a pruned and packed cut, funding with
+$|\NE(Q)|+d$ therefore implies
+\[
+                       |Q|\le|\NE(Q)|+d .
+\]
+If the cut has deficit at least $d+1$, every plan costs at least
+$k(|\NE(Q)|+d+1)$.
+
+\lead{Proof}For a sheet, paint just its two lists on an auxiliary
+reference board. The auxiliary board itself need not be legal. Its
+periodic superposition passes the local tests. The quotient cut
+theorem of Note XIII bounds any selected insertion subset by the
+number of distinct deletion phases within translated distance two.
+Taking the whole sheet gives $|A|\le |B|$. For a fresh catalogue,
+use a board large enough for all representatives and invert every NW
+bit. Both lists then lie on the correct shores of a common edit, so
+the same argument applies. Sum and use the demand inequalities.\fin
+
+\lead{With phase budgets}One gets an integral matching between actual
+occurrences using the relation $p\sim q$ if some translate of $q$
+is within two of $p$. Close any test set of insertions under phase
+equality. Its translated neighbourhood does not change. Apply the
+sheet inequality to that closure, sum and use the deletion phase
+budgets. Cancellation of $k$ yields Hall's inequalities \src{3}.
+The resulting edges may be long on the original board.
+
+\lead{Returning to actual edges}For each cut separately one can use
+either the free test or the single-fold test of Note XIII. In the latter
+test one can omit $L$ requests if the retained phases are distinct
+and safe and $L\le |H|-|\ph H|+d$. If all cuts pass, Hall gives
+an active matching missing at most $d$ requests. A plan on just one
+cut does not prove this. At $d=0$ it would suffice to rule out
+inclusion-minimal deficient cuts by these certificates.
+
+\code{Layer.sheet_cut; Layer.transport; Layer.translated_matching}
+\code{Layer.shortfall; Layer.mixed; Layer.matching; Layer.regular}
+
+\newpage
+\topic{4}{Splitting the five-site obstruction}
+
+Two insertions have a translated clash if, in some order,
+$\|q-p-t\vect\|_\infty\le2$ for an integer $t>0$. This includes
+coincident phases.
+
+\lead{Theorem 2}Colour the sites of a legal NW edit so that the two
+ends of every active edge agree in colour and translated clashes have
+different colours. The colour classes give an exact split.
+
+\lead{Proof}Keep just one colour, undoing both signs of all other
+colours. The active-edge criterion for safe undo applies: no retained
+insertion is incident to a restored hole. Now fold this legal edit.
+In the radius-two neighbourhood of any retained insertion, no
+nontrivial translate of any insertion of this colour can appear.
+Deletions from other periods can only help. Thus the folded window is
+dominated by a legal window and the phases are distinct. Each changed
+site was assigned once.\fin
+
+\lead{Buffered bands}One can colour by
+$\lfloor(x+s)/12\rfloor$ whenever all insertions have
+$(x+s)\bmod12\in[2,9]$. Distance two cannot cross a cut, and a band
+of eight consecutive insertion columns cannot contain a clash.
+There is no bound on the number of bands. The same holds for rows.
+
+\lead{Exact two}The four examples of Note XIII all admit the cut
+$x<22$ versus $x\ge22$, using that same rule for both signs.
+For the sharp example the entire assignment is:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Insertions & Deletions\\
+\midrule
+Left & $(18,14)$ & $(18,13),(19,15)$\\
+Right & $(26,24),(27,24)$ & $(26,23),(27,23),(26,25)$\\
+      & $(26,26),(28,26)$ & $(28,25),(25,26),(27,26)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All five together overload $(17,15)$ after folding; every proper
+subset is safe with the full deletion list. Reordering cannot change
+the one-sheet lift. The minimum number of exact sheets is two.
+
+\code{Layer.Wall.active_colouring; repeated; small_two; marked_two; paid_two; sharp_two}
+
+\newpage
+\topic{5}{Six active edges per period}
+
+\lead{Theorem 3}If a legal NW edit has no exact split, one active
+component contains two requests with a translated clash at some
+$t\ge1$. Their shortest active path has length $j\ge6t$. The component
+therefore contains at least $3t+1$ requests.
+
+\lead{Proof}Colour by active components and apply Theorem 2. For the
+resulting clash take an active path from $p$ to $q$, oriented so that
+$q$ is close to $p+t\vect$. Put $\sigma(x,y)=x+y$.
+Here is an integer potential $V$. Rows correspond to the indicated
+signed offsets $d=x-y$, columns to $\min(x,y)\bmod10$. Outside
+$[-4,7]$ use the first or second row according to the parity of $d$.
+\begin{center}\small\ttfamily
+\begin{tabular}{r@{\qquad}l@{\qquad}r@{\qquad}l}
+\toprule
+even&0110022042 & 1&2042002204\\
+odd &2204201100 & 2&5103200110\\
+-4  &0110022143 & 3&8406214062\\
+-3  &2204202100 & 4&1011510222\\
+-2  &0111032042 & 5&2204240000\\
+-1  &2224401100 & 6&0110123052\\
+ 0  &0310022042 & 7&2204201200\\
+\bottomrule
+\end{tabular}
+\end{center}
+On requests $0\le V\le6$. Every directed active step $u\to v$ satisfies
+\[
+      3(\sigma(v)-\sigma(u))+V(u)\le10+V(v).
+\]
+For verification, enumerate the 25 displacements of norm at most two,
+requiring a change of template bit. For $(2,2)$ the only possible
+witness is the midpoint and must be occupied in $T$. Check minimum
+coordinate $10$ through $19$, absolute offsets $0$ through $13$ and
+both orientations. Larger offsets reduce to $12$ or $13$ by parity:
+even after a step they stay exterior. Lean verifies the table and reduction.
+
+Telescoping gives $60t-12\le10j+6$. Bipartiteness makes $j$ even,
+hence $j\ge6t$. No request on a shortest path repeats.\fin
+
+\code{Layer.Wall.Walk.charge; Walk.six_per_period; obstruction_periods}
+
+\newpage
+\topic{6}{A smallest obstruction to splitting}
+
+Start with $W_{120}$. Insert the four requests below and delete all
+nine distinct sites in the last two columns. A shared site is listed
+against both endpoints. All nine holes are active; the first private
+hole in each row gives an explicit active matching.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& Request & Shared holes & Private holes\\
+\midrule
+$a$ & $(18,16)$ & $u$   & $(17,17)$\\
+$b$ & $(21,18)$ & $u,v$ & $(20,19),(22,18)$\\
+$c$ & $(23,21)$ & $v,w$ & $(22,22)$\\
+$d$ & $(26,24)$ & $w$   & $(25,25),(27,23)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $u=(19,16)$, $v=(22,19)$ and $w=(24,22)$. All insertion phases
+are distinct, as are the nine deletion phases. The finite source
+check includes every boundary window and uses the unpruned union
+for the active tests.
+
+\lead{Compulsory costs}With deletion support fixed, each listed hole
+is required on any sheet containing the indicated request. Keep that
+request alone, deleting every available phase except the one under
+test. For a private hole the request centre itself overloads.
+For $u,v,w$ the earlier endpoint overloads at itself; for the later
+endpoint the centres are $(20,17),(23,20),(25,23)$ respectively.
+Monotonicity gives necessity. Conversely $a,d$ cannot be together
+even with all deletions: the centre $(17,15)$ has closed load six.
+
+\lead{Three resources for four demands}If $a$ occurs, $d$ does not,
+and one can bill $a,b,c$ to $u,v,w$ respectively. Otherwise bill
+$b,c,d$ to those same three sites. A sheet always uses at least as
+many shared holes as it has requests. Every schedule needs $4k$
+shared uses; the phase budgets allow $3k$. This rules out fractional
+allocation. Theorem 3 gives at least four requests in any failure of
+exact splitting, and here forces a shortest clashing path of length
+exactly six. Both bounds are sharp.
+
+\code{Layer.Chain.result; forced; exclusive; bound; insufficient; no_allocation; sharp}
+
+\newpage
+\topic{7}{The exact value of one new phase}
+
+\lead{Fixed support}Add the private costs to the shared bill. The
+request prices become $(2,3,2,3)$ and every plan costs at least $10k$.
+This is sharp: use $a,b,c$ with the seven holes other than the private
+holes of $d$; use $d$ with $w$ and its two private holes. Only $w$
+is paid for twice.
+
+\lead{Free support}In a sheet containing an insertion $p$, its own
+closed window needs as many deletions as the excess of its singleton
+load over five. This gives $2,3,2$ at $a,b,c$. In addition, $d$
+forces at least one deletion in each of the windows centred on
+$(25,25)$ and $(27,23)$. Each old centre would be overloaded;
+deleting that centre also counts. Remove the demanding insertion's
+phase from each of the five windows. The resulting five sets of
+eight phases are pairwise disjoint. Thus even unrestricted deletion
+locations give the price vector $(2,3,2,2)$.
+
+\lead{Theorem 4}Let $M$ count all deletions with multiplicity and
+$J$ count those whose phases were absent from the original support.
+Then for every denominator $k$,
+\[
+       \color{sea} M\ge9k,\qquad M+J\ge10k .
+\]
+Indeed a sheet with no new phase obeys the old bill, even if it uses
+different representatives. A sheet with a new phase obeys the free
+bill. The difference between bills is at most one on any sheet,
+since $d$ can occur at most once there. Sum over sheets.\fin
+
+\lead{Attainment}Keep all four insertions on one sheet. In the
+deletion list make just this replacement:
+\[
+                   (17,17)\quad\longrightarrow\quad(17,16).
+\]
+The new phase is $(1,6)$. All affected windows now pass. Hence
+$(M,J)=(9,1)$ is attainable, and no plan with price nine can use
+less than one unit of new deletion mass. This is an exchange in the
+periodic certificate, not a modification of the original matching.
+
+\code{Layer.Chain.exact_ten; local_bill; free_price; exchange; exact_nine; trade}
+
+\newpage
+\topic{8}{Six requests that wind once}
+
+Here are two ordinary boards of side 140 with the same insertion
+list. In each case begin at $W_{140}$. Delete the indicated partners
+and also the three sites in the last row. Coordinates in each partner
+column specify an active matching on the source board.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Request & Winding & Twist\\
+\midrule
+$a$ & $(29,27)$ & $(29,28)$ & $(28,28)$\\
+$b$ & $(31,28)$ & $(32,28)$ & $(30,28)$\\
+$c$ & $(34,31)$ & $(34,32)$ & $(34,32)$\\
+$d$ & $(36,32)$ & $(37,33)$ & $(37,33)$\\
+$e$ & $(38,34)$ & $(39,35)$ & $(38,35)$\\
+$f$ & $(39,37)$ & $(39,38)$ & $(39,38)$\\
+\midrule
+\multicolumn{2}{@{}l}{Other active holes} &
+\multicolumn{2}{l}{$(30,27),(32,29),(35,31)$ in both}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Original graph}Both boards are legal. All six requests are
+marked in the earlier classification. All nine holes are active.
+The Lean source check verifies these facts by evaluating the board
+definition and witnessing a centre for every required edge.
+
+\lead{Single-fold test}The two endpoints differ by $(10,10)$.
+Winding also has a duplicate hole phase: $(29,28)$ and $(39,38)$.
+Omitting $f$ gives a legal single fold with loss one and saving one.
+On Twist the nine hole phases are distinct. There is no saving and
+at least one endpoint must be omitted. Both facts survive pruning
+and packing: all requests and all active holes remain, and the
+translation by $(20,20)$ preserves the phase equalities.
+
+\lead{Two sheets for ten}On either board put $a$ through $e$ on
+the first sheet with all holes except $(39,38)$. Put $f$ alone on
+the second. On Winding delete $(29,28),(30,27)$ there; on Twist
+delete $(39,38),(38,35)$. The two sheets cost $8+2$. Can unrestricted
+transport save one more unit?
+
+\code{Layer.Winding.retained; Layer.Twist.not_covered; Layer.Winding.twist_achieve}
+
+\newpage
+\topic{9}{A price certificate on all sheets}
+
+\lead{Theorem 5}Both six-request boards have minimum free price
+ten, even fractionally. In particular Twist defeats both tests.
+
+\lead{Proof}On a sheet let $\alpha$ indicate the common phase of $a,f$
+(at most one can occur), and let $\beta,\gamma,\delta,\epsilon$
+indicate $b,c,d,e$. Let $M$ be the sheet's deletion cost. The
+following are charges at window centres, justified by single-insertion
+overloads as in Section 7. An entry $z:r$ requires $r$ deletions
+in the window at $z$ if that row is selected.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Indicator & Labels & Centres and demands, in order\\
+\midrule
+$\alpha$ & $X_1,X_2$ & $(28,28):1,\ (29,26):1$\\
+$\beta$  & $Y$ & $(31,28):3$\\
+$\gamma$ & $Z_1,Z_2$ & $(34,31):2,\ (33,30):1$\\
+ & $Z_3,Z_4$ & $(33,32):1,\ (35,30):1$\\
+$\delta$ & $U_1,U_2$ & $(37,32):1,\ (35,33):1$\\
+$\epsilon$ & $V_1,V_2$ & $(38,35):1,\ (38,33):1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Work modulo $\vect$ and exclude the demanding insertion from each
+window. One may ignore the template-zero phases at $(33,31)$,
+$(34,30),(36,31),(28,27)$. Direct comparison of the resulting
+eight-site lists with those exclusions gives these multiplicity caps:
+\[
+\begin{array}{lr}
+ X_1,Y,Z_1,U_1,V_1 & 1\\
+ 2X_1,Z_1,Z_2,Z_3,Z_4,2U_1,2V_1 &2\\
+ X_1,X_2,U_2,V_2 &1 .
+\end{array}
+\]
+Consequently $M\ge\alpha+3\beta+2\gamma+\delta+\epsilon$,
+$2M\ge2\alpha+5\gamma+2\delta+2\epsilon$, and
+$M\ge2\alpha+\delta+\epsilon$. Use the first when $\beta=1$,
+the second rounded up when $\beta=0,\gamma=1$, and the last otherwise.
+Since $\alpha\le1$, each case gives
+\[
+       M\ge2\alpha+2\beta+2\gamma+\delta+\epsilon .
+\]
+Now sum: the common phase requires $2k$ occurrences, not $k$.
+The total is at least $10k$. Section 8 attains it.\fin
+\code{Layer.Winding.free_price; lower; exact_ten; full_price; both_fail}
+
+\newpage
+\topic{10}{The gap grows linearly}
+
+\lead{Theorem 6}For each integer $m\ge1$ there is a legal NW edit on
+an ordinary board of side $N=140+2800m$ with the following properties:
+\[
+\begin{array}{rl}
+   \text{regular requests} &= 6m,\\
+   \text{active holes} &= 9m,\\
+   \text{minimum free price} &= 10m .
+\end{array}
+\]
+All requests admit a simultaneous active matching. The price holds
+both before and after packing the full cut, even when demands from
+different copies may be regrouped on the same sheet.
+
+\lead{Geometric proof}Plant $m$ copies of the Twist edit into $W_N$.
+Translate both signs of copy $i$ by $(1400i,1400i)$ for $0\le i<m$.
+The slabs are disjoint and separated by more than two. The NW template
+agrees throughout each affected window. The earlier planting lemma
+gives legality. The windows of the union of each source and reference
+are also copied around every insertion, so the active witnesses and
+the disjoint matchings translate. Counts of either sign in any set
+of phases multiply by $m$.
+
+\lead{Why pooling does not help}Moving an insertion to a different
+representative of its phase translates its whole local test; use
+representatives with both coordinates at least two. Take any plan
+of denominator $k$ for the new demand vector. Map each occurrence
+back to a representative in the original list without changing
+deletions. The sheets now serve the original vector at denominator
+$km$, hence cost at least $10km$. In the other direction repeat the
+two-sheet plan $m$ times. Full packing preserves multiplicities, so
+the same transfer applies there.\fin
+
+\lead{No sublinear repair}A universal allowance $b(N)$ added to the
+$9m$ holes would have to satisfy $b(140+2800m)\ge m$, contradicting
+$b(N)=o(N)$. This statement concerns plans serving every demand.
+It does not claim a linear loss for the different test that can
+omit insertions against duplicate-hole credits.
+
+\code{Layer.repeat_phases; repeat_active; rescale; Scaled.tariff}
+\code{Layer.Winding.linear; extra_iff; not_sublinear}
+
+\newpage
+\topic{11}{What remains for the square}
+
+\lead{A necessary distinction}The full Twist cut has six requests
+and nine active holes. Its failure of both tests is compatible with
+Hall. For a minimal deficient active cut, by contrast, the number
+of neighbours is exactly one less than the number of requests.
+The obstruction here rules out a proof that certifies every cut by
+the two tests. It does not rule out an argument using the structure
+of a deficient cut.
+
+\lead{Where to look}Theorem 3 shows that failure of splitting requires
+an internal clash in one active component. If the period displacement
+is $t$, the component contains at least $3t+1$ requests. As a check
+on the first threshold, a four-edge path cannot advance by $(8,8)$.
+Every step would have to be $(2,2)$ and the template, sampled every
+two diagonal units, would read $01010$. This word is absent for
+all ten starting residues, the five absolute offsets $0$ through $4$,
+and the two exterior parities. This last argument is formalized
+independently of the potential table.
+
+\lead{A remaining question}Can the compulsory costs that force a
+large fractional price also force a proper request subset to have
+enough exclusive holes to peel away? For a true circuit every proper
+subset satisfies Hall but the whole set is short by one. One would
+need an argument about common neighbourhoods, not just another
+estimate on the average cost of a periodic layer.
+
+\lead{Logical scope}Write $P_n$ for the square optimum. The target is
+\[
+                  P_n=\tfrac35 n^2+\tfrac15n+o(n).
+\]
+The project equivalence also requires a sequence of legal boards
+within $o(n)$ of $P_n$ whose symmetric differences from $W_n$ have
+area $o(n^2)$. The formal implication in this note retains this
+hypothesis explicitly. No such sequence or universal circuit
+exclusion is asserted here.
+
+\code{Layer.Wall.no_alternation; Layer.Wall.at_most_three; Layer.fifth}
+\code{SquareHall.fifth_iff_hall; SquareHall.regular_iff_nw}
+
+\newpage
+\topic{12}{Reproduction and dependencies}
+
+The new modules are imported by \file{GuardStrips.lean}. Except
+where indicated, declaration names in this note are relative to
+\file{GuardStrips.SquareHall}. Run from the repository root:
+\begin{quote}\small\ttfamily
+lake build\\
+lake env lean scripts/Audit.lean\\
+python -B scripts/verify.py\\
+python -B scripts/layer.py --example sharp --layers 2\\
+python -B scripts/layer.py --example chain --fractional
+  --pooled --free-pooled\\
+python -B scripts/layer.py --example twist --fractional
+  --pooled --free-pooled
+\end{quote}
+
+\lead{Independent solver}For each nonempty insertion-phase subset,
+branch at an overloaded centre. Delete the centre if allowed, or
+pay for the remaining excess at neighbouring sites. Additional
+deletions cannot hurt. For phase budgets keep inclusion-minimal
+patterns; for pooled price keep a cheapest pattern per subset.
+Free support needs only the radius-two neighbourhoods of insertions.
+The integer search works with residual multiplicities; the fractional
+search uses rational arithmetic and checks its dual certificates.
+Search limits raise errors, not infeasibility conclusions.
+
+\lead{Trust boundary}The audit checks 961 declarations. Of these,
+569 depend on native evaluation, including finite board checks.
+None depend on \file{sorryAx}. Python does not supply any assumed
+proof step. The six-site lower bound uses explicit window lists and
+integer inequalities, not an optimizer's output.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, Notes V--XIII, especially
+\file{paper/diagonal-folds.pdf}. The inherited density tables credit
+J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean};
+see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

@@ -36,9 +36,26 @@ import GuardStrips.ClusterSix
 import GuardStrips.CostObstruction
 import GuardStrips.CostTall
 import GuardStrips.TraceHall
+import GuardStrips.FoldExamplePack
+import GuardStrips.FoldPacking
+import GuardStrips.FoldLift
+import GuardStrips.FoldSharp
+import GuardStrips.LayerExample
+import GuardStrips.LayerSixSharp
+import GuardStrips.LayerPace
+import GuardStrips.LayerSwap
+import GuardStrips.LayerLinear
+import GuardStrips.CircuitCloudMove
 
 /-!
-Public entry point. V12: Pressure.Trace.square_upper, strict,
+Public entry point. V14: SquareHall.Layer.Wall.obstruction_periods,
+SquareHall.Layer.Chain.trade, SquareHall.Layer.Winding.both_fail,
+SquareHall.Layer.Winding.linear and not_sublinear.
+V13: SquareHall.Fold.capacity, price, rank_five, Sharp.sharp,
+phase_matching, disjoint_clashes, Strip.exact_period, Strip.equivariant,
+SquareHall.RigidCut.FoldHall.signed, FoldExample.marked_not_covered.
+Universal cancellation fails; unrestricted regular Hall is still open here.
+V12: Pressure.Trace.square_upper, strict,
 SquareHall.TracePlant.rate, SquareHall.RigidCut.TraceHall.matching,
 collision, cover, strip and finite, SquareHall.RigidCut.TraceCut.debt;
 Pressure.Flow.obstruction56 and Pressure.Flow.Tall.obstruction65.
