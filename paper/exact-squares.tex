@@ -1,0 +1,477 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Exact capacities and a boundary surplus on square kings graphs},
+ pdfsubject={Integer extraction, finite upper certificates and a linear surplus}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.8pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad SQUARE CAPACITY}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Square capacity\quad\textbar\quad 17 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\tagline{RESEARCH NOTE\quad / \quad FINITE SQUARES\quad / \quad VERSION 4}
+\vspace{8pt}
+
+{\sffamily\bfseries\color{ink}\fontsize{25}{29}\selectfont
+Exact capacities and a boundary\\surplus on square kings graphs\par}
+\vspace{6pt}
+
+A prisoner occupies a vertex of an ordinary $n\times n$ board. At every occupied
+vertex the number of occupied neighbours must not exceed the number of
+vacant neighbours. Here adjacency is by a king's move, without wrap-around.
+Write $\PP=P(n,n)$ for the maximum population. In particular, an occupied
+corner permits one occupied neighbour, not four, for $n\ge2$.
+
+\lead{Results} We give two exact expressions for \emph{every} positive side:
+a single integer product with two digit extractions (p.~2) and an ordinary
+nonnegative matrix power (p.~3). Neither expression takes a maximum over
+boards. Both determine the entire population distribution. The second
+expression for the maximum is verified in Lean, including its interpretation
+on coordinate boards. The formulas have large intermediate objects: this is
+not a claim of a short quasi-polynomial or a polynomial-time algorithm.
+
+For numerical work we compress a different, two-row optimization into
+weighted decision diagrams. Joining two diagrams at the middle gives:
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Side $n$ & 15 & 16 & 17 & 18 & 19 & 20 & 21\\
+\midrule
+$\PP$ & 136 & 154 & 174 & 195 & 217 & 240 & 266\\
+$5\PP-3n^2$ & 5 & 2 & 3 & 3 & 2 & 0 & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are computer-assisted results, separate from the Lean theorem.
+Some of the populations were already exhibited, including 136 and 266
+in \src{1}. The substantive issue is to rule out a larger population.
+
+\lead{A boundary effect at all large sizes} We construct a board for every
+$n\ge20$ with $5\PP\ge3n^2+n-44$. Together with a periodic extension and the
+lattice density theorem \src{3}, this gives, for $E_n=(\PP-3n^2/5)/n$,
+\[
+  \boxed{\qquad \tfrac15\ \le\ \liminf E_n\ \le\ \limsup E_n\ \le\ \tfrac25 .\qquad}
+\]
+In particular the surplus is of order $n$, not just positive. This answers
+the positive-lower-limit question raised on p.~16 of the journal version
+of \src{1}. The existence and value of a limiting slope remain open here.
+
+\newpage
+\topic{1}{An integer product for all sides}
+
+Number the $m=n^2$ cells by $v=x+ny$ from zero. Write $N(v)$ for the
+open neighbourhood, $d_v=|N(v)|$ and $c_v=\lceil d_v/2\rceil$. The
+standard local packing inequality \src{2} for occupation bits $x_v$ is
+\[
+ L_v=c_vx_v+\sum_{u\in N(v)}x_u\le d_v.
+\]
+For $x_v=0$ it imposes no restriction. For $x_v=1$ it gives exactly the
+required bound. Introduce the integers
+\[
+ B=2^{m+1},\quad H=B^{m+1},\quad r_v=13^v,\quad
+ A_v=c_v r_v+\sum_{u\in N(v)}r_u,\quad D=\sum_v d_vr_v.
+\]
+\lead{Theorem 1} Form the product and read one block:
+\[
+ Y=\prod_{v=0}^{m-1}\left[(1+B H^{A_v})\sum_{j=0}^{d_v}H^{jr_v}\right],
+ \qquad Z=\left\lfloor Y/H^D\right\rfloor\bmod H.
+\]
+Then, with $a_s$ the number of labelled legal boards of population $s$,
+\[
+    Z=\sum_{s=0}^m a_s B^s,\qquad
+    \boxed{\displaystyle \PP=\left\lfloor\frac{\log_2 Z}{m+1}\right\rfloor.}
+\]
+
+\lead{Proof} Expand formally in $H$. A term chooses a board and a slack
+$j_v\in[0,d_v]$ at every vertex. Its weight is $B^{\sum x_v}$ and its
+exponent is $\sum_v(L_v+j_v)r_v$, by symmetry of adjacency. For a fixed
+board and \emph{any} fixed exponent, there is at most one slack vector:
+subtract the board contribution and use uniqueness of base-13 digits.
+Thus every coefficient is at most $2^m B^m<H$. Specializing $H$ to the
+given integer cannot cause carries between blocks.
+
+Individual $L_v+j_v$ may exceed 12. What matters for the target $D$ is
+that $-8\le L_v+j_v-d_v\le12$. If the exponent is $D$, reduction modulo
+13 forces the first difference to vanish; divide by 13 and repeat.
+Consequently $j_v=d_v-L_v$ at every cell. Such a choice exists exactly once
+for each legal board. This proves the identity for $Z$. Since $a_s\le2^m<B$
+and $a_0=1$, the highest occupied block returns the maximum.\fin
+
+\lead{Check} For $n=2$ the graph is $K_4$ and $Z=1+4(32)+6(32)^2=6273$,
+giving $\PP=2$. The product is nonrecursive, but its exponents grow
+exponentially in the area; the next expression avoids that expense.
+
+\newpage
+\topic{2}{A smaller exact expression}
+
+For a rectangle of height $h$ and width $w\ge2$, let $m=hw$, $B=2^{m+1}$
+and $M=\{0,1\}^h$. Write $|a|$ for the population of mask $a$. Let
+$G(a,b,c)$ be the indicator that the centres of column $b$ pass the local
+rule with neighbours in columns $a,b,c$. A missing outside column is
+denoted by $\bot$ and is \emph{not} a column of vacant cells.
+
+To compute $G$, at each occupied centre use the clipped closed window of
+area $A$. The number of occupied cells in it, including the centre, must be
+at most $\lceil A/2\rceil$. This is just $2(q-1)\le A-1$ for the closed
+count $q$. Define a column vector $L$, a linear map $T$ and a functional $R$
+on $M^2$:
+\begin{align*}
+ L(a,b)&=G(\bot,a,b)B^{|a|+|b|},\\
+ (Tv)(b,c)&=B^{|c|}\sum_{a\in M}G(a,b,c)v(a,b),\\
+ Rv&=\sum_{a,b\in M}G(a,b,\bot)v(a,b).
+\end{align*}
+\lead{Theorem 2} The exact rectangular optimum is
+\[
+ P(h,w)=\left\lfloor\frac{\log_2(RT^{w-2}L)}{hw+1}\right\rfloor .
+\]
+In particular put $h=w=n$ for every $n\ge2$, and $P_1=1$. Only ordinary
+integer sums and products occur before locating the highest bit.
+
+\lead{Proof} In the expansion of $RT^{w-2}L$, each sequence of $w$ masks
+corresponds to one path, because successive pairs overlap in the specified
+mask. Its factors test the first column, then each interior column once,
+then the last. Its contribution is zero if a test fails and $B^s$ otherwise,
+where $s$ counts all occupied cells exactly once. Now use the last step
+of Theorem 1. For a square this scalar is precisely its $Z$.\fin
+
+\lead{Formal scope} Lean proves the leading-exponent identity by bounding
+each nonempty partial sum between $B^s$ and $K B^s$, where $s$ is its best
+attained score and $K$ bounds the number of paths. At termination
+$K=(2^h)^w<B$. Two conversions preserve legality and population between
+lists of masks and square coordinate fields. The histogram identity and
+Theorem 1 are paper proofs. A direct implementation of Theorem 2 takes
+$O(w\,8^h)$ mask transitions and $O(4^h)$ integer entries, excluding
+precomputations. Each entry needs only $O(m^2)$ bits.
+
+\newpage
+\topic{3}{Compressing the optimization}
+
+\lead{Half boards} For $1\le k<n$ prescribe rows $k,k+1$ as masks $a,b$.
+Let $F_k(a,b)$ be the maximum population of rows $1,\ldots,k-1$ with
+\emph{all} centres in rows $1,\ldots,k$ checked. Impossible states have
+value $-\infty$. In this section $G$ tests rows rather than columns.
+$F_1(a,b)$ is zero if $G(\bot,a,b)=1$ and $-\infty$ otherwise. Then
+\[
+ F_{k+1}(b,c)=\max_{a:\ G(a,b,c)=1}\{ F_k(a,b)+|a|\}.
+\]
+Use this step only for $k+1<n$. Writing $h=\lceil n/2\rceil$, one obtains
+\[
+ \boxed{\displaystyle
+ \PP=\max_{b,c}\{F_h(b,c)+F_{n-h}(c,b)+|b|+|c|\}.}
+\]
+Indeed, reflect the lower half vertically. With the two middle rows fixed,
+the two sets of remaining rows are independent. Every centre is checked
+by its own half, including both middle rows. Conversely any two feasible
+halves with matching rows can be joined. Following maximizing predecessors
+produces a witness.
+
+\lead{Weighted diagrams} At position $j$ an arc reads the two bits
+$a_j+2b_j$. A nonmissing path has value equal to the root offset plus
+its arc weights; a missing arc gives $-\infty$. The terminal has value
+zero. Deleting prescribed bits cannot destroy feasibility. Hence every
+nonempty residual admits the all-zero suffix. Subtract the weight at
+symbol 0 from all finite outgoing arcs and move it to the incoming edge.
+This normalizes the all-zero suffix to value zero. At each depth merge
+equal four-tuples of weighted children. A common additive difference
+between residual functions therefore costs no extra node.
+
+\lead{Updating a layer} Scan triples from left to right. Remember the sum
+of the previous vertical triple and the allowance left by its centre.
+Reject a new triple of sum $s$ exceeding that allowance. If the new
+middle bit is 1, the next allowance is $\lceil A/2\rceil-s-s_{\rm prev}$;
+otherwise use 3. Reject negative values and truncate above 3. At the top
+omit the older bit and use just two rows in the area $A$. For fixed
+$(b_j,c_j)$ take the pointwise maximum over possible $a_j$, adding $a_j$
+to the old arc weight. Recursing on the remaining columns implements
+exactly the displayed step. The missing final column adds zero.
+
+\newpage
+\topic{4}{Certificates and finite results}
+
+\lead{An independent upper test} A certificate supplies a witness and
+weighted diagrams $U_1,\ldots,U_h$. It suffices to check the following
+inequalities, not that the optimizer produced its claimed maxima:
+\begin{align*}
+ U_1(a,b)&\ge 0 &&\text{if }G(\bot,a,b)=1,\\
+ U_{k+1}(b,c)&\ge U_k(a,b)+|a| &&\text{if }G(a,b,c)=1,\ k<h,\\
+ U_h(b,c)+U_{n-h}(c,b)+|b|+|c|&\le S &&\text{for every } b,c .
+\end{align*}
+By induction $F_k\le U_k$, so $\PP\le S$. Directly counting neighbours
+in the witness gives $\PP\ge S$.
+
+The checker traverses the product of successive diagrams, keeping the
+window information and the accumulated difference between the two sides.
+For the same depth, nodes and window information only the largest prefix
+difference matters. Missing old arcs impose no obligation. Every surviving
+prefix can be followed by zeros, so a missing image or positive difference
+is already a counterexample. For the last inequality, each diagram's
+maximum remaining weight plus its own first-row count gives an independent
+upper budget. A cache eviction only repeats work; a hit compares the entire
+key. Neither canonical reduction nor an optimality claim by the solver is
+trusted by this test.
+
+\begin{center}
+\begin{minipage}{0.38\linewidth}
+\centering
+{\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{0}
+\def\p{\textcolor{sea}{\rule{8pt}{8pt}}\hspace{1pt}}
+\def\g{\textcolor{stone}{\rule{8pt}{8pt}}\hspace{1pt}}
+\begin{tabular}{@{}l@{}}
+\p\g\p\g\g\p\p\p\p\p\g\g\p\g\p\\[1pt]
+\p\g\p\p\p\g\g\g\g\g\p\p\p\g\p\\[1pt]
+\p\g\p\g\g\p\p\p\p\p\g\g\p\g\p\\[1pt]
+\p\g\p\p\p\p\g\p\g\p\p\p\p\g\p\\[1pt]
+\p\g\p\g\g\p\g\p\g\p\g\g\p\g\p\\[1pt]
+\p\g\p\p\p\p\g\p\g\p\p\p\p\g\p\\[1pt]
+\p\g\p\g\g\p\p\p\p\p\g\g\p\g\p\\[1pt]
+\p\g\p\p\p\g\g\g\g\g\p\p\p\g\p\\[1pt]
+\p\g\p\g\g\p\p\p\p\p\g\g\p\g\p\\[1pt]
+\p\g\p\p\p\p\g\p\g\p\p\p\p\g\p\\[1pt]
+\p\g\p\g\g\p\g\p\g\p\g\g\p\g\p\\[1pt]
+\p\g\p\p\p\p\g\p\g\p\p\p\p\g\p\\[1pt]
+\p\g\p\g\g\p\p\p\p\p\g\g\p\g\p\\[1pt]
+\p\g\p\p\p\g\g\g\g\g\p\p\p\g\p\\[1pt]
+\p\g\p\g\g\p\p\p\p\p\g\g\p\g\p
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}{0.57\linewidth}
+\tagline{A WITNESS AT SIDE 15}
+
+Teal cells are the 136 prisoners. At the cut the solver retains only
+10,449 nonterminal nodes in its last diagram, instead of explicitly
+tabulating $4^{15}$ pairs of row masks.
+
+\smallskip
+\tagline{REPRODUCIBILITY}
+
+Separate C++17 programs generate and check certificates. The repository
+records witnesses, node counts and SHA-256 digests of the text certificates
+with LF endings. The slow Python reference agrees with the optimizer at
+sides 2 through 10.
+\end{minipage}
+\end{center}
+The full independent upper test was completed for sides 14--18. The
+results for 19--21 rely on the exact optimizer; the witnesses were checked
+separately. These numerical checks are not kernel evaluations of Theorem 2.
+
+\newpage
+\topic{5}{Where the extra prisoners go}
+
+\lead{Theorem 3} For every $n\ge20$ an ordinary board of population
+$W(n)$ exists with
+\[
+   5W(n)=3n^2+n-d_{n\bmod20},\qquad 20\le d_r\le44.
+\]
+The construction uses width-ten frames. The diagonal portions join two
+perpendicular patterns. This is where the frame gains four prisoners over
+three fifths of its area. Only the outermost frame pays for the true edges.
+
+\lead{The pattern} Use zero-based column $i$ and row $j$. Let
+$x=\min(i,n-1-i)$ and $y=\min(j,n-1-j)$, $t=\min(x,y)$ and $u=x-y$.
+The phase $q$ is 5 in the northeast and southwest quarters of an even
+board, and 0 elsewhere. Equivalently the phase is 5 precisely when $n$
+is even and exactly one of $i\ne x$, $j\ne y$ holds.
+Put $p=(1+\max(x,y)+q)\bmod2$. Away from the core, use
+\[
+ f(i,j)=
+ \begin{cases}
+ \operatorname{bit}_{4+u}(M_{(t+q)\bmod10}) & |u|\le4,\\
+ (1,0,1,p,p)_{t\bmod5} & |u|\ge5,
+ \end{cases}
+\]
+with least significant bit numbered zero and
+\[
+ M=(223,288,255,458,21,511,160,415,373,170).
+\]
+In an outer frame erase $(x,y)=(6,0)$ near a phase-zero corner and
+$(0,0),(2,1),(4,1)$ near a phase-five corner. The cost $c_n$ is 4 for
+odd sides and 8 for even sides.
+
+\lead{The core} For $n\ge40$ fill $t<10$ as above and insert an
+\emph{uncut} board of side $n-20$ in the remaining square. Stop at
+$s=20+(n\bmod20)$. The finite data are the two tables of row masks
+\file{ordinary} and \file{embedded} in \file{DiagonalModel.lean},
+indexed by $s-20$. In an embedded board all centres use degree eight
+and outside cells are temporarily empty. Matching a frame to a core
+still requires a separate check across their common boundary.
+
+The Python description instead gives small lists of central bits to
+toggle in the coordinate pattern. The formal proof uses the row tables,
+not a solver or an assumption of optimality for any core.
+
+\newpage
+\topic{6}{Proof of the frame theorem}
+
+\lead{Legality} Verify both boundary conventions for $20\le n<62$ by
+checking every centre in each table or assembled board. This is the finite
+computation \file{Diagonal.checked}. For larger sides use strong induction.
+
+If every distance from the centre to an edge is at least 11, its entire
+window lies inside the embedded square. Subtract 10 from both coordinates
+and use the induction hypothesis at side $n-20$, with degree eight.
+
+Otherwise all cells in the window lie at distance at most 11 from some
+edge. They therefore see at most two width-ten frames. Within a frame,
+an along-edge distance of 14 or greater, away from the opposite corner,
+is used only through parity: the transverse distance is at most 9, so
+the diagonal exception no longer applies. Relative to the outer edge,
+the corresponding cutoff for two frames is 24.
+
+For each coordinate of the centre apply $z\mapsto z$ if $z<27$ and
+$z\mapsto z-2$ otherwise, reducing the side to $n-2$. Compare the same
+offsets $-1,0,1$ about the new centre. Near distances are unchanged; every
+changed distance stays at least 24 with unchanged parity. Indeed on the
+shifted side the least new coordinate is $27-2-1=24$, while on the
+unshifted side the least changed opposite distance is $62-3-27=32$.
+Thus the frame, along-edge phase, padding and degree are preserved.
+Apply induction at $n-2$.
+
+\lead{Counting} Give each side one corner, clockwise. Going from side
+$n$ to $n+2$ adds two straight columns to each horizontal arm, or two
+straight rows to each vertical arm, without changing the end patterns.
+Each arm gains 12 by the two stripe phases. At 40 and 41 the uncut
+arms total 724 and 748 respectively, by the mask rule. Thus a complete
+frame contributes exactly
+\[
+ 24n-236=\tfrac35\big(n^2-(n-20)^2\big)+4.
+\]
+The ordinary and embedded core counts differ by $c_s$. Since $c_n=c_{n-20}$,
+the same difference persists, and $W(n)-W(n-20)=24n-236$ for $n\ge40$.
+Hence $3n^2+n-5W(n)$ is unchanged by subtracting 20. Counting ordinary
+core masks gives the following list, proving Theorem 3.\fin
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+$r$ &0&1&2&3&4&5&6&7&8&9\\
+\midrule
+$d_r$ &35&34&44&20&37&20&34&34&35&27\\
+$d_{10+r}$ &35&29&44&30&37&25&34&34&35&32\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\topic{7}{An upper bound by periodic extension}
+
+\lead{Proposition 4} Using the infinite-lattice theorem \src{3}, every
+ordinary square of side $n\ge2$ satisfies
+\[
+    5\big(\PP+4\lceil n/2\rceil\big)\le 3(n+2)^2.
+\]
+\lead{Proof} Repeat an optimal square with period $n+2$ in both directions,
+leaving two free columns and two free rows between successive copies.
+In each period, index rows and columns from zero. Fill both extra columns
+on even rows below index $n$, and both extra rows on even columns below
+index $n$. The $2\times2$ intersection remains vacant.
+
+An old occupied interior cell gains no neighbours. A noncorner boundary
+cell gains at most two, in addition to at most two old ones. A corner
+gains at most one on each of its two sides and has at most one old
+occupied neighbour. A new cell has its partner in the parallel strip
+and sees at most three old cells, all on one side. At a strip endpoint
+it sees at most two old cells and at most one new cell from the
+perpendicular strip. Thus every occupied lattice point has at most four
+occupied neighbours. The periodic density is at most $3/5$ by \src{3}.
+Counting one period proves the claim.\fin
+
+The resulting upper bound is $5\PP\le3n^2+2n+12$ (subtract another
+10 on odd sides). Theorem 3 gives the lower bound on p.~1. In particular,
+the order of the boundary term is determined without extrapolating from
+the numerical table. Pinning down its slope would still not by itself
+determine the rounding errors.
+
+\lead{Relation to earlier work} The earlier uniform deficit $7/5$ from
+this project is sharp at side 7. It gives no growing surplus by itself.
+The linear construction is a separate result, not a change in that
+constant. Conversely Theorem 3 need not be sharp on a single side:
+at $n=20$ it produces 237, whereas the optimum is 240.
+
+Prior exact algorithms for this problem include integer programming
+\src{2} and frontier dynamic programming \src{4}. Our formulas do not
+establish the first computability of the sequence. The project notes
+distinguish previously reported layouts from upper bounds and ordinary
+squares from tori. No exhaustive priority claim is made.
+
+\newpage
+\topic{8}{Verification guide and sources}
+
+\lead{Lean 4} In the project root run \file{lake build} and
+\file{lake env lean scripts/Audit.lean}. The statements below are in
+\file{GuardStrips}. Earlier native strip checks do not enter the proof
+of the exact square formula.
+
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item \file{Digits.formula} and \file{Rings.exact_square}: Theorem 2,
+including an attained optimum and an upper bound on every legal field.
+The axiom report contains only the standard three Lean axioms.
+\item \file{Rings.Diagonal.painted_lower}: the count inequality with
+44 by kernel reduction and induction. The exact residue table on p.~7 is
+supplementary arithmetic, not part of this statement.
+\item \file{Rings.linear_surplus}: the inequality for the optimum.
+This also uses \file{native_decide} for the 42 pairs of finite square
+checks on p.~7, so it additionally trusts Lean's native evaluation.
+\end{itemize}
+
+\lead{Other checks} Run \file{python scripts/verify.py} to test both
+digit formulas at sides 1 and 2, matrix evaluation through 7, and both
+versions of the frame construction at sides 20--79. Build the two C++17
+programs as described in the README for the numerical results. Their
+fixed-width storage has explicit range limits; the mathematical identities
+do not. Proposition 4 uses an external theorem and is not a Lean result of
+this repository.
+
+\tagline{REFERENCES AND DATA}
+\small
+
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.pdf#page=16}{Introduction to the Prisoners and Guards Game}.
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3, pp.~16--17.
+
+\hypertarget{ref2}{[2]} E.~J.~Ionascu, D.~Pritikin and S.~E.~Wright.
+\href{https://arxiv.org/abs/math/0608140}{$k$-Dependence and Domination
+in Kings Graphs}. See the finite integer inequalities and Table 1.
+
+\hypertarget{ref3}{[3]} J.~Cruz Cabrera.
+\href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean 4} (2026).
+The only imported mathematical fact on p.~8 is the upper density bound
+for occupied degree at most four.
+
+\hypertarget{ref4}{[4]} \href{https://oeis.org/A103139}{OEIS A103139};
+\href{https://doi.org/10.5281/zenodo.25223235}{VerifyHash release 297},
+side 14. See \file{docs/PRIOR_ART_V4.md} for further computation reports,
+weighted diagram precedents, digit encoding and search limitations, and
+\file{docs/LINEAR.md} for the two versions of [1].
+\end{document}

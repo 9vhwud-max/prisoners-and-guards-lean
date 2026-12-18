@@ -1,0 +1,466 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={A bounded deficit for half-dependent sets in square kings graphs},
+ pdfsubject={A constructive lower bound with a Lean 4 verification}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.8pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad FINITE BOUNDARIES}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Research note\quad\textbar\quad 17 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\cc}[1]{{\color{#1}\rule{6.2pt}{6.2pt}}\hspace{0.75pt}}
+\newcommand{\pp}{\cc{sea}}
+\newcommand{\guardcell}{\cc{stone}}
+\newcommand{\qq}{\cc{ink}}
+\newcommand{\ee}{\cc{light}}
+\newcommand{\xx}{\makebox[6.95pt][l]{\color{cross}\sffamily\bfseries\scriptsize X}}
+\newcommand{\br}{\par\nointerlineskip\vspace{0.75pt}}
+\begin{document}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}
+A bounded deficit for half-dependent sets\\
+in square kings graphs\par}
+\vspace{3pt}
+{\color{sea}\hrule height 1.25pt}
+\vspace{5pt}
+
+\lead{Abstract}On every ordinary $n\times n$ board we construct a set of
+at least $(3n^2-12)/5$ occupied cells such that no occupied cell has
+more than half its neighbours occupied. This proves the bounded-loss
+assertion of Conjecture~1 in the arXiv version of Ionascu, Pritikin and
+Wright. Each concentric frame of width five contributes exactly three
+fifths of its area. Only the outermost frame pays a four-cell correction.
+A local reduction to sides at most 33 verifies every seam, including those
+with the ten possible cores. The complete square-board proof is checked
+in Lean~4 without native evaluation axioms.
+
+\tagline{01 \quad THE FINITE-BOARD QUESTION}
+
+Join distinct cells at Chebyshev distance one. A set is
+\emph{half-dependent} if each of its vertices has at most half its
+neighbours in the set. For $n\ge3$ the limits for occupied corners,
+other boundary cells and interior cells are respectively $1,2,4$.
+There is no wraparound. Write $P(h,n)$ for the maximum size on the
+$h\times n$ rectangle. In the Prisoners and Guards terminology, occupied
+cells are prisoners and all remaining cells are guards.
+
+\lead{Theorem 1}For every integer $n\ge1$,
+\[
+ \boxed{\displaystyle P(n,n)\ \ge\
+ \left\lceil\frac{3n^2-12}{5}\right\rceil.} \tag{1}
+\]
+Thus $P(n,n)/n^2\ge 3/5-12/(5n^2)$. In particular the constant in
+the second assertion of \src{1}, Conjecture~1, can be taken to be $12/5$.
+We do not assert that this is the least possible constant.
+
+\lead{Why the boundary matters}Theorem~1 of \src{1} gives lower bounds
+with a linear loss in four residue classes modulo five, and a stronger
+bound for $n\equiv3\pmod5$. Good examples at individually chosen sizes
+are also known \src{2}, \src{3}. The point of (1) is to remove the linear
+loss \emph{uniformly}, not to improve every individual construction.
+
+The infinite-grid density result of Cruz Cabrera \src{4} supplies a
+separate upper bound. Repeat any legal finite square with one empty row
+and column between adjacent copies. Every occupied cell still has at
+most four occupied neighbours, so $P(n,n)\le3(n+1)^2/5$.
+Together with (1) this recovers the limit $3/5$. The limit alone would
+permit a linear loss and does not prove (1). Nor does (1) give a
+constant upper bound on $P(n,n)-3n^2/5$.
+
+\lead{A second result}Section 5 gives the seven-row capacity, uniqueness,
+and an explicit periodicity bound for all fixed heights. The two
+arguments are independent: no optimal-strip calculation is needed
+for the square theorem.
+
+\lead{Provenance}The stand-alone seeds of sides 17 and 21 come from
+VerifyHash \src{3} and Howard, Ionascu and Woolbright \src{2}, respectively.
+The 17-core was adapted during a search starting from the finite
+17-board. We used integer programming to look for compatible patterns;
+no optimality of any seed is required. The local tests and sums below
+are independent of the solver.
+
+\newpage
+\topic{02}{Building the board from the centre}
+
+Coordinates start at $(0,0)$ in the upper left, with $x$ increasing to
+the right. Write $R_n$ for a \emph{raw} board and $S_n$ for the final
+board. For $n<22$, use the seed tables in Section 4. Otherwise place
+$R_{n-10}$ in the middle and fill the frame of width five as follows.
+
+\lead{Corners}Put the appropriate pattern in the upper left, and
+rotate it through the other three corners by quarter-turns, not by
+reflection. Here 1 means occupied. The star is \emph{not} a cell of
+the frame: it belongs to the inner square.
+\begin{center}
+\begin{tabular}{@{}c@{\qquad\qquad}c@{\qquad\quad}l@{}}
+\tagline{Odd side} & \tagline{Even side} & \tagline{Straight part}\\[3pt]
+\texttt{11111}&\texttt{111111}&\texttt{11111111}\,$\cdots$\\
+\texttt{00000}&\texttt{100000}&\texttt{00000000}\,$\cdots$\\
+\texttt{11111}&\texttt{101111}&\texttt{11111111}\,$\cdots$\\
+\texttt{10101}&\texttt{101001}&\texttt{01010101}\,$\cdots$\\
+\texttt{10101}&\texttt{101110}&\texttt{01010101}\,$\cdots$\\
+&\texttt{10100*}&\\
+\end{tabular}
+\end{center}
+
+\lead{Sides}Between the two top corners use the straight pattern above,
+starting the two alternating rows with zero. Rotate this whole strip to
+obtain the other three. Its length is $L=n-10$ for odd $n$ and $L=n-12$
+for even $n$. This completes $R_n$.
+
+\lead{Four deletions}To obtain $S_n$, clear $(0,3)$ for odd $n$ or
+$(0,0)$ for even $n$, and clear the three rotated copies. Never clear
+these cells in an embedded frame.
+\begin{center}
+\begin{minipage}[t]{.46\linewidth}\centering
+\tagline{Side 22 \quad 288 occupied}\par\vspace{3pt}
+\begin{minipage}{153.4pt}\setlength{\parskip}{0pt}
+\hbox{\xx\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\xx}\br
+\hbox{\pp\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\guardcell\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\qq\qq\qq\qq\qq\qq\qq\qq\qq\qq\qq\guardcell\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\ee\ee\ee\ee\ee\ee\ee\ee\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\qq\qq\qq\qq\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\ee\qq\ee\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\ee\ee\qq\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\qq\ee\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\ee\qq\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\qq\ee\ee\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\ee\qq\ee\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\qq\qq\qq\qq\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\ee\ee\ee\ee\ee\ee\ee\ee\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\guardcell\qq\qq\qq\qq\qq\qq\qq\qq\qq\qq\qq\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\guardcell\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\pp}\br
+\hbox{\xx\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\xx}
+\end{minipage}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}\centering
+\tagline{Side 23 \quad 316 occupied}\par\vspace{3pt}
+\begin{minipage}{160.3pt}\setlength{\parskip}{0pt}
+\hbox{\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\xx\pp\guardcell\pp}\br
+\hbox{\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\guardcell\pp}\br
+\hbox{\xx\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\ee\ee\ee\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\qq\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\qq\ee\qq\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\ee\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\qq\ee\qq\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\qq\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\ee\ee\ee\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\qq\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\qq\ee\qq\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\ee\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\qq\ee\qq\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\qq\ee\qq\ee\ee\qq\qq\qq\ee\ee\qq\ee\qq\pp\pp\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\qq\ee\qq\qq\qq\ee\ee\ee\qq\qq\qq\ee\qq\guardcell\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\pp\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\pp\guardcell\xx}\br
+\hbox{\pp\guardcell\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp}\br
+\hbox{\pp\guardcell\pp\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell\guardcell}\br
+\hbox{\pp\guardcell\pp\xx\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp\pp}
+\end{minipage}
+\end{minipage}
+
+{\footnotesize\color{muted}Dark cells are occupied: teal in the frame,
+navy in the core. The four {\color{cross}\textbf{X}} cells are empty.}
+\end{center}
+
+\lead{Counting}Each corner contributes 16 or 21 occupied cells. A
+straight strip contributes $2L+2\lfloor L/2\rfloor$. In either parity the
+raw frame therefore contains $12n-60=\frac35(n^2-(n-10)^2)$ occupied
+cells. Write $r=12+((n-12)\bmod10)$ for the final core side when $n\ge22$.
+Telescoping gives
+\[
+ 5|S_n|-3n^2=(5|R_r|-3r^2)-20\ \ge\ 8-20=-12.
+\]
+The last inequality follows from the ten seed counts on page 4.
+
+\newpage
+\topic{03}{Why every local test passes}
+
+For $R_n$ require only that each occupied centre have at most four
+occupied neighbours, even on its edge. For $S_n$ use the actual degree
+rule. We prove these two statements simultaneously by strong induction.
+The distinction prevents an error at a seam: an inner edge need not
+satisfy the stricter rule for an exposed edge.
+
+\lead{Finite basis}Check both boards at sizes $1$ through $33$,
+including every cell of each asymmetric core. At a centre $(x,y)$ define
+\[
+ D=\big(1+[x>0]+[x+1<n]\big)\big(1+[y>0]+[y+1<n]\big)-1.
+\]
+Brackets denote indicators. The following finite computation succeeds.
+It is checked by Lean kernel reduction, with a separate check per size.
+\begin{quote}\small\ttfamily
+for n = 1,...,33 and A in (raw(n), final(n)):\\
+\hspace*{1.2em}for every (x,y) on A:\\
+\hspace*{2.4em}require A[x,y] in \{0,1\}\\
+\hspace*{2.4em}if A[x,y] = 1:\\
+\hspace*{3.6em}q := sum of the eight adjacent entries, zero off-board\\
+\hspace*{3.6em}require 2q <= (8 for raw, D for final)
+\end{quote}
+
+\lead{Inductive step}Let $n\ge34$ and $d=\min(x,y,n-1-x,n-1-y)$.
+There are two reductions. Each reduction preserves the centre, its
+eight surrounding values with zero padding, and its required threshold.
+
+\textbf{Case $d\ge6$.} The entire $3\times3$ window lies in the
+embedded $R_{n-10}$. Subtract five from both coordinates and use
+the raw assertion at side $n-10$. The original centre has degree eight.
+
+\textbf{Case $d\le5$.} Compare to the board of the same type at side
+$n-2$, taking the new centre $(s(x),s(y))$, where
+\[
+                    s(z)=\begin{cases}
+                     z,&z<14,\\
+                     z-2,&z\ge14 .
+                    \end{cases}
+\]
+Apply the map to the \emph{centre}, then use the same nine offsets.
+For each coordinate, membership in the board is preserved. Of the two
+distances to the ends, one stays fixed and the other drops by two.
+The latter is at least 13 before the change and at least 11 afterwards:
+if $z\ge14$ use $z-1\ge13$; otherwise use $n-1-(z+1)\ge19$.
+
+Every on-board position in the window has depth at most six. Both
+squares have at least two frames since $n-2\ge32$. In the outer frame
+only distances through five and the parity of longer distances matter.
+In the next frame, subtract five from each distance: the changed distances
+are still at least six, with unchanged parity. The same corner, straight
+strip, or deletion rule therefore gives the same bit. The new centre has
+the same boundary degree, so the claim follows from side $n-2$.
+
+These cases prove legality for every side. The count on page 2 and the
+small-board checks on page~4 now prove Theorem~1. \fin
+
+\lead{Reading the seeds}The two types are not interchangeable. For example,
+the 12-core has 88 occupied cells, but the stand-alone seed has 84.
+For the raw induction predicate set $R_1,\ldots,R_{11}$ empty; no frame
+ever uses them. Each embedded seed of side $r$ is tested again with its
+surrounding frame at side $r+10$. A core need not be rotation invariant.
+
+\newpage
+\topic{04}{Reproducible seed data}
+
+The following tables are part of the construction. Read each hexadecimal
+integer as one row, from top to bottom. Bit zero is the leftmost cell;
+pad higher bits with zeros to width $n$. An indented line continues
+the same board. The second column gives the population $s$. The third
+column is the signed integer $5s-3n^2$.
+
+\tagline{Embedded cores $R_n$ \quad / \quad minimum surplus: 8}
+\begingroup\fontsize{8.8}{10.5}\selectfont
+\begin{verbatim}
+12  88   8   FFF 801 BFD AA5 A9D B65 A6D B95 A55 BFD 801 FFF
+13 104  13   171D 14E5 17BD 14A5 17BD 14E5 171D 14E5 17BD 14A5 17BD 14E5 171D
+14 120  12   3FFF 2001 2FFD 2AA5 2A9D 2DE5 293D 2F25 29ED 2E55 2955 2FFD 2001 3FFF
+15 138  15   7FFF 0000 7FFF 5555 5555 5555 7FFF 0000 7FFF 5555 5555 5555 7FFF 0000
+             7FFF
+16 156  12   FFFF 8001 BFFD AAA5 AA9D B7E5 A41D BDE5 A3BD BC25 A7ED B955 A555 BFFD
+             8001 FFFF
+17 175   8   14FE5 1701D 14FE5 17ABD 14AA5 17ABD 14FE5 1701D 14FE5 17ABD 14AA5 17ABD
+             1CFE7 03018 1DFF7 14005 17FFD
+18 197  13   3FFFF 20001 2FFFD 2AAA5 2AA9D 2DFE5 2903D 2F7C5 2957D 2F545 297BD 2F025
+             29FED 2E555 29555 2FFFD 20001 3FFFF
+19 219  12   5FFFF 50000 5FFFF 51555 5D555 52FA5 5E8BD 52FA5 5E8BD 52FA5 5E8BD 52FA5
+             5E8BD 52FA5 5555D 55545 7FFFD 00005 7FFFD
+20 243  15   FFFFF 80001 BFFFD AAAA5 AAA9D B7DE5 A453D BDDA5 A52BD BDEE5 A531D BD4E5
+             A7FBD B80A5 A7F6D B9555 A5555 BFFFD 80001 FFFFF
+21 267  12   1FFFFF 000000 1FFFFF 155555 155555 155555 1FFFFF 000000 1FFFFF 155555
+             155555 155555 1FFFFF 000000 1FFFFF 155555 155555 155555 1FFFFF 000000
+             1FFFFF
+\end{verbatim}
+\endgroup
+
+\tagline{Stand-alone boards $S_n$ \quad / \quad minimum surplus: $-12$}
+\begingroup\fontsize{8.8}{10.5}\selectfont
+\begin{verbatim}
+ 1   1   2   1
+ 2   2  -2   3 0
+ 3   6   3   7 0 7
+ 4   8  -8   F 0 F 0
+ 5  15   0   1F 00 1F 00 1F
+ 6  22   2   3F 00 3F 2D 00 3F
+ 7  28  -7   7F 00 7F 00 7F 00 7F
+ 8  38  -2   A5 BD A5 AD B5 A5 BD A5
+ 9  49   2   1FF 000 1FF 155 054 155 1FF 000 1FF
+10  58 -10   295 2F5 29D 2E2 29D 2E5 11D 2E5 2BD 2A5
+11  72  -3   5AD 525 5FD 525 5AD 555 5AD 525 5FD 525 5AD
+12  84 -12   7FE 801 BFD AA5 A9D B65 A6D B95 A55 BFD 801 7FE
+13 102   3   14A5 17BD 14A5 17BD 14A5 17BD 14A5 17BD 14A5 17BD 14A5 17BD 14A5
+14 116  -8   1FFE 2001 2FFD 2AA5 2A9D 2DE5 293D 2F25 29ED 2E55 2955 2FFD 2001 1FFE
+15 134  -5   5B6D 5145 5F7D 5145 5F7D 5145 5F7D 5145 5F7D 5145 5F7D 5145 5F7D 5145
+             5B6D
+16 152  -8   7FFE 8001 BFFD AAA5 AA9D B7E5 A41D BDE5 A3BD BC25 A7ED B955 A555 BFFD
+             8001 7FFE
+17 174   3   15FF5 1600D 14FE5 17ABD 14AA5 17ABD 14FE5 1701D 14FE5 17ABD 14AA5 17ABD
+             14AA5 17ABD 14FE5 1600D 15FF5
+18 193  -7   1FFFE 20001 2FFFD 2AAA5 2AA9D 2DFE5 2903D 2F7C5 2957D 2F545 297BD 2F025
+             29FED 2E555 29555 2FFFD 20001 1FFFE
+19 215  -8   57FFF 50000 5FFFF 51554 5D555 52FA5 5E8BD 52FA5 5E8BD 52FA5 5E8BD 52FA5
+             5E8BD 52FA5 5555D 15545 7FFFD 00005 7FFF5
+20 239  -5   7FFFE 80001 BFFFD AAAA5 AAA9D B7DE5 A453D BDDA5 A52BD BDEE5 A531D BD4E5
+             A7FBD B80A5 A7F6D B9555 A5555 BFFFD 80001 7FFFE
+21 266   7   15FFF5 16000D 14FFE5 17AABD 14AAA5 17AABD 14FFE5 17001D 14FFE5 17AABD
+             14AAA5 17AABD 14FFE5 17001D 14FFE5 17AABD 14AAA5 17AABD 14FFE5 16000D
+             15FFF5
+\end{verbatim}
+\endgroup
+
+\newpage
+\topic{05}{Fixed-height rectangles}
+
+Let $C(h,n)$ count maximum placements with coordinates fixed, without
+identifying reflections. The next result supplements the four- and
+six-row formulas in the companion note. The transfer itself is standard;
+see \src{5}, \src{6} for related board questions and \src{7} for periodic
+weighted paths in strip problems.
+
+\lead{Theorem 2}For every $n\ge15$,
+\[
+      P(7,n)=\left\lfloor\frac{25n-3}{6}\right\rfloor.
+\]
+For $2\le n\le14$ the successive values are
+$8,14,16,21,25,28,34,38,41,46,49,54,58$.
+The optimum is unique exactly for $n\in\{2,3,5,9\}$ among widths $n\ge2$.
+
+\lead{Proof}Encode a column as a bit mask. For each ordered pair $(a,b)$
+store the largest score $V_n(a,b)$ among boards ending in $a,b$ with
+only $b$ unchecked. Also store whether the optimum is unique, or mark
+the state absent. At width two check $a$ against $b$ at the left edge.
+Appending $c$ checks $b$ in the triple $(a,b,c)$ and adds $|c|$ to the
+score. Merge by maximum; a tie between different predecessors is
+nonunique. To finish, test $b$ at the right edge before merging.
+
+At height seven there are 4,822 initial pairs and 734,615 allowed triples.
+The table at width 24 is the table at 18 shifted by 25 on all 13,905
+reachable pairs, with equal flags and identical absent states. The
+transition and final merge preserve shifts. Checking the formula and
+flags through width 23 therefore proves the assertion. In particular
+the density at fixed height seven tends to $25/42$, not $3/5$. \fin
+
+\lead{Theorem 3}For each fixed $h$ there exist $a\ge3$, $p\ge1$, $d\ge0$,
+with $a+p\le3+(2h+3)^{4^h}$, such that for every $n\ge a$
+\[
+ P(h,n+p)=P(h,n)+d,\qquad C(h,n+p)=1\ \Longleftrightarrow\ C(h,n)=1.
+\]
+
+\lead{Proof}Let $M_n=V_n(0,0)$, with zero denoting an all-guard column.
+For any reachable $(a,b)$ at width $n\ge3$,
+\[
+           0\le M_n+|a|+|b|-V_n(a,b)\le h .
+\]
+For the first inequality erase the last two columns of a witness, leaving
+guards in their place. Conversely, start at an optimum for $(0,0)$ and
+replace the last three columns by $0,a,b$. Reachability ensures that
+$a$ passes with some left neighbour and hence with zero. Earlier columns
+only benefit. The lost third column cost at most $h$.
+
+A normalized entry thus has $2(h+1)+1$ possibilities including its
+flag and absence. Among $4^h$ entries, the pigeonhole principle gives
+a repeated normalized table within the claimed bound. The anchor $M_n$
+is nondecreasing by appending a guard column. As above, the resulting
+nonnegative shift propagates to every later width. \fin
+
+\newpage
+\topic{06}{Counting and verification}
+
+\lead{Corollary 4 (fixed loss)}For each fixed $h$ and integer $q\ge0$,
+the numbers of legal $h\times n$ boards with exactly $P(h,n)-q$
+prisoners have a rational ordinary generating function in $n$.
+
+\lead{Proof}Charge a transition $i=(a,b)\to j=(b,c)$ at width $n$ the
+integer $V_{n+1}(j)-V_n(i)-|c|$, using only feasible predecessors and
+allowed triples. Charge an allowed final state $i$ an additional
+$P(h,n)-V_n(i)$. All charges are nonnegative by maximization, and
+they telescope along any board to its loss from the optimum. At width
+two each initial pair is a single placement, so no initial charge is needed.
+
+The full-table shift proved in Theorem~3 makes the support and all
+charges periodic after the transient. Track the last pair, the period
+phase, and cumulative charge in $\{0,\ldots,q\}$, discarding overflow.
+A finite automaton can encode the transient separately and accept just
+when the final charge brings the loss to $q$. Each board gives one path.
+The generating function is rational by the matrix geometric series.
+This consequence is a paper argument, not a separate Lean theorem. \fin
+
+\lead{Reproduction}Run \texttt{lake build GuardStrips.Square} with
+Lean 4.37.1, then \texttt{lake build} for the entire project.
+The statement \texttt{GuardStrips.Rings.bounded\_deficit} quantifies over
+every side and supplies an explicit coordinate function. Its legality
+predicate checks binary values on all cells and the true boundary degree.
+The only dependencies reported by \texttt{\#print axioms} for this result
+and for \texttt{GuardStrips.eventual\_periodicity} are \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The separate seven-row
+finite calculation uses \texttt{native\_decide} and therefore additionally
+trusts the Lean compiler and runtime. The square proof does not import it.
+
+Run \texttt{python scripts/rings.py 31} to print a board and check the
+seeds, all local tests through side 39 and the frame counts.
+\texttt{python scripts/seven.py} checks the seven-row shift with bit sets.
+Neither Python program supplies an input to Lean.
+
+\tagline{REFERENCES}
+\begingroup\small\setlength{\parskip}{2.8pt}
+\newcommand{\refitem}[2]{\par\hangindent=2em\hangafter=1%
+  \makebox[2em][l]{\hypertarget{ref#1}{[#1]}}#2}
+\refitem{1}{E. J. Ionascu, D. Pritikin and S. E. Wright.
+\href{https://arxiv.org/abs/math/0608140v1}{$k$-Dependence and Domination in Kings Graphs}.
+arXiv:math/0608140v1 (2006), pp.~5--7. Numbering here refers to the preprint.}
+\refitem{2}{T. Howard, E. J. Ionascu and D. Woolbright.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.pdf}{Introduction to the Prisoners and Guards Game}.
+\emph{J. Integer Seq.} \textbf{12} (2009), Article 09.1.3, Fig.~16.}
+\refitem{3}{VerifyHash. Ordinary square-board data:
+\href{https://doi.org/10.5281/zenodo.25234503}{release 299} and
+\href{https://doi.org/10.5281/zenodo.25234857}{release 312} (2026).
+The former contains the 17-board; the latter has related local five-row patterns.}
+\refitem{4}{J. Cruz Cabrera.
+\href{https://github.com/joelcanary/lattice-density-lean}{The greatest density of a set in the square lattice whose points have at most three, four or five neighbours}. Lean repository, 2026.}
+\refitem{5}{G. Bullington, L. Eroh and S. J. Winters.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Eroh/eroh4.pdf}{Prisoners and Guards on Rectangular Boards}.
+\emph{J. Integer Seq.} \textbf{17} (2014), Article 14.8.1, revised 2015.}
+\refitem{6}{Y. Kong. \href{https://arxiv.org/abs/2612.21917v1}{Second-player wins and opening geometry in Prisoners and Guards}.
+arXiv:2612.21917v1 (2026), \S8.}
+\refitem{7}{M. Livingston and Q. F. Stout.
+\href{https://web.eecs.umich.edu/~qstout/abs/BR94dom.html}{Constant Time Computation of Minimum Dominating Sets} (1994).}
+\endgroup
+
+{\footnotesize\color{muted}AI-generated research draft. Not peer reviewed.
+See the accompanying literature record for search scope, priority limitations
+and seed attributions.}
+\end{document}

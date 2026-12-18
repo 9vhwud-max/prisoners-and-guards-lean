@@ -1,0 +1,374 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.03in,right=1.03in,top=1.03in,bottom=1.04in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132F42}
+\definecolor{sea}{HTML}{006D70}
+\definecolor{muted}{HTML}{486273}
+\definecolor{stone}{HTML}{E2EBED}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  pdftitle={Maximum configurations of Prisoners and Guards on narrow rectangles},
+  pdfsubject={Extremal combinatorics; formal proofs in Lean 4}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 0.8pt minus 0.4pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+  \def\@oddhead{\color{muted}\sffamily\footnotesize
+    EXTREMAL COMBINATORICS\hfill PRISONERS AND GUARDS\quad/\quad RECTANGLES}%
+  \def\@oddfoot{\color{muted}\sffamily\footnotesize
+    Research note\quad\textbar\quad 17 December 2026\hfill\textbf{\thepage}}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\na}{\bot}
+\newcommand{\plus}{\mathbin{\oplus}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\V}{\mathcal V}
+\newcommand{\blank}{\ast}
+\newcommand{\cellP}{\colorbox{sea}{\makebox[12pt]{\color{white}\sffamily\bfseries\scriptsize P}}}
+\newcommand{\cellG}{\colorbox{stone}{\makebox[12pt]{\color{ink}\sffamily\scriptsize G}}}
+\newcommand{\tileA}{\begin{tabular}{@{}c@{}}
+\cellP\,\cellP\,\cellP\\\cellG\,\cellG\,\cellG\\\cellP\,\cellP\,\cellP\\
+\cellP\,\cellG\,\cellP\\\cellG\,\cellG\,\cellG\\\cellP\,\cellP\,\cellP\end{tabular}}
+\newcommand{\tileB}{\begin{tabular}{@{}c@{}}
+\cellP\,\cellP\,\cellP\\\cellG\,\cellG\,\cellG\\\cellP\,\cellG\,\cellP\\
+\cellP\,\cellP\,\cellP\\\cellG\,\cellG\,\cellG\\\cellP\,\cellP\,\cellP\end{tabular}}
+
+\newcommand{\source}[2][]{\hyperlink{ref#2}{[#2#1]}}
+\begin{document}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}
+Maximum configurations of Prisoners\\
+and Guards on narrow rectangles\par}
+\vspace{3pt}
+{\color{sea}\hrule height 1.25pt}
+\vspace{5pt}
+
+\lead{Abstract}We determine the maximum number of prisoners on four- and
+six-row rectangles of arbitrary length. We characterize uniqueness for
+rectangles with at most six rows and count all six-row maximizers.
+In particular, on a $6\times 3k$ board with $k\ge3$, every optimum
+splits into $k$ independently chosen three-column blocks of two types.
+The proofs use equalities of entire transfer tables, not extrapolation from
+their terminal values. Lean~4 verifies the inductions and evaluates the
+finite certificates; a separate Python implementation checks the data.
+
+\tagline{01 \quad THE PROBLEM}
+
+On an $h\times n$ rectangle, every cell is a prisoner or a guard. Cells
+sharing an edge or corner are neighbours. At each prisoner, at least as
+many neighbours must be guards as prisoners. We write $P(h,n)$ for the
+largest number of prisoners and $C(h,n)$ for the number of placements
+attaining it. Coordinates are fixed: reflected placements count separately
+when different. Neither colours nor play histories are counted.
+
+Bullington, Eroh and Winters \source[, Theorems 3, 4 and 6]{1} proved
+\[
+ \frac{9n}{4}-\frac12\le P(4,n)\le\floor{\frac{9n+5}{4}}\quad(n\ge4),
+ \qquad P(6,n)\ge\floor{\frac{11n}{3}}\quad(n\ge6).
+\]
+Their final section asks whether the exhibited optima are unique. We
+close the two numerical gaps and address that question for short sides
+through six. The result is about maximum size, not inclusion-maximality.
+
+\lead{Theorem 1 (capacities)}For every $n\ge4$,
+\begin{align*}
+ P(4,n)&=\floor{\frac{9n+4}{4}}+\ind{n\equiv3\pmod 8}
+                        -\ind{n\in\{4,12\}},\\
+ P(6,n)&=\floor{\frac{11n}{3}}.
+\end{align*}
+Here $\mathbf 1$ denotes the indicator of the stated condition. The two
+four-row exceptions are visible in the first ten widths:
+\begin{center}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+$n$ & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13\\
+\midrule
+$P(4,n)$ & \textbf{9} & 12 & 14 & 16 & 19 & 21 & 23 & 26 & \textbf{27} & 30\\
+$P(6,n)$ & 14 & 18 & 22 & 25 & 29 & 33 & 36 & 40 & 44 & 47\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\lead{Theorem 2 (six-row census)}For every integer $k\ge3$,
+\begin{align*}
+ C(6,3k)&=2^k,\\
+ C(6,3k+1)&=2^{k-2}(9k^2+31k+32),\\
+ C(6,3k+2)&=2^k(3k+4).
+\end{align*}
+The initial values $C(6,6),C(6,7),C(6,8)$ are $8,130,44$.
+In particular, the formula for $3k$ does not extend to $k=2$.
+
+\newpage
+\topic{02}{What a pair of columns remembers}
+
+\lead{Theorem 3 (uniqueness)}For $1\le h\le6$ and $n>h$, the following
+list gives all widths for which $C(h,n)=1$. The capacity column records
+the full set of formulas used in the verification.
+
+\begin{center}
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}cll@{}}
+\toprule
+$h$ & $P(h,n)$ for $n>h$ & Widths with a unique maximizer\\
+\midrule
+1 & $\lfloor 2n/3\rfloor$ & $3\mid n$\\
+2 & $n+1-\ind{n=4}$ & $3,5,7$\\
+3 & $2n$ & every $n>3$\\
+4 & Theorem 1 & $5$\\
+5 & $3n$ & $7,10$ and all $n\ge12$\\
+6 & $\lfloor 11n/3\rfloor$ & none\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The guards are a half-dominating set in the king graph; see
+Dunbar et al.~\source{2}. For one row this is ordinary path domination,
+so the first line also follows from Yi~\source[, Theorem 5.1]{4}.
+The capacities at heights two, three and five are known \source{1}.
+Kong~\source[, \S8]{3} used a two-row transfer for square-board generating
+polynomials, including the eight optimal $6\times6$ occupancies. We use
+the same locality and prove identities over unbounded lengths.
+
+\lead{Local test}Represent a column $b$ by an $h$-bit mask, with a one
+for each prisoner and bit zero at the top. Write $|b|$ for its population.
+Let $L(a,b,c)$ test the prisoners of $b$, between columns $a,c$.
+At an end, the symbol $\blank$ means an absent column, not a column
+of guards. For each occupied row $i$ of $b$, take rows $i-1,i,i+1$
+within the board and all present columns of the triple. If the resulting
+window contains $q$ prisoners among $A$ cells, require
+\[
+                         q-1\le A-q. \tag{1}
+\]
+This subtracts the prisoner itself and uses the actual boundary degree.
+
+\lead{Transfer invariant}Let $\V_n(a,b)$ summarize width-$n$ boards
+ending in $a,b$ for which every column except $b$ has passed its test.
+Record $\na$ for an empty class, otherwise $(s,m)$ for the largest
+population \emph{including} $b$ and its multiplicity.
+For disjoint classes, $\plus$ keeps the larger score and adds counts on
+a tie, with identity $\na$. Set $S_d(s,m)=(s+d,m)$ and $S_d\na=\na$. Then
+\begin{align*}
+ \V_2(a,b)&=
+ \begin{cases}(|a|+|b|,1)& L(\blank,a,b),\\ \na&\text{otherwise},\end{cases}\\
+ \V_{n+1}(b,c)&= S_{|c|}\left(\bigoplus_{a:\,L(a,b,c)}\V_n(a,b)\right),\\
+ (P(h,n),C(h,n))&=\bigoplus_{a,b:\,L(a,b,\blank)}\V_n(a,b).
+\end{align*}
+Deleting $c$ recovers exactly one predecessor. Its column $b$ is the
+only newly testable column, and appending $c$ adds the same score to
+every predecessor. This proves the invariant by induction. The final
+test checks the one remaining column; the all-guard board ensures
+a nonempty final class.
+
+\newpage
+\topic{03}{A finite certificate for all lengths}
+
+For uniqueness only, replace every positive count $c$ by $\min(c,2)$.
+This commutes with merging disjoint classes: a tie between nonempty
+classes is never unique. Write $\W_n$ for this capped table and $T$ for
+one step of the transfer. Lean stores the two counts as a Boolean.
+
+\lead{Translation lemma}If $\W_{a+p}=S_d\W_a$ pointwise for some $p>0$,
+then $\W_{n+p}=S_d\W_n$ at every $n\ge a$. The final population
+increases by $d$ and the uniqueness flag is unchanged.
+
+\emph{Proof.} Adding the same integer to all feasible scores preserves
+every strict comparison and tie, and leaves infeasibility unchanged.
+Consequently $T S_d=S_d T$. Apply $T$ repeatedly to the assumed
+identity. The final test and merge commute with $S_d$ for the same
+reason. \hfill$\square$
+
+The use of all states matters. For example, $P(4,12)-P(4,4)=18$,
+but $P(4,20)-P(4,12)=19$. Checking only the terminal scores at
+widths four and twelve would suggest an incorrect starting point for
+the eight-column recurrence.
+
+\lead{Finite calculation}The table gives the parameters of the
+pointwise identities. The three census columns count feasible pairs
+at width two, legal interior triples, and feasible pairs at width $a$.
+They provide independent checks on the boundary convention.
+\begin{center}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}crrrcrr@{}}
+\toprule
+$h$ & Pairs at 2 & Triples & Pairs at $a$ & $a\to a+p$ & $p$ & $d$\\
+\midrule
+1&3&7&4&$4\to7$&3&2\\
+2&11&43&15&$10\to11$&1&1\\
+3&37&295&57&$8\to9$&1&2\\
+4&124&2,066&225&$19\to27$&8&18\\
+5&421&14,691&891&$16\to17$&1&3\\
+6&1,425&103,866&3,519&$10\to13$&3&11\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For reproducibility, the following is the entire finite test for each
+row. All masks range from $0$ through $2^h-1$. Use (1) and the three
+transfer equations on page 2; the equality on the last line includes
+every unreachable pair.
+\begin{quote}\small\ttfamily
+V := initial capped table at width 2\\
+for n := 2 to a+p-1:\\
+\hspace*{1.4em}if n = a: save an immutable copy U of V\\
+\hspace*{1.4em}compare finish(V) with the claimed answers at n\\
+\hspace*{1.4em}V := T(V)\\
+for every pair (b,c): check V[b,c] = shift(d,U[b,c])
+\end{quote}
+
+\lead{Proof of Theorems 1 and 3}The checks give the displayed formulas
+on their stated domains below $a+p$. For example, at height four the
+scores from widths $19$ to $26$ are $44,46,48,50,52,55,57,59$, none
+unique. In the tail, increasing $n$ by eight preserves both residues
+and adds $18$ to the four-row score; neither exception is in the tail.
+For six rows, three more columns add $11$. In each other row the
+displayed answer likewise has the shift in the table from width $a$
+onward. The translation lemma now proves both statements by induction
+on width. The finite checks in Lean also cover $2\le n<h$ using the
+short-board values in \texttt{Results.lean}.\hfill$\square$
+
+\newpage
+\topic{04}{From an optimum to its multiplicity}
+
+\lead{Proof of Theorem 2}Use the uncapped table $\V_n$ at height six.
+Consider the four entries at a fixed ordered pair of columns, taken
+from widths $n,n+3,n+6,n+9$. Call them \emph{aligned} if they are
+all infeasible or are of the form
+\[
+ (s,a),\quad (s+11,b),\quad (s+22,c),\quad (s+33,d),
+ \qquad d+12b=6c+8a. \tag{2}
+\]
+The last equation is a third-order recurrence for the counts. Unlike
+the scores, the counts need not repeat periodically.
+
+\lead{Why alignment propagates}Merge two aligned quadruples component
+by component. If one is infeasible, nothing changes. Otherwise the two
+initial scores determine the same comparison in all four positions.
+A strict comparison selects one whole quadruple. On a tie the four
+counts add componentwise, preserving (2) by linearity. Adding a common
+score also preserves (2). Each column test is independent of width, so
+both a transfer step and the terminal merge preserve alignment.
+
+\lead{Seed}At $n=16$, the four tables $\V_{16},\V_{19},\V_{22},\V_{25}$
+satisfy (2) at all $64^2=4096$ pairs: 3519 feasible and 577 infeasible.
+This is a finite integer check. Starting with $\V_2$, perform 23 steps,
+saving the four stated tables. For each pair check either four absent
+entries or all three score offsets and the count equality in (2).
+By the preceding argument, alignment holds at every $n\ge16$. Thus,
+writing $c_n=C(6,n)$, we have
+\[
+ c_{n+9}+12c_{n+3}=6c_{n+6}+8c_n\qquad(n\ge16). \tag{3}
+\]
+
+The exact terminal counts from width 6 through 25 are as follows. The nine
+values at widths $16$ through $24$ determine the entire subsequent
+sequence. The earlier values check the claimed starting range.
+
+\begin{center}
+\begin{tabular*}{0.86\linewidth}{@{\extracolsep{\fill}}crrr@{}}
+\toprule
+$k$ & $c_{3k}$ & $c_{3k+1}$ & $c_{3k+2}$\\
+\midrule
+2&8&130&44\\
+3&8&412&104\\
+4&16&1,200&256\\
+5&32&3,296&608\\
+6&64&8,672&1,408\\
+7&128&22,080&3,200\\
+8&256&54,784&\textemdash\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For each fixed residue $r$, the proposed $c_{3k+r}$ is $2^k$ times
+a polynomial $f(k)$ of degree at most two. Substitution in (3) leaves
+$f(k+3)-3f(k+2)+3f(k+1)-f(k)=0$. The formulas therefore satisfy the
+same recurrence and agree on the initial interval. This proves the
+census for every width in Theorem 2. \hfill$\square$
+
+\lead{Example}The first use of (3) gives
+$c_{25}=6(22080)+8(3296)-12(8672)=54784$.
+This is also $2^6(9\cdot 8^2+31\cdot 8+32)$.
+The check at width 25 is redundant for scalar interpolation but essential
+to the four-table certificate.
+
+\newpage
+\topic{05}{The two blocks are exhaustive}
+
+\lead{Corollary 4}For $k\ge3$, the optimal placements on a $6\times 3k$
+board are exactly the words of length $k$ in the two blocks below,
+read by horizontal concatenation.
+
+\begin{center}
+\begingroup
+\setlength{\fboxsep}{2pt}\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}c@{\hspace{18pt}}c@{\hspace{25pt}}l@{}}
+\tileA & \tileB & \tileA\,\tileB\,\tileA\\[4pt]
+\tagline{A} & \tagline{B} & \multicolumn{1}{c}{\tagline{Example: ABA}}\\
+\end{tabular}
+\endgroup
+
+{\small\color{muted}P = prisoner,\quad G = guard.\quad The example has
+33 prisoners and is one of eight optima.}
+\end{center}
+
+\emph{Proof.} In column masks the blocks are $(45,37,45)$ and
+$(45,41,45)$. The first is the construction of \source[, Fig.~18]{1};
+the second is its vertical reflection. For $b\in\{37,41\}$, the complete
+list of local triples that needs checking is
+\[
+ (\blank,45,b),\ (45,b,45),\ (b,45,\blank),\ (b,45,45),\ (45,45,b).
+\]
+All pass (1); the last two handle every seam. Each block contributes
+$4+3+4=11$ prisoners, so every word attains Theorem 1. The middle masks
+recover the word. These $2^k$ distinct boards exhaust the count from
+Theorem 2. \hfill$\square$
+
+\lead{Verification}The companion source uses Lean 4.37.1 and only its
+standard distribution. \texttt{Board.lean} defines validity on lists of
+masks. The two transfers are justified by \texttt{finish\_spec} and
+\texttt{census\_of\_close}, including attainment and a duplicate-free
+enumeration of all maximizing boards. The main
+statements are in \texttt{Results.lean} and \texttt{Blocks.lean}.
+Eight finite computations use \texttt{native\_decide}; this additionally
+trusts the Lean compiler and runtime. No Python output is imported.
+Run \texttt{lake build} and \texttt{lake env lean scripts/Audit.lean}.
+For a separate implementation, run \texttt{python scripts/verify.py}
+and \texttt{python scripts/count\_six.py}.
+
+\lead{Scope}The general rectangle problem and classification up to
+symmetry are not settled here. This AI-generated research draft has
+not been peer reviewed. A dated literature search accompanies the code;
+no priority claim is made.
+
+\vspace{3pt}
+\tagline{REFERENCES}
+\begingroup
+\small
+\setlength{\parskip}{2.5pt}
+\newcommand{\refitem}[2]{\par\hangindent=2.2em\hangafter=1%
+  \makebox[2.2em][l]{\hypertarget{ref#1}{[#1]}}#2}
+\refitem{1}{G. Bullington, L. Eroh and S. J. Winters.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Eroh/eroh4.pdf}{Prisoners and Guards on Rectangular Boards}.
+\emph{J. Integer Seq.} \textbf{17} (2014), Article 14.8.1, revised 2015.}
+\refitem{2}{J. E. Dunbar, D. G. Hoffman, R. C. Laskar and L. R. Markus.
+\href{https://doi.org/10.1016/S0012-365X(99)00131-4}{$\alpha$-Domination}.
+\emph{Discrete Math.} \textbf{211} (2000), 11--26.}
+\refitem{3}{Y. Kong. \href{https://arxiv.org/abs/2612.21917v1}{Second-player wins and opening geometry in Prisoners and Guards}.
+arXiv:2612.21917v1 (2026), \S8.}
+\refitem{4}{E. Yi. \href{https://doi.org/10.55016/ojs/cdm.v7i2.62089}{Domination Value in Graphs}.
+\emph{Contrib. Discrete Math.} \textbf{7} (2012), no.~2.}
+\endgroup
+\end{document}

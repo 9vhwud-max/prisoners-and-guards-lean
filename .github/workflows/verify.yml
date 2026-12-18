@@ -1,0 +1,38 @@
+name: Verify square and strip theorems
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+      - name: Audit theorem dependencies
+        run: |
+          set -eo pipefail
+          lake env lean scripts/Audit.lean | tee "$RUNNER_TEMP/axioms.log"
+          if grep -q 'sorryAx' "$RUNNER_TEMP/axioms.log"; then exit 1; fi
+          grep -F "'GuardStrips.Rings.Optimal.best_constant' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/axioms.log"
+          grep -F "'GuardStrips.Rings.exact_square' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/axioms.log"
+          grep -F "'GuardStrips.Rings.linear_surplus' depends on axioms:" "$RUNNER_TEMP/axioms.log"
+      - name: Recompute the finite certificates in Python
+        run: |
+          python3 scripts/verify.py
+          python3 scripts/count_six.py
+      - name: Verify an optimal square and compare small cases
+        run: |
+          c++ -std=c++17 -O3 scripts/square.cpp -o "$RUNNER_TEMP/square"
+          c++ -std=c++17 -O3 scripts/check_certificate.cpp -o "$RUNNER_TEMP/check"
+          python3 scripts/reference_square.py --through 9 --compare "$RUNNER_TEMP/square"
+          python3 scripts/reproduce.py "$RUNNER_TEMP/square" "$RUNNER_TEMP/check" 15

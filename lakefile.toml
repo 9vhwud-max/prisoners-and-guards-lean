@@ -1,0 +1,6 @@
+name = "guard-strips"
+version = "0.1.0"
+defaultTargets = ["GuardStrips"]
+
+[[lean_lib]]
+name = "GuardStrips"

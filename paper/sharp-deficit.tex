@@ -1,0 +1,603 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={The sharp deficit on finite square kings graphs},
+ pdfsubject={A constructive lower bound with a Lean 4 verification}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.8pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad SHARP CONSTANT}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Sharp deficit\quad\textbar\quad 17 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\definecolor{added}{HTML}{008364}
+\definecolor{removed}{HTML}{F2AB59}
+\definecolor{deleted}{HTML}{B32C42}
+\definecolor{frameblue}{HTML}{457792}
+\newcommand{\cc}[1]{{\color{#1}\rule{5.4pt}{5.4pt}}\hspace{0.65pt}}
+\newcommand{\pluscell}{\cc{added}}
+\newcommand{\minuscell}{\cc{removed}}
+\newcommand{\delcell}{\cc{deleted}}
+\newcommand{\blankcell}{\cc{stone}}
+\newcommand{\innercell}{\cc{ink}}
+\newcommand{\outercell}{\cc{frameblue}}
+\newcommand{\br}{\par\nointerlineskip\vspace{0.65pt}}
+\newcommand{\Pcap}{P_n}
+\begin{document}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}
+The sharp deficit for half-dependent sets\\
+on finite square kings graphs\par}
+\vspace{4pt}
+{\color{sea}\hrule height 1.25pt}
+\vspace{6pt}
+
+\lead{Abstract}Let $\Pcap$ be the largest number of kings on an ordinary
+$n\times n$ board such that each king has at least as many empty as occupied
+neighbours. We prove that $\max_{n\ge1}(3n^2/5-\Pcap)=7/5$, attained
+only at $n=7$. In fact, $\Pcap\ge 3n^2/5$ for every $n\ge15$, with strict
+inequality for $n\ge21$. Ten embedded cores and a repeatable frame give
+the lower bounds. Six quadratic inequalities on $3\times3$ windows give
+a short certificate of the matching obstruction at seven. Both arguments
+are verified in Lean~4 by kernel reduction without native evaluation axioms.
+
+\tagline{01 \quad STATEMENT AND CONTEXT}
+
+The vertices are the cells $(x,y)$, $0\le x,y<n$, adjacent at Chebyshev
+distance one. The degree is the number of neighbours \emph{on the board}.
+For $n\ge3$, an occupied corner, edge or interior cell can thus have at most
+$1,2$ or $4$ occupied neighbours, respectively. There is no wraparound.
+In the Prisoners and Guards formulation, a king is a prisoner.
+
+\lead{Theorem 1}For positive integers $n$,
+\[
+\boxed{\ \Pcap\ \ge\ \left\lceil\frac{3n^2-7}{5}\right\rceil,\qquad
+  \max_{n\ge1}\left(\frac{3n^2}{5}-\Pcap\right)=\frac75.\ }
+\]
+The unrounded deficit is $7/5$ only for $n=7$. More precisely,
+\[
+  5\Pcap-3n^2\ \ge\
+  \begin{cases}
+     2 & n\ge21,\\
+     0 & 15\le n\le20,\\
+    -5 & 1\le n\le14,\ n\ne7,\\
+    -7 & n=7.
+  \end{cases} \tag{1}
+\]
+
+\lead{What changes}Ionascu, Pritikin and Wright \src{1}, Conjecture~1,
+asked for a constant loss and reported that $7/5$ works through side 35.
+They also knew $P_7=28$. The task is to prove a uniform bound for every
+side, not to guess the constant. Our earlier frame construction \src{2}
+gave $12/5$. Moving the join to larger, specially prepared cores changes
+the sign of the error for all sufficiently large boards.
+
+Neither the limiting density $3/5$ nor exact capacities at all orders are
+claimed as new results here. In particular, the infinite-grid density
+bound \src{3} alone does not control the loss on a finite board.
+
+\newpage
+\topic{02}{A frame with no accumulated loss}
+
+\lead{Two kinds of board}An uncut board $R_n$ is meant to be surrounded by
+another frame. Its occupied cells need only have at most four occupied
+neighbours, including at its edge. The ordinary board $S_n$ uses the true
+boundary degrees. For $n\le41$ take $S_n$ from Appendices A1--A2.
+For $32\le r\le41$ take $R_r$ from A3. No smaller uncut board is used.
+
+\lead{The rule for $n\ge42$}Put $R_{n-10}$ in the centre of $R_n$.
+The remaining frame is five cells wide. Its upper-left corner is the
+odd or even pattern below. Rotate this corner by successive quarter-turns
+to obtain the others. A star is not a frame cell. In the straight part
+between the corners, start both alternating rows with zero. Rotate that
+strip to make the other three sides. Here 1 denotes a king.
+
+\begin{center}
+\begin{tabular}{@{}c@{\qquad\qquad}c@{\qquad\quad}l@{}}
+\tagline{Odd side} & \tagline{Even side} & \tagline{Straight part}\\[3pt]
+\texttt{11111} & \texttt{111111} & \texttt{11111111}$\cdots$\\
+\texttt{00000} & \texttt{100000} & \texttt{00000000}$\cdots$\\
+\texttt{11111} & \texttt{101111} & \texttt{11111111}$\cdots$\\
+\texttt{10101} & \texttt{101001} & \texttt{01010101}$\cdots$\\
+\texttt{10101} & \texttt{101110} & \texttt{01010101}$\cdots$\\
+ &\texttt{10100*}&
+\end{tabular}
+\end{center}
+
+To get $S_n$, delete the king at $(0,3)$ for odd $n$, or $(0,0)$ for even
+$n$, and its three rotated copies. Coordinates start at the upper left
+and increase rightward and downward. Never delete in an embedded frame.
+
+\lead{Counting}Each corner has 16 kings for odd $n$, or 21 for even $n$.
+A strip of length $L$ has $2L+2\lfloor L/2\rfloor$ kings; $L=n-10$ or
+$n-12$, respectively. In either case the full frame contributes exactly
+\[
+     12n-60=\tfrac35\big(n^2-(n-10)^2\big).
+\]
+Write $E(A)=5|A|-3m^2$ for a board of side $m$. For $n\ge42$ and
+$r=32+((n-32)\bmod 10)$ the sum telescopes to
+\[
+        E(S_n)=E(R_r)-20. \tag{2}
+\]
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+$r$ &32&33&34&35&36&37&38&39&40&41\\
+\midrule
+$|R_r|$&619&658&698&740&782&826&871&917&966&1013\\
+$E(R_r)$&23&23&22&25&22&23&23&22&30&22\\
+$E(S_n)$&3&3&2&5&2&3&3&2&10&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The minimum in the last row is 2. For instance the construction gives
+$6{,}002$ kings on a $100\times100$ board, two above three fifths of its area.
+
+\newpage
+\topic{03}{Why the local constraints hold}
+
+\lead{Lemma 2}Each occupied cell in $R_n$ has at most four occupied
+neighbours. Each $S_n$ is legal with the actual board degrees.
+
+\lead{Finite checks}Use the data in A1--A3 and the frame rule on page~2.
+For an occupied cell let $u$ be the sum in its eight neighbouring positions,
+with zeros off the board. With brackets for indicators, set
+\[
+ D=(1+[x>0]+[x+1<n])(1+[y>0]+[y+1<n])-1 .
+\]
+The following is a complete finite test for the basis of the induction.
+Every check passes. The comparison in the last line is only for $S_n$.
+
+\begingroup\small
+\begin{verbatim}
+for n = 1,...,53:
+    for A in ([S_n, R_n] if n >= 32 else [S_n]):
+        for every (x,y) on A:
+            if occupied: require 2*u <= (8 for R_n, D for S_n)
+    if n <= 41: check the count of S_n against (1)
+\end{verbatim}
+\endgroup
+
+\lead{Inductive reduction}For $n\ge54$ let $d=\min(x,y,n-1-x,n-1-y)$.
+Assume both assertions hold at smaller sides where defined. If $d\ge6$,
+the entire $3\times3$ window is in $R_{n-10}$. Translate the centre by
+$(-5,-5)$ and use its uncut assertion. The old degree was eight.
+
+For $d\le5$, take the board of the same type at side $n-2$, moving the
+centre to $(s(x),s(y))$, where $s(z)=z$ for $z<14$, and $s(z)=z-2$
+otherwise. Use the \emph{original offsets} around the new centre;
+do not shrink the nine cells individually.
+
+Every position stays on or off the board as before. In each coordinate one
+distance to an end is fixed, while the opposite distance drops by two.
+For an on-board position that altered distance is at least 13 before the
+move and 11 after it. Indeed, for $z\ge14$ use $z-1\ge13$; for $z<14$
+use $n-1-(z+1)\ge39$. The centre therefore has the same boundary degree.
+
+Every on-board cell in this window has depth at most six. Both boards have
+two full frames since $n-2\ge52$. Within the outer frame only distances
+through five and the parity of larger distances can affect the entry.
+In the next frame all distances are reduced by five; the altered distances
+are still at least six and their parity is unchanged. Hence the corner,
+strip and deletion rules give identical bits throughout the window.
+This proves the lemma by strong induction. \fin
+
+\lead{Lean implementation}Instead of rechecking unchanged frames, Lean
+reuses the all-side local proof of \src{2}. Only the depth-4 and depth-5
+centres at sides $42$--$51$ can see a new join between a frame and a seed.
+They are checked in both modes. Deeper centres use the peel argument;
+other shallow windows are transferred entry by entry.
+
+\newpage
+\topic{04}{How a core earns its surplus}
+
+The ordinary and embedded boards need not coincide. For example, the
+ordinary side-34 board \src{4} has 696 kings. Flipping the four cells
+$(33,0),(31,32),(33,32),(31,33)$ gives an embedded core with 698.
+The upper-right king would have two occupied neighbours on the ordinary
+board, where only one is allowed. In the core it has room under the
+degree-eight rule, and the join passes the test of Lemma~2.
+
+\tagline{SIDE 37 \quad / \quad TWO LOCAL CHANGES AT THE JOIN}
+
+\begin{center}
+\begin{minipage}[c]{226pt}
+\hbox{\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\delcell\outercell\blankcell\outercell}\br
+\hbox{\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\delcell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\minuscell\pluscell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\blankcell\pluscell\innercell\pluscell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\innercell\innercell\minuscell\blankcell\minuscell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\blankcell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\pluscell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\blankcell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\blankcell\blankcell\innercell\innercell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\blankcell\blankcell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\innercell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\blankcell\blankcell\innercell\innercell\innercell\blankcell\innercell\innercell\innercell\blankcell\blankcell\blankcell\blankcell\blankcell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\innercell\blankcell\innercell\innercell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\pluscell\innercell\blankcell\blankcell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\blankcell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\minuscell\blankcell\minuscell\innercell\innercell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\innercell\innercell\blankcell\innercell\outercell\outercell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\innercell\pluscell\innercell\pluscell\blankcell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\innercell\blankcell\innercell\blankcell\innercell\blankcell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\pluscell\minuscell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\outercell\blankcell\delcell}\br
+\hbox{\outercell\blankcell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell}\br
+\hbox{\outercell\blankcell\outercell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell\blankcell}\br
+\hbox{\outercell\blankcell\outercell\delcell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell\outercell}\br
+\end{minipage}\hfill
+\begin{minipage}[c]{210pt}
+\small
+Start with the 440-king side-27 board from \src{4} and add an uncut
+frame of 384 kings. Two changes near the join each exchange three
+occupied cells for four others. The count rises from 824 to 826.
+The four outer deletions then give 822 on the ordinary board.
+
+\medskip
+\begin{tabular}{@{}cl@{}}
+\innercell & Retained from the side-27 board\\
+\outercell & Retained from the frame\\
+\pluscell & Added at the join (8)\\
+\minuscell & Removed at the join (6)\\
+\delcell & Deleted at the outer edge (4)\\
+\blankcell & Other empty cells
+\end{tabular}
+
+\medskip
+The uncut core $R_{37}$ keeps the four red cells. The board $S_{37}$
+does not. The orange cells are empty in both.
+\end{minipage}
+\end{center}
+
+\lead{The gain repeats}Each side $n=37+10k$ with $k\ge1$ uses the
+826-king core without the red deletions, paying four deletions only
+on the last frame. Thus $E(S_n)=3$ throughout this progression.
+Retaining the original 824 instead would give $E(S_n)=-7$.
+
+\lead{Provenance}The layout search used local binary optimization; the
+proof uses only the resulting bits. Sides 15 and 21 are from \src{5},
+Fig.~15 and Fig.~16. Side 18 uses the width-five tiling of \src{1}.
+Several ordinary boards are transcribed from VerifyHash \src{4}.
+Cores 32 and 34 modify two of them; 33, 35 and 36 use them unchanged.
+For 37--41 the starting boards have sides 27--31. Changes before or after
+framing are listed by coordinate in the accompanying source record.
+
+\lead{Reading the appendix}The packed words in A1--A3 are complete.
+No solver, external board or randomness is needed to reconstruct any
+placement. The count column provides a check on transcription.
+
+\newpage
+\topic{05}{The obstruction at seven}
+
+\lead{Lemma 3}Every legal $7\times7$ board has at most 28 kings.
+
+Use a window with upper-left coordinate $(u,v)$ and bits
+$\left(\begin{smallmatrix}a&d&g\\b&e&h\\c&f&i\end{smallmatrix}\right)$.
+A letter in the test column below requires the corresponding implication:
+\[
+\begin{array}{ll}
+ A:\ a=1\ \Rightarrow\ b+d+e\le1, &
+ B:\ b=1\ \Rightarrow\ a+c+d+e+f\le2,\\
+ D:\ d=1\ \Rightarrow\ a+b+e+g+h\le2, &
+ E:\ e=1\ \Rightarrow\ a+b+c+d+f+g+h+i\le4 .
+\end{array}
+\]
+Each test uses the complete neighbourhood of its cell. At the indicated
+offset the board rule implies all listed tests. Let $F_{uv}$ be the dot
+product of the nine coefficients below with $(a,\ldots,i)$, plus $Q_{uv}$.
+Checking the $2^9$ binary words gives $F_{uv}\le M$ under the tests.
+
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrrrrrrrrrr@{}}
+\toprule
+$uv$ & Test & $a$ & $b$ & $c$ & $d$ & $e$ & $f$ & $g$ & $h$ & $i$ & $M$ & Pass\\
+\midrule
+00 & ABDE &240&240&66&226&226&54&106&80&0&692&297\\
+01 & BE   &14&28&14&14&54&12&0&0&0&56&351\\
+02 & BE   &140&226&140&86&58&130&108&140&64&678&351\\
+11 & E    &0&24&0&24&0&24&0&24&0&36&419\\
+12 & E    &0&170&28&30&$-24$&38&40&50&0&220&419\\
+22 & E    &0&22&0&8&10&0&0&6&0&52&419\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small The last column counts the words passing the tests. The quadratic terms are}
+{\small
+\begin{align*}
+Q_{00}={}&14dh+14eh+12fh-40gh,\\
+Q_{01}={}&-14ae-26be-14ce+2cf-14de-12ef,\\
+Q_{02}={}&40ad+14bd-2be+26cf+56de-24df-16dh+26ef\\
+ &{}+50eg+34eh+50ei-16fh-76gh-32gi-32hi,\\
+Q_{11}={}&-12(bd+bf+bh+df+dh+fh),\\
+Q_{12}={}&-24ab+24ac+42ae-46bc-52bd-34be-48bf+14ce+24ci\\
+ &{}+36de+6dg+16di+32ef+18eg+20eh+14ei+2fg\\
+ &{}-4fh+12fi-40gh-6hi,\\
+Q_{22}={}&2ab+9ac+7ad+7ag-5ah-11bd-4bf-2bg-7bi-2cd+2cf+9ci\\
+ &{}+7de+2dg-2dh-2di+11ef+8eh+4ei-3fh+5fi+4gh+7gi .
+\end{align*}}
+
+Apply the six inequalities to all eight symmetries of the \emph{whole}
+board, retaining multiplicities. On collecting terms every pair coefficient
+is zero and each cell coefficient is 480. To reproduce the collection,
+map letter number $j=0,\ldots,8$ to $(u+\lfloor j/3\rfloor,v+j\bmod3)$,
+optionally swap the two coordinates, and independently replace either
+coordinate $t$ by $6-t$. Sort each pair before adding its coefficient.
+For a board with $s$ kings this gives
+\[
+        480s\le8(692+56+678+36+220+52)=13872.
+\]
+Since $s$ is an integer and $s\le28.9$, $s\le28$; alternate full and empty rows
+attain 28. \fin
+
+\newpage
+\topic{06}{Sharpness and verification}
+
+\lead{Proof of Theorem 1}The finite counts, Lemma~2 and (2) establish
+(1). Lemma~3 and the alternating-row example give $P_7=28$. Thus
+$3\cdot 7^2/5-P_7=7/5$, whereas for every other side the deficit is at
+most one. This proves both optimality and uniqueness of the worst side.
+For any real $C$ the bound $\Pcap\ge 3n^2/5-C$ holds for all positive
+$n$ if and only if $C\ge7/5$. \fin
+
+\lead{Two comparisons}The published value $P_{10}=59$ \src{1} makes
+the constant one sharp after excluding seven. The computation of
+$P_{14}=117$ in VerifyHash release 297 \src{4} would also make 15 the
+earliest possible starting side for the nonnegative tail. Neither of
+these two external upper bounds is required for Theorem~1 or proved by
+the accompanying Lean development.
+
+\lead{Scope}The argument determines a maximum \emph{deficit}, not the
+capacity at every side. It proves neither a fixed upper bound on the
+surplus nor positive linear growth of that surplus. At large sides the
+table on page~2 describes what this particular construction achieves.
+
+\tagline{REPRODUCTION \quad / \quad LEAN 4.37.1 AND PYTHON 3.10+}
+
+Run \texttt{lake build GuardStrips.Optimal} and, for the whole repository,
+\texttt{lake build} followed by \texttt{lake env lean scripts/Audit.lean}.
+The result \texttt{GuardStrips.Rings.Optimal.best\_constant} uses
+cross multiplication for an arbitrary rational deficit $p/q$, $q>0$.
+The real statement follows directly from the same two integer bounds.
+The only axioms reported for this theorem are \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The Python programs use only the standard library and do not supply
+results to Lean. Run them from the repository root:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \texttt{python scripts/optimal.py} checks the masks, counts and joins.
+\item \texttt{python scripts/weights.py} verifies the quadratic certificate.
+\end{itemize}
+
+\tagline{REFERENCES AND DATA}
+\begingroup\small\setlength{\parskip}{2.8pt}
+\newcommand{\refitem}[2]{\par\hangindent=2em\hangafter=1%
+  \makebox[2em][l]{\hypertarget{ref#1}{[#1]}}#2}
+\refitem{1}{E. J. Ionascu, D. Pritikin and S. E. Wright.
+\href{https://arxiv.org/pdf/math/0608140v1}{$k$-Dependence and Domination in Kings Graphs}.
+arXiv:math/0608140v1 (2006), pp.~5--7 and Table~1. Conjecture numbering is for this version.}
+\refitem{2}{\emph{A bounded deficit for half-dependent sets in square kings graphs}.
+Companion note in this repository, \texttt{paper/bounded-deficit.pdf}, Sections~1--4.}
+\refitem{3}{J. Cruz Cabrera. \href{https://github.com/joelcanary/lattice-density-lean}{Lattice density in Lean}, 2026.
+The infinite square grid with at most four occupied neighbours has maximum density $3/5$.}
+\refitem{4}{VerifyHash. Ordinary half-dependent kings: releases
+\href{https://doi.org/10.5281/zenodo.25223235}{297},
+\href{https://doi.org/10.5281/zenodo.25234470}{298},
+\href{https://doi.org/10.5281/zenodo.25234503}{299},
+\href{https://doi.org/10.5281/zenodo.25234519}{300},
+\href{https://doi.org/10.5281/zenodo.25234642}{305},
+\href{https://doi.org/10.5281/zenodo.25234697}{306} and
+\href{https://doi.org/10.5281/zenodo.25234857}{312} (2026).
+See \texttt{docs/PRIOR\_ART\_V3.md}; original MIT notice included.}
+\refitem{5}{T. Howard, E. J. Ionascu and D. Woolbright.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.pdf}{Introduction to the Prisoners and Guards Game}.
+\emph{J. Integer Seq.} \textbf{12} (2009), Article 09.1.3.}
+\endgroup
+
+{\footnotesize\color{muted}AI-generated research draft. Not peer reviewed.
+The literature search does not establish priority.}
+
+\newpage
+\topic{A1}{Ordinary boards \quad 1--29}
+{\small Read each block as a single hexadecimal integer $Z$, joining its indented lines.
+Bit $ny+x$ gives cell $(x,y)$, with bit zero at the upper left. The two
+decimal columns give side and population. Leading zeros may be omitted.}
+\begingroup\fontsize{8.8}{10.5}\selectfont
+\begin{verbatim}
+ 1    1  1
+ 2    2  3
+ 3    6  1C7
+ 4    9  AB0F
+ 5   15  1F07C1F
+ 6   22  FC0B7F03F
+ 7   28  1FC07F01FC07F
+ 8   38  A5BDA5B5ADA5BDA5
+ 9   49  1FF007FEAA54AAFFC01FF
+10   59  FFC00FFD55952FBA2AF5A56D5
+11   72  16B692DFDA4B6B6AADADA4B7F692DAD
+12   86  FFF000FFFB55054FD5ABF2A0AAFFFD000FFF
+13  102  14A5BDED296F7B4A5BDED296F7B4A5BDED296F7B4A5
+14  117  4FFEC00B7FE954BD569EFB8A29EFBD56954BD569FFB002BFF
+15  136  14F96E0ED3E5BD7B4A96F5ED3E5B83B4F96F5ED2A5BD7B4F96E0ED3E5
+16  154  A56DBD25A7BDB8E5A71DBDE5A53DBDA5A5BDBCA5A7BDB8E5A71DBDE5A4BDB6A5
+17  174  15FF5B006D3F96F57B4AA5BD5ED2A96F57B4FE5B80ED3F96F57B4AA5BD5ED3F96C01B5FF5
+18  195  AD6B694A5BDEF694A5BDEF694A5BDEF694A5BDEF694A5BDEF694A5BDEF694A5BDEF694A5BDEF694A5
+19  217  1FFFFC00007FDFF55F55280A6FFFED1545BCA7B4F796E54ED2AA5BFBFB41416FEFECAAA955555FFFFC0000
+         7FFFF
+20  240  FFFFF00000FFFFF5555455555EFBEF28A28EFBEF28A28EFBEF5555455555EFBEF28A28EFBEF5555455555F
+         FFFF00000FFFFF
+21  266  15FFF5B0006D3FF96F557B4AAA5BD55ED3FF96E003B4FFE5BD55ED2AA96F557B4FFE5B800ED3FF96F557B4
+         AAA5BD55ED3FF96C001B5FFF5
+22  291  7FFF960001DBFFF96AAABDB2AA969F6BDBC57968F51DBEBB968A9BDBEB2968F7BDBC52968F7BDBE72968A3
+         BDBEF5965554D555557FFFFD000007FFFFD
+23  320  1FFFFFC000007FFFFF5555552AAAA6FFBFED01405BFEFFB4AAA96D5556D7F7F5A8282B5FDFD6D5556D2AAA
+         5BFEFFB405016FFBFECAAAA9555555FFFFFC000007FFFFF
+24  346  FFFFB5000025FFFFED55552D955565BFEFBDA028A5BFEFBDA55545B5557DAFFBC5A80A3DB7FBE5A5552DBD
+         556DA7BFA5B8A0BDA7BFA5BD556DA55555BD5555A7FFFDB00002AFFFFD
+25  377  1FFFFFF0000007FFFFFD5555552AAAA9BFBEFED051416FEFBFB414505BFBEFED2AAA96D5555B5F7DF5A8A2
+         8AD7DF7D6D5555B4AAAA5BFBEFED051416FEFBFB2AAAA95555557FFFFFC000001FFFFFF
+26  407  A7FFF96E0001DA7FFF96F52ABDA532A96F7BDBDA529596F7BD2DA5297B6F7BD25A5296F6F7BDA5A7394F6E
+         31DE5A739C76F7B8E5A529EF6F7BCA5A5396F6F51D45A7FADF6E0AAA9A5AAAAAFFFFFFA0000017FFFFF
+27  440  15FFFF96C0000ED3FFFE5BD5157B4A9CA96F5EF5ED3E53E5B83B83B4F9CF96F5C75ED2A72A5BD7BD7B4F94
+         F96E0EE0ED3E53E5BD7BD7B4A9CA96F5C75ED3D75E5B8AAA3B4F55796F5FF5ED2A02A5BD5F57B4FF7F96E0
+         000ED3FFFE5
+28  472  FFFFFFD0000002BFFFFFDA955555A65554DBDEDD65A52A3BDBDEBCA5A53D7BDBDC54E5A53D71DBDEBCE5A5
+         2A3BDBDEBCA5A73D7BDB8C54E5A73D71DBDEBCE5A52A3BDBDEACA5A73F7BDB8C14E5A7BF71DBCAAAE9A2AA
+         AAABFFFFBF80000007FFFFFF
+29  508  15FFFFF5B000006D3FFFF96F55557B4AAAAA5BD6FB5ED3D45796E2BEA3B4EEAEE5BD954DED29AB296F7BEF
+         7B4A514A5BDEFBDED2945296F7BEF7B4A514A5BDEFBDED29AB296F65537B4EEAEE5B8AFA8ED3D45796F5BE
+         D7B4AAAAA5BD5555ED3FFFF96C00001B5FFFFF5
+\end{verbatim}
+\endgroup
+\newpage
+\topic{A2}{Ordinary boards \quad 30--41}
+{\small Read each block as a single hexadecimal integer $Z$, joining its indented lines.
+Bit $ny+x$ gives cell $(x,y)$, with bit zero at the upper left. The two
+decimal columns give side and population. Leading zeros may be omitted.}
+\begingroup\fontsize{8.8}{10.5}\selectfont
+\begin{verbatim}
+30  542  FFFFFFF80000001FFFFFFF9555555555555556FBFFBEDA28028A6DBFFBEDB55554B69D55565B8EFBEF69CA
+         28A5BDEFBEF694E38E5BDC71C7694F7DE5BDE514F694B7DA5BDEAAAF694EAAE5BDC7DC7694E14E5BDEFDEF
+         694A14A5BDEFDEF694CAA65BD4AAA769FFFFE5B80000F69FFFFC5
+31  580  15FFFFF96C00000ED3FFFFE5BD55557B4AAAAA96F6FFB5ED29015E5BDEFEA3B4A7AB796F70555ED39FF6A5
+         B8EA2A7B4E53D796F7BD78ED294A8E5BDEEEF7B4E2A5296E3D7BDED3D794E5BCA8AE3B4ADFF396F5541DED
+         3DABCA5B8AFEF7B4F501296F5BFEDED2AAAAA5BD55557B4FFFFF96E000006D3FFFFF5
+32  617  DFFFFFE52000001DBFFFFFE5A55552BDB9554CA5A7BEF7BDBCA294A5A5BEF7BDBDA51CA5A535E3BDBDEF1C
+         A5A528F7BDBDEF94A5A528B7BDBDEFB4A5A528A7BDBDEFBCA5A728E3BDB8E71CA5A73DF7BDBDC514E5A53D
+         F71DBDEAAAE5A52AAABDBDDFDFA5A450503DB7DFDFE5AAAAAA9DAAAAAAA5BFFFFFFD800000057FFFFFED
+33  658  1FFFFFFFF000000007FFFFFFFD55555554AAAAAAA9BFFFEFBED00014516FFFFBEFB4AAAAAC5B955549ED3D
+         FFF796F2800E3B4B7FF8E5BDA557DED29AAA296F7BFEF7B4A5014A5BDEFFBDED29AAB296F6954B7B4B7FFD
+         A5BCA0029ED3DFFF796E555553B4AAAAAA5BFBFEFBED05014516FEFFBEFB2AAAAAAA555555557FFFFFFFC0
+         0000001FFFFFFFF
+34  696  DFFFFFF948000001DBFFFFFF96955552BDB955532969EFEF7BDBCA0A539696FEF71DBDA54539694D5F7BDB
+         DEFAB29694A2A3BDBDEF7F2969CE517BDB8C7793969CE7171DBDEE3F39694A6A3BDBDEF6B2969CA4F7BDB8
+         EAC52969CFDF7BDBDC14539694FDF71DBDEAAAB9694AAAABDBDDF7DE969145143DB7DF7DF96AAAAAA9DAAA
+         AAAA96FFFFFFFD800000015FFFFFFED
+35  740  14FFFFFFD6E0000006D3FFFFFE5BD555557B4AAAAAA96F6FBFEDED291404A5BDEEFEF7B4A72AF396F71D41
+         8ED29CFFCE5BDEE0AF7B4A53E5296F7BD7BDED294A94A5BDEF5EF7B4A53E7296F7B831DED294F9CA5BDEF5
+         EF7B4E52A5396E3BD7B8ED394F94E5BDEE0AF7B4A6BFF296F65541DED3BAABCE5B8AFFEE3B4F5001396F5B
+         FFEDED2AAAAAA5BD555557B4FFFFFF96C000000ED7FFFFFE5
+36  782  FFFFFFFFF000000000FFFFFFFFF555555555555555554BEFBFEFEDA28A02829BEFBFEFEDA3055552DBCFD5
+         5565A7ABFFFBDB8AA000A5A7ABFFFBDBD7D554A5A545555BDBD7BFBEA5A7AA0A2BDB8ABEBDE5A7BD7D51DB
+         D45055E5A57DFDEBDBDAAAA2A5A52AABEBDBDFFFD5E5A5000551DBDFFFD5E5A6AAABF3DB4AAAA0C5B7F7FD
+         F7D941405145B7F7FDF7D2AAAAAAAAAAAAAAAAAFFFFFFFFF000000000FFFFFFFFF
+37  822  1FFFFFFFF5000000002FFFFFFFFF4AAAAAAA8B55555553DA57FFFEF2DEC0000C7694FFFF9CB7BD5157BDA5
+         2A72A52DEF5EF5EF694F94F94B7B83B83BDA53E73E52DEF5C75EF694A9CA94B7BD7BD7BDA53E53E52DEE0E
+         E0EF694F94F94B7BD7BD7BDA52A72A52DEF5C75EF694F5D794B7B8AAA3BDA53D55E52DEF5FF5EF694A80A9
+         4B7BD5F57BDA73FDFE52DC60000EF69EFFFF94B795555555A2AAAAAAA5FFFFFFFFE8000000015FFFFFFFF
+38  867  7FFFFFFFFA000000001BFFFFFFFF6955555555B9555555569FFFFFFEDBC0000009697FFFFFBDBD4AAAAA96
+         94CAAA9BDBDEF6EB29694A5477BDBDEF5E529694A7AF7BDBDEE2A729694A7AE3BDBDEF5E729694A5477BDB
+         DEF5E529694E7AF7BDBDC62A729694E7AE3BDBDEF5E729694A5477BDBDEF56529694E7EF7BDBDC60A72969
+         4F7EE3BDBDE555749694555555DBDFFFFDF9694000001DB6FFFFFF96AAAAAAA9DAAAAAAAA96FFFFFFFFD80
+         00000005FFFFFFFFE
+39  913  1FFFFFFFFD4000000002FFFFFFFFFD2AAAAAAA8B555555557695FFFFF52DEC00001BDA53FFFF94B7BD5555
+         EF694AAAAA52DEF5BED7BDA53D45794B7B8AFA8EF694EEAEE52DEF65537BDA529AB294B7BDEFBDEF694A51
+         4A52DEF7BEF7BDA52945294B7BDEFBDEF694A514A52DEF7BEF7BDA529AB294B7BD954DEF694EEAEE52DEE2
+         BEA3BDA53D45794B7BD6FB5EF694AAAAA52DEF55557BDA73FFFF94B71800006F69EFFFFF52DE55555555A2
+         AAAAAAA97FFFFFFFFE80000000057FFFFFFFF
+40  962  7FFFFFFFFE8000000001BFFFFFFFFDA555555555B955555555A7FFFFFFEDBC00000025A3FFFFFFBDBEAAAA
+         AAA5A2AAAAAABDBDF7FF7DA5A51401453DBDB7FF7DA5A5AAAAA5BDBD3AAAACA5A5C77DF7BDBD394514A5A5
+         EF7DF7BDBD29C71CA5A5EE38E3BDBD29EFBCA5A5EF28A7BDBD296FB4A5A5EF5557BDBD29D55CA5A5EE3EE3
+         BDBD29C29CA5A5EF7EF7BDBD294294A5A5EF7EF7BDBD29954CA5A5EA5553BDBD3FFFFCC5A5C000053DB6BF
+         FFFDE5AAAAAAAA9DAAAAAAAAA5BFFFFFFFFD80000000017FFFFFFFFE
+41 1009  1FFFFFFFFF50000000002FFFFFFFFFF4AAAAAAAA8B555555555DA57FFFFE52DEC00000EF694FFFFF94B7BD
+         55557BDA52AAAAA52DEF6FFB5EF694A405794B7BDEFEA3BDA529EADE52DEF70555EF694E7FDA94B7B8EA2A
+         7BDA5394F5E52DEF7BD78EF694A52A394B7BDEEEF7BDA538A94A52DEE3D7BDEF694F5E5394B7BCA8AE3BDA
+         52B7FCE52DEF5541DEF694F6AF294B7B8AFEF7BDA53D404A52DEF5BFEDEF694AAAAA94B7BD55557BDA73FF
+         FFE52DC6000006F69EFFFFFD4B7955555555A2AAAAAAAA5FFFFFFFFFE80000000015FFFFFFFFF
+\end{verbatim}
+\endgroup
+\newpage
+\topic{A3}{Embedded cores \quad 32--41}
+{\small Read each block as a single hexadecimal integer $Z$, joining its indented lines.
+Bit $ny+x$ gives cell $(x,y)$, with bit zero at the upper left. The two
+decimal columns give side and population. Leading zeros may be omitted.}
+\begingroup\fontsize{8.8}{10.5}\selectfont
+\begin{verbatim}
+32  619  FFFFFFE58000001DBFFFFFE5A55552BDB9554CA5A7BEF7BDBCA294A5A5BEF7BDBDA51CA5A535E3BDBDEF1C
+         A5A528F7BDBDEF94A5A528B7BDBDEFB4A5A528A7BDBDEFBCA5A728E3BDB8E71CA5A73DF7BDBDC514E5A53D
+         F71DBDEAAAE5A52AAABDBDDFDFA5A450503DB7DFDFE5AAAAAA9DAAAAAAA5BFFFFFFD80000005FFFFFFED
+33  658  1FFFFFFFF000000007FFFFFFFD55555554AAAAAAA9BFFFEFBED00014516FFFFBEFB4AAAAAC5B955549ED3D
+         FFF796F2800E3B4B7FF8E5BDA557DED29AAA296F7BFEF7B4A5014A5BDEFFBDED29AAB296F6954B7B4B7FFD
+         A5BCA0029ED3DFFF796E555553B4AAAAAA5BFBFEFBED05014516FEFFBEFB2AAAAAAA555555557FFFFFFFC0
+         0000001FFFFFFFF
+34  698  FFFFFFF960000001DBFFFFFF96955552BDB955532969EFEF7BDBCA0A539696FEF71DBDA54539694D5F7BDB
+         DEFAB29694A2A3BDBDEF7F2969CE517BDB8C7793969CE7171DBDEE3F39694A6A3BDBDEF6B2969CA4F7BDB8
+         EAC52969CFDF7BDBDC14539694FDF71DBDEAAAB9694AAAABDBDDF7DE969145143DB7DF7DF96AAAAAA9DAAA
+         AAAA96FFFFFFFD800000017FFFFFFED
+35  740  14FFFFFFD6E0000006D3FFFFFE5BD555557B4AAAAAA96F6FBFEDED291404A5BDEEFEF7B4A72AF396F71D41
+         8ED29CFFCE5BDEE0AF7B4A53E5296F7BD7BDED294A94A5BDEF5EF7B4A53E7296F7B831DED294F9CA5BDEF5
+         EF7B4E52A5396E3BD7B8ED394F94E5BDEE0AF7B4A6BFF296F65541DED3BAABCE5B8AFFEE3B4F5001396F5B
+         FFEDED2AAAAAA5BD555557B4FFFFFF96C000000ED7FFFFFE5
+36  782  FFFFFFFFF000000000FFFFFFFFF555555555555555554BEFBFEFEDA28A02829BEFBFEFEDA3055552DBCFD5
+         5565A7ABFFFBDB8AA000A5A7ABFFFBDBD7D554A5A545555BDBD7BFBEA5A7AA0A2BDB8ABEBDE5A7BD7D51DB
+         D45055E5A57DFDEBDBDAAAA2A5A52AABEBDBDFFFD5E5A5000551DBDFFFD5E5A6AAABF3DB4AAAA0C5B7F7FD
+         F7D941405145B7F7FDF7D2AAAAAAAAAAAAAAAAAFFFFFFFFF000000000FFFFFFFFF
+37  826  1FFFFFFFFD000000002FFFFFFFFF6AAAAAAA8B55555553DA57FFFEF2DEC0000C7694FFFF9CB7BD5157BDA5
+         2A72A52DEF5EF5EF694F94F94B7B83B83BDA53E73E52DEF5C75EF694A9CA94B7BD7BD7BDA53E53E52DEE0E
+         E0EF694F94F94B7BD7BD7BDA52A72A52DEF5C75EF694F5D794B7B8AAA3BDA53D55E52DEF5FF5EF694A80A9
+         4B7BD5F57BDA73FDFE52DC60000EF69EFFFF94B795555555A2AAAAAAADFFFFFFFFE8000000017FFFFFFFF
+38  871  FFFFFFFFFE000000001BFFFFFFFF6955555555B9555555569FFFFFFEDBC0000009697FFFFFBDBD4AAAAA96
+         94CAAA9BDBDEF6EB29694A5477BDBDEF5E529694A7AF7BDBDEE2A729694A7AE3BDBDEF5E729694A5477BDB
+         DEF5E529694E7AF7BDBDC62A729694E7AE3BDBDEF5E729694A5477BDBDEF56529694E7EF7BDBDC60A72969
+         4F7EE3BDBDE555749694555555DBDFFFFDF9694000001DB6FFFFFF96AAAAAAA9DAAAAAAAA96FFFFFFFFD80
+         00000007FFFFFFFFF
+39  917  1FFFFFFFFF4000000002FFFFFFFFFDAAAAAAAA8B555555557695FFFFF52DEC00001BDA53FFFF94B7BD5555
+         EF694AAAAA52DEF5BED7BDA53D45794B7B8AFA8EF694EEAEE52DEF65537BDA529AB294B7BDEFBDEF694A51
+         4A52DEF7BEF7BDA52945294B7BDEFBDEF694A514A52DEF7BEF7BDA529AB294B7BD954DEF694EEAEE52DEE2
+         BEA3BDA53D45794B7BD6FB5EF694AAAAA52DEF55557BDA73FFFF94B71800006F69EFFFFF52DE55555555A2
+         AAAAAAAB7FFFFFFFFE8000000005FFFFFFFFF
+40  966  FFFFFFFFFF8000000001BFFFFFFFFDA555555555B955555555A7FFFFFFEDBC00000025A3FFFFFFBDBEAAAA
+         AAA5A2AAAAAABDBDF7FF7DA5A51401453DBDB7FF7DA5A5AAAAA5BDBD3AAAACA5A5C77DF7BDBD394514A5A5
+         EF7DF7BDBD29C71CA5A5EE38E3BDBD29EFBCA5A5EF28A7BDBD296FB4A5A5EF5557BDBD29D55CA5A5EE3EE3
+         BDBD29C29CA5A5EF7EF7BDBD294294A5A5EF7EF7BDBD29954CA5A5EA5553BDBD3FFFFCC5A5C000053DB6BF
+         FFFDE5AAAAAAAA9DAAAAAAAAA5BFFFFFFFFD8000000001FFFFFFFFFF
+41 1013  1FFFFFFFFFD0000000002FFFFFFFFFF6AAAAAAAA8B555555555DA57FFFFE52DEC00000EF694FFFFF94B7BD
+         55557BDA52AAAAA52DEF6FFB5EF694A405794B7BDEFEA3BDA529EADE52DEF70555EF694E7FDA94B7B8EA2A
+         7BDA5394F5E52DEF7BD78EF694A52A394B7BDEEEF7BDA538A94A52DEE3D7BDEF694F5E5394B7BCA8AE3BDA
+         52B7FCE52DEF5541DEF694F6AF294B7B8AFEF7BDA53D404A52DEF5BFEDEF694AAAAA94B7BD55557BDA73FF
+         FFE52DC6000006F69EFFFFFD4B7955555555A2AAAAAAAADFFFFFFFFFE80000000017FFFFFFFFF
+\end{verbatim}
+\endgroup
+
+\end{document}
