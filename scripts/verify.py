@@ -204,6 +204,11 @@ def main():
     drain.verify()
     import fork_check
     fork_check.verify()
+    import pressure
+    import cost_flow
+    pressure.main()
+    cost_flow.main()
+    print("PASS: V12 directional pressure and signed overlap certificates")
 
 
 if __name__ == "__main__":

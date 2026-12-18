@@ -1,0 +1,482 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={A strict boundary bound and a diagonal Hall criterion},
+ pdfsubject={Regular Hall inequalities for square king graphs}}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad DIRECTIONAL FLUX}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad XII\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\newcommand{\ex}{E_*}
+\newcommand{\pr}{\Lambda}
+\newcommand{\HD}{D_*}
+\newcommand{\sg}{\delta}
+\newcommand{\sh}{\mathcal S}
+\newcommand{\nw}{T}
+\newcommand{\E}{E_{\rm reg}}
+\newcommand{\act}{R_{\rm a}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\del}{\delta}
+\newcommand{\W}{W_n}
+\newcommand{\Z}{Z}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Div}{\mathop{\rm div}}
+\newcommand{\cost}{w}
+\newcommand{\cl}{\mathcal X}
+\begin{document}
+
+\tagline{PRISONERS AND GUARDS\quad / \quad NOTE XII}
+
+{\sffamily\huge\bfseries\color{ink} A strict boundary bound and\\[3pt]
+a diagonal Hall criterion\par}
+\vspace{3pt}
+
+A legal set of prisoners on an ordinary $n\times n$ board occupies at most half of
+the available king neighbours of each of its members \src{1}. Let $P_n$ be the
+maximum size. We improve the upper bound in Note V and use the improvement
+to rule out a family of Hall violations of unbounded cardinality.
+
+\lead{Theorem A (unrestricted squares)}For every $n\ge2$,
+\[
+  \color{sea}39520 P_n\ \le\ 23712n^2+15805n+15934 .
+\]
+In particular the previously established lower bound \src{2} gives
+\[
+ \frac15\ \le\ \liminf_{n\to\infty}\frac{P_n-3n^2/5}{n}
+ \ \le\ \limsup_{n\to\infty}\frac{P_n-3n^2/5}{n}
+ \ \le\ \frac{3161}{7904}=\frac25-\frac{3}{39520}.
+\]
+We make no assumption about the existence of a limit or the structure of optimizers.
+
+\lead{Theorem B (regular requests)}Compare any legal board to the repaired reference
+$\W$ for $n\ge20$. A family of regular requests admits an injective matching
+to active holes if it has no two members in the same quadrant whose inward
+depth vectors differ from $(10k,10k)$ by at most two in both coordinates,
+in either order, for some integer $k>0$. This proves regular Hall in particular
+for all $20\le n\le93$.
+
+\lead{Why a small improvement matters}A gain of one repeated at pitch ten in
+four corners would attain the old linear upper bound. The strict gap in
+Theorem A now rules this out. We can overlap the deleted sites. Only
+insertions must stay apart.
+
+\lead{Scope}We do not settle regular Hall for arbitrary requests, find a
+counterexample, or establish the conjectured coefficient $1/5$.
+\code{Pressure.Trace.square_upper; SquareHall.RigidCut.TraceHall.matching}
+
+\newpage
+\topic{1}{Two boundary traces in a periodic square}
+
+Write $P(f)$ for the number of prisoners in a legal board $f$. Inside the
+board a prisoner has at most four occupied neighbours. At an ordinary edge
+it has at most two, and at a corner at most one. We first work without
+reference to the Hall graph.
+
+\lead{The extension}For $n\ge 2$, put $m=n+2$. The periodic extension from
+Note V, with the orientation chosen there for even $n$, gives a binary
+array $g$ with both periods $m$ and the interior rule everywhere. In one period,
+\[
+                 \sum g=P(f)+2n+2.
+\]
+Its cut between coordinates $m-1$ and $0$ has identical alternating
+columns on rows $1,\ldots,n$. The same statement holds for the transpose.
+The intersection cells are not assumed to follow the alternating pattern.
+The extension and the two cut descriptions hold simultaneously, by
+\file{Anchor.square}.
+
+\lead{A boundary condition that survives gluing}Read four consecutive columns
+at a vertical cut, starting at $m-1$, on five rows starting at
+$i\in\{1,\ldots,n-4\}$. Write the resulting four five-bit masks as $(a,b,c,d)$.
+The first two are the artificial seam. The next two come from the actual
+board, possibly reoriented. Hence
+\[
+ \begin{split}
+ &a=b\in\{10,21\},\\
+ &c_j=1\quad\Longrightarrow\quad
+   \sum_{\substack{0\le t\le4\\|t-j|\le1}}(c_t+d_t)\le3 .
+ \end{split} \tag{1}
+\]
+Indeed the sum counts at most the edge prisoner and two neighbours in
+the original board. Clipping at either end only reduces it. This second
+inequality does not follow just by using the five-site closed cap of the
+periodic array. It is the additional input used to anchor the flux.
+
+The same test works on the horizontal cut by transposition. There are
+$n-4$ guaranteed starting positions per cut for $n\ge5$. We keep the
+other six positions in the sum, using a worst-case bound for each.
+\code{AnchorSeam.lean; Anchor.lean; AnchorPlain.lean}
+
+\newpage
+\topic{2}{A local cost with an exact total}
+
+Rows are indexed by $i$, columns by $j$. A tile is four rows of five bits.
+Use the project density tables credited to Cruz Cabrera \src{2}. For a tile $t$
+with $p(t)$ occupied cells, put
+\[
+  s(t)=624-52p(t)+F(t_R)-F(t_L)+G(t_B)-G(t_T).
+\]
+Here $L,R$ are the first and last four columns, $T,B$ the first and last
+three rows. The lookup order is specified in \file{RigidLocal.lean}.
+The inherited finite inequality says $s(t)\ge0$ whenever each occupied
+site sees at most five occupied sites including itself in the clipped
+closed window. Thus the natural-number subtraction in Lean is exact.
+
+\lead{Symmetrization}Let $S(t)$ be the sum of $s$ on $t$, its two axial
+reflections and their composition. For the $5\times5$ window at $(i,j)$
+let $t,b$ denote its top and bottom four rows. Let $l,r$ be the analogous
+tiles of its transpose. Set
+\[
+             \cost(i,j)=S(t)+S(b)+S(l)+S(r),\qquad \Z=\sum_{i,j}\cost(i,j).
+\]
+This cost is nonnegative, and transposition preserves its total.
+
+\lead{Lemma 1}For every periodic legal binary array of side $m>0$,
+\[
+                  \Z+16640\sum g=9984m^2 .                         \tag{2}
+\]
+\emph{Proof.} In a fixed orientation the horizontal and vertical overlap
+potentials cancel by periodicity. Each cell occurs twenty times counting
+multiplicity, so one of the sixteen terms sums to
+$624m^2-1040\sum g$. Reflections, shifts and transposition preserve
+these counts. Adding proves (2). \fin
+
+Consequently the extension of $f$ has
+\[
+               \Z=3328\bigl(3n^2+2n+2-5P(f)\bigr).                 \tag{3}
+\]
+Proving that even one window has positive cost would buy only a constant
+saving. We need a lower bound that grows linearly in $n$.
+\code{Pressure.cost_balance; Pressure.Trace.volume_symm}
+
+\newpage
+\topic{3}{An integer certificate on five rows}
+
+Use four functions $a,b,c,d$ of a four-mask tile. For the window notation of
+Section 2, set $A(i,j)=a(l)$, $B(i,j)=b(t)$, $C(i,j)=c(l)$, $D(i,j)=d(t)$.
+Write $A^\top(i,j)$ for $A$ evaluated on the transpose at $(j,i)$, i.e.,
+$a(t)$. Define
+\[
+  \Div(A,B)_{ij}= A(i,j+1)-A(i,j)+B(i+1,j)-B(i,j).
+\]
+The horizontal difference uses $l,r$; the vertical one uses $t,b$.
+
+\lead{Lemma 2}The integer fields in \file{PressureProof.lean} are bounded
+in absolute value by $M=15428$. On tiles satisfying (1), $a\ge K=2436$.
+For every window of a legal periodic grid,
+\[
+ \begin{split}
+   |\Div(A,B)_{ij}| &\le 3857\,\cost(i,j),\\
+   A(i,j)+A^\top(i,j) &\le \Div(C,D)_{ij}+1798\,\cost(i,j).
+ \end{split}                                                         \tag{4}
+\]
+
+\emph{Verification.} The sparse data contain 1,217 keys with 2,023 nonzero
+components. Each word has a 20-bit key and four signed 15-bit entries.
+An absent entry reads as zero. Clip all four fields to $[-M,M]$ and then
+raise $a$ to at least $K$ on the 1,108 keys satisfying (1).
+
+If $\cost\ge52$, the bounds $4M\le52\cdot3857$ and
+$6M\le52\cdot1798$ suffice. Otherwise each of the four oriented tiles
+has $S<52$. Enumerate the top four masks, filter by legality and $S<52$,
+append each possible fifth row and apply the other three filters. Evaluate
+(4) by integer arithmetic on the remaining windows. Every legal low-cost
+window occurs, since clipping does not increase closed counts. \fin
+
+An independent Python enumeration gives 13,334 low-cost tiles and 5,326
+surviving transitions, including 3,397 of zero cost. These counts refer to
+the filter, not to the number of periodic extensions. No numerical
+optimizer is part of the verification.
+\code{Pressure.of_run; Pressure.precise; scripts/pressure.py}
+
+\newpage
+\topic{4}{Both arcs of the cycle}
+
+Sum $A$ down each column, writing $X_j=\sum_i A(i,j)$, and put
+$w_j=\sum_i\cost(i,j)$. Use $Y$ for the corresponding profile on the
+transpose. Periodicity in the vertical variable cancels the $B$ terms of
+the first inequality in (4), so
+\[
+ |X_{j+1}-X_j|\le3857 w_j .
+\]
+Take $s=m-1$. For any $j\ne s$, both arcs between $j$ and $s$ must pay
+for $X_s-X_j$. Each edge is used once in their union. Therefore
+\[
+       2(X_s-X_j)\le3857\Z,\qquad
+       2(Y_s-Y_j)\le3857\Z .                                      \tag{5}
+\]
+Summing the second part of (4) over the torus kills both remaining
+differences and gives
+\[
+                    \sum_j (X_j+Y_j)\le1798\Z .                    \tag{6}
+\]
+
+\lead{The anchor bound}By (1), both $X_s$ and $Y_s$ are at least
+\[
+       b_0=(n-4)K-6M=2436(n-42).
+\]
+If $2b_0>3857\Z$, then by (5) every off-anchor column contributes
+positively to (6). The anchor alone contributes more than $3857\Z$,
+contradicting (6). Thus $4872(n-42)\le3857\Z$. Leaving out the anchor
+when charging oscillations is what absorbs the error in (6).
+
+\lead{Proof of Theorem A}Substitute (3) and divide by $1624$ to obtain
+\[
+        3(n-42)\le7904\bigl(3n^2+2n+2-5P(f)\bigr).
+\]
+Rearranging proves the claim for $n\ge5$; the older bound suffices
+for $2\le n<5$. Maximizing gives Theorem A. For $n\ge5312$ it implies
+$5P_n<3n^2+2n$. Integrality means this need not improve the rounded
+bound at every single size. \fin
+\code{Pressure.Trace.oscillation, pressure, cost_floor, legal_upper, strict}
+
+\newpage
+\topic{5}{The gain of a Hall cut}
+
+Use zero-based coordinates and depth $\ell(x)=\min(x,n-1-x)$.
+The four quadrants are determined by the tests $2x\ge n$ and $2y\ge n$.
+For the repaired reference $\W$ of the earlier notes \src{2},
+\[
+    5P(\W)=3n^2+n-c_{n\bmod20},\qquad c_{n\bmod20}\le34,\quad n\ge20 .
+\]
+Given legal $f$, the holes are $H=\W\setminus f$. A request is a point of
+$f\setminus\W$ whose two coordinate depths $u$ both satisfy
+$12\le u$ and $2u+54\le n$. Write $R$ for the requests. Regular Hall
+asks that $R$ match into $H$ within distance two in the maximum norm.
+
+\lead{Active neighbours}An edge from $p$ to $q$ is active if the union
+$f\cup\W$ has an overfull occupied centre seeing both in its closed
+king window. If the centre is absent from $\W$ it must be $p$; if absent
+from $f$ it must be $q$. Every active edge has length at most two.
+Write $N(Q)$ for the active neighbours of $Q\subseteq R$.
+
+\lead{Pruning}Insert $Q$ into $\W$ and remove just $N(Q)$. This is legal:
+a failing centre would require both a retained insertion and a restored
+hole since the two original boards are legal. Choose the centre itself
+for the relevant endpoint if it changed. This is an active edge to a
+restored hole, a contradiction. The population gain is $|Q|-|N(Q)|$.
+
+Apply Theorem A to this actual pruned board. The area terms cancel, giving
+\[
+ |Q|-|N(Q)|\le
+ \left\lfloor\frac{7901n+15934+7904c_{n\bmod20}}{39520}\right\rfloor
+ \le\left\lfloor\frac{7901n+284670}{39520}\right\rfloor .
+\]
+This bounds the unmatched count even for the active relation by the
+defect form of Hall's theorem \src{3}. We next obtain a zero bound under
+a geometric hypothesis that need not bound $|Q|$.
+\code{RigidCut.prune_ok; RigidCut.TraceCut.cut, matching, debt}
+
+\newpage
+\topic{6}{Packing four copies per period}
+
+Consider a legal edit of $\W$ supported in the northwest regular region.
+Write $E$ for all its insertions and $\Delta$ for its net gain. For a
+positive integer $d$, assume
+\[
+  \|a-p-(10dk,10dk)\|_\infty>2
+     \quad(a,p\in E,\ k=1,2,\ldots).                             \tag{7}
+\]
+This compares only insertions, not entire boxes or even all changed sites.
+
+\lead{Lemma 3 (packing rate)}Under (7), $7904\Delta\le7901d$.
+
+\emph{Proof.} Take $K$ translates in each corner of the odd square of
+order $N=2n+1+20dK$. In local inward coordinates the shifts are
+$(10di,10di)$ for $0\le i<K$. On the two-cell halo of every insertion
+the reference agrees with the source after reflection and translation:
+the old corner profile has diagonal period ten, its phase is the same
+in all four corners for odd $N$, and the halo has depth at least ten
+with $2u+50\le n$ before shifting. The target size preserves this margin.
+
+Place copies successively. Distinct corners are separated. Within a corner,
+(7) excludes every earlier insertion from the two-cell halo of any new
+insertion. An earlier deletion there is harmless. Each closed window meeting
+a new insertion is thus dominated by the corresponding reflected window
+of the legal source. All other windows can only lose occupancy. Each
+insertion lands on a vacant site; a deletion may land on a site already
+vacant, so the gain is \emph{at least} $4K\Delta$.
+
+By the square bound relative to $W_N$,
+\[
+          39520\cdot 4K\Delta \le 7901(2n+1+20dK)+284670 .
+\]
+Divide by $20K$ and let $K$ grow. Equivalently, for a finite proof take
+$K=7901(2n+1)+284671$ and use integrality. \fin
+
+\lead{Critical pitch}For $d=1$ the gain is nonpositive. The old coefficient
+$2/5$ would only give $\Delta\le1$, which leaves every minimal violation alive.
+\code{TracePlant.plant_gain, grow, repeat_four, rate, stable}
+
+\newpage
+\topic{7}{Every minimal violation has a collision}
+
+For a point $p=(x,y)$ let $L(p)=(\ell(x),\ell(y))$. Join two requests by a
+collision edge if they lie in the same quadrant and in one order satisfy
+\[
+        \|L(a)-L(p)-(10k,10k)\|_\infty\le2\qquad(k\ge1).           \tag{8}
+\]
+This graph is on requests, not the bipartite graph of requests and holes.
+
+\lead{Proof of Theorem B}Suppose that an independent set in the collision
+graph fails active Hall. Choose an inclusion-minimal deficient subset
+$Q$. Its deficiency is one by removing a request. Every nontrivial
+bipartition of $Q$ has a shared active neighbour, since otherwise Hall
+on the two proper parts would give Hall on $Q$.
+
+All requests of $Q$ therefore lie in one quadrant. Indeed requests sharing
+a hole are at distance at most four, whereas the regular depth margins
+separate opposite halves by more than four. Prune to $Q$ as in Section 5.
+The result is a legal gain of one, and all holes removed lie in the
+two-cell halo of $Q$.
+
+Use the earlier corner normalization \src{2} to pack this edit into a northwest
+regular region of order $80n+200$. It preserves net gain and maps requests
+to their depth vectors plus a common diagonal shift: the shift depends
+only on their quadrant. This is also valid for the phase-shifted corners
+of even boards. Thus the packed additions satisfy (7) for $d=1$.
+Lemma 3 contradicts the gain. Every subset of the independent set now
+satisfies Hall, giving the claimed matching. \fin
+
+\lead{Corollaries}Removing any vertex cover of (8) leaves matchable requests.
+Thus its size bounds active deficiency. A collision requires an increase
+of at least eight in \emph{both} depths. Eight consecutive depth levels in
+either coordinate per quadrant therefore suffice, with no restriction
+on the other coordinate or on unselected requests. For $n\le93$ the
+regular depths lie in $[12,19]$, proving the finite claim.
+\code{RigidCut.TraceHall.one_corner, collision, matching, cover, strip, finite}
+
+\newpage
+\topic{8}{A limit of exact local calibration}
+
+A different strategy would certify optimality of the entire corner
+by a single local density inequality tight on every reference fragment.
+Here is an obstruction in a precisely bounded class. Take width $w$,
+height $h$ and a binary rectangle $z$ with clipped closed cap five at
+occupied sites. Allow arbitrary integer cell weights $v_i$ with
+$V=\sum_i v_i>0$ and arbitrary integer overlap potentials $F,G$. Set
+\[
+ E(z)=\sum_i(3-5z_i)v_i+F(z_R)-F(z_L)+G(z_B)-G(z_T),
+\]
+where each overlap omits one side as in Section 2. Suppose $E\ge0$
+on every such rectangle. In each row of the table, some actual
+northwest fragment $z$ of $W_{128}$ satisfies the indicated lower bound.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Allowed size & Positive & Negative & Mass & Occupancy & Peak bound\\
+\midrule
+$w\le6,\ h\le5$ &473&195&278&168&$195 E(z)\ge6V$\\
+$w\le5,\ h\le6$ &244&97&147&89&$97 E(z)\ge4V$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Proof}For each size, the finite lists in \file{CostObstruction.lean}
+or \file{CostTall.lean} give a signed multiset. Its positive entries are
+valid rectangles; the negative entries come from specified regular
+positions of $W_{128}$. The two signed horizontal overlap histograms
+agree, as do the two vertical ones. Every site has the same signed
+occupancy $b$. If the signed mass is $a$, then
+\[
+                   \sum_+ E-\sum_- E=(3a-5b)V.
+\]
+The positive sum is nonnegative. The claimed peak follows by averaging
+over the negative entries, counting repetitions. The checks cover every
+positive subdimension in each row, 35 distinct sizes in all. \fin
+
+This excludes exact saturation for this specific overlap ansatz. It does
+not address $6\times6$, spatially varying certificates or general Hall.
+In particular the signed lists are not counterexample boards.
+\code{Pressure.Flow.peak56; Pressure.Flow.Tall.peak65; scripts/cost_flow.py}
+
+\newpage
+\topic{9}{What remains and how to check it}
+
+\lead{The open case}An unresolved circuit must have a collision in addition
+to the restrictions of Note XI. A collision is not a count of missing
+matches. Where (7) fails, two insertions from different copies can enter
+one king window. The window comparison in the packing proof no longer
+works. The general problem is to control the loss from those interactions,
+or to find a legal positive edit. The separate near-optimizer hypothesis
+in \file{SquareHall.fifth_iff_hall} has not been removed.
+
+\lead{Reproduction}Use the pinned Lean toolchain at the repository root.
+The large checks require native evaluation. The Python programs are
+independent arithmetic checks of the supplied finite data; they are not
+assumptions of the Lean proofs.
+\begin{quote}\ttfamily\small
+lake build\\
+lake env lean scripts/Audit.lean\\
+python scripts/pressure.py\\
+python scripts/cost\_flow.py
+\end{quote}
+\file{PressureData.lean} stores a witness, not a claim of optimality for
+the constants in (4). The scripts use only the Python standard library.
+The V12 audit prints dependencies of 723 declarations, including 428
+depending on native evaluation. No audited result depends on
+\file{sorryAx}. In particular, the formal results include the integer
+bound of Theorem A, the finite packing inequality and the actual
+existence of the matching in Theorem B.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, Notes V--XI, especially
+\file{paper/shared-holes.pdf}. The inherited density tables credit
+J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean};
+see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

@@ -33,9 +33,16 @@ import GuardStrips.DrainRate
 import GuardStrips.TwinRelease
 import GuardStrips.ForkReserve
 import GuardStrips.ClusterSix
+import GuardStrips.CostObstruction
+import GuardStrips.CostTall
+import GuardStrips.TraceHall
 
 /-!
-Public entry point. V11: SquareHall.RigidCut.Cluster.match_six, seven, area_price,
+Public entry point. V12: Pressure.Trace.square_upper, strict,
+SquareHall.TracePlant.rate, SquareHall.RigidCut.TraceHall.matching,
+collision, cover, strip and finite, SquareHall.RigidCut.TraceCut.debt;
+Pressure.Flow.obstruction56 and Pressure.Flow.Tall.obstruction65.
+V11: SquareHall.RigidCut.Cluster.match_six, seven, area_price,
 SquareHall.RigidCut.ForkLocal.alternative, binary, reserve,
 tree_bound, SquareHall.RigidCut.Frost.sharp_obstruction, crossed,
 SquareHall.Thaw.obstruction and SquareHall.ForkExample.converse_fails.

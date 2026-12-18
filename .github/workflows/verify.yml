@@ -41,6 +41,11 @@ jobs:
               SquareHall.RigidCut.Cluster.small_matching SquareHall.RigidCut.Cluster.crowded_cut \
               SquareHall.RigidCut.Cluster.match_six SquareHall.RigidCut.Cluster.area_price \
               SquareHall.RigidCut.ForkLocal.interface SquareHall.RigidCut.ForkLocal.avoid_one \
+              Pressure.Trace.square_upper Pressure.Trace.strict Pressure.precise \
+              Pressure.Flow.obstruction56 Pressure.Flow.Tall.obstruction65 \
+              SquareHall.TracePlant.rate SquareHall.RigidCut.TraceCut.active_defect \
+              SquareHall.RigidCut.TraceHall.matching SquareHall.RigidCut.TraceHall.cover \
+              SquareHall.RigidCut.TraceHall.finite SquareHall.RigidCut.TraceHall.collision \
               SquareHall.Thaw.obstruction SquareHall.ForkExample.converse_fails; do
             grep -F "'GuardStrips.$result' depends on axioms:" "$RUNNER_TEMP/axioms.log"
           done

@@ -1,4 +1,66 @@
-# 囚犯与守卫：共享孔位的局部障碍与六请求定理
+# 囚犯与守卫：方板线性上界与正则 Hall 的对角平移判据
+
+**Prisoners and Guards · V12 — A strict boundary bound and a diagonal Hall criterion**
+
+[第十二篇论文（10 页 PDF）](paper/pressure.pdf) · [LaTeX](paper/pressure.tex) · [Lean 入口](GuardStrips.lean) · [公理审计](scripts/Audit.lean) · [方向通量证书](scripts/pressure.py) · [有符号窗口证书](scripts/cost_flow.py)
+
+**一般正则 Hall 仍未判定。** 本版证明了不限制请求总数的新匹配定理，特别地，正则 Hall 对所有 $20\le n\le93$ 的合法布局成立。关键是先严格改进一般方板的线性上界，再利用增益为整数这一点排除整类违例。
+
+## V12：怎样判断一组请求必能同时匹配？
+
+在普通 $n\times n$ 棋盘上，囚犯的板内王步邻格中至多一半是囚犯。记最大人数为 $P_n$。取 $n\ge20$，比较任意合法布局 $f$ 与项目的修复布局 $W_n$。用零基坐标，记 $\ell(x)=\min(x,n-1-x)$，深度向量 $L(p)=(\ell(x),\ell(y))$。按 $2x\ge n$ 和 $2y\ge n$ 的真假划分四个角区。
+
+- 正则请求是 $f\setminus W_n$ 中两个深度 $u$ 都满足 $12\le u$ 且 $2u+54\le n$ 的点。孔是 $W_n\setminus f$ 中的点。正则 Hall 要求每个正则请求能分到不同的孔，切比雪夫距离不超过 2。
+- 只在选定的正则请求之间建一张**碰撞图**。同角区的两个请求，若能按某种顺序记成 $a,p$，使下式对某个正整数 $k$ 成立，就连边：
+
+$$
+\big\|L(a)-L(p)-(10k,10k)\big\|_\infty\le 2.
+$$
+
+**没有碰撞边，就能同时匹配**，而且只需使用 V11 定义的活跃边。不限制其余请求和孔的位置。反过来，极小活跃 Hall 违例集必在同一个角区，并且包含碰撞边。有碰撞不等于有违例。
+
+| 直接推论 | 证明 |
+|---|---|
+| 每个角区任选一个坐标，只要选中请求在该坐标的深度落在连续 8 层内，就能匹配；另一坐标不限。更一般地，排除两个深度同步增加至少 8 即可。 | [strip、matching](GuardStrips/TraceHall.lean) |
+| $20\le n\le93$ 时所有正则请求的深度都在 12 至 19 内，故完整正则 Hall 成立。 | [finite](GuardStrips/TraceHall.lean) |
+| 碰撞图的任一顶点覆盖大小都是活跃匹配亏损的上界。 | [cover、collision](GuardStrips/TraceHall.lean) |
+| 对任意 $n\ge20$，即使不排除碰撞，活跃亏损也至多为 $\lfloor(7901n+284670)/39520\rfloor$；代码保留模 20 的更精确版本。 | [cut、active_defect、debt](GuardStrips/TraceCut.lean) |
+
+## V12：为什么很小的系数改进能排除整个反例族？
+
+对一切 $n\ge2$，不对最优布局作结构假设，[square_upper](GuardStrips/TraceSquare.lean) 给出
+
+$$
+39520P_n\le23712n^2+15805n+15934,\qquad
+\limsup_{n\to\infty}\frac{P_n-3n^2/5}{n}
+\le\frac{3161}{7904}=\frac25-\frac{3}{39520}.
+$$
+
+旧上界 $5P_n\le3n^2+2n$ 仍可取最小值使用。新界从 $n=5312$ 起严格压低旧式右端，取整后未必每阶都多省一人。既有构造仍给出 $5P_n\ge3n^2+n-34$（$n\ge20$）。目标系数 $1/5$ 尚未证明。
+
+1. [周期延拓](GuardStrips/AnchorSeam.lean)后，保留原棋盘的[边界占用上限](GuardStrips/Anchor.lean)。把密度证书按反射、转置和两个子窗求和，得到[总亏损恒等式](GuardStrips/CostBalance.lean)。
+2. [局部整数证书](GuardStrips/PressureProof.lean)约束通量的变化和转置后的总和。沿周期的两条弧分别求和，两条垂直接缝迫使[总亏损至少线性增长](GuardStrips/TraceFlux.lean)。这一步不依赖正则 Hall。
+3. 对角区内的正则编辑，若相邻放置间距为 $(10d,10d)$，且不同副本的新增点都相距超过 2，就能在奇数阶大方板[四角同时重复放置](GuardStrips/TraceRepeat.lean)。删除点允许重叠。单份净增益 $\Delta$ 满足 [7904 倍增益至多为 7901d](GuardStrips/TraceRate.lean)。当 $d=1$ 时，旧界只排除增益大于 1；新界排除了增益 1 本身。
+4. 极小违例集可[裁剪成净增益为 1 的编辑](GuardStrips/RigidCutActive.lean)。若无碰撞，恰能按 $d=1$ 重复放置，矛盾。剩下的问题是：当不同副本的新增点落入同一王步窗口时，怎样控制由此造成的损失？
+
+**另一条路线的限制。** 两个有符号多重集证书覆盖宽高均不超过 6 且不是 $6\times6$ 的 35 种正尺寸，排除了指定形式的平移不变局部势在所有正则角区窗口上同时取等。[宽至 6、高至 5](GuardStrips/CostObstruction.lean) · [宽至 5、高至 6](GuardStrips/CostTall.lean)。它们不是棋盘反例。
+
+## V12：复现
+
+~~~bash
+lake build
+lake env lean scripts/Audit.lean
+python -B scripts/verify.py
+# 单独重算两套新证书：
+python -B scripts/pressure.py
+python -B scripts/cost_flow.py
+~~~
+
+首次构建包含大型有限验证。Python 复核只用标准库；方向通量检查覆盖 13,334 个低代价瓦片、5,326 个过渡，其中 3,397 个为零代价。Lean 审计 723 条声明，428 条的依赖链使用原生求值，未发现 `sorryAx`。下方保留旧版本的原始结论、问题状态与当时的审计数字。
+
+---
+
+## V11 存档：共享孔位的局部障碍与六请求定理
 
 **Prisoners and Guards · V11 — When shared holes cannot be split**
 
