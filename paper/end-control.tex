@@ -1,0 +1,455 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Local control of the boundary term on square kings graphs},
+ pdfsubject={Cylinder grafts, sharp local overruns and many equal-score layouts}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.3pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad LOCAL CONTROL}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   End-only bounds\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+\tagline{RESEARCH NOTE\quad / \quad PRISONERS AND GUARDS\quad / \quad VERSION 6}
+\vspace{7pt}
+
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont
+Local control of the boundary term\\
+on square kings graphs\par}
+\vspace{5pt}
+\lead{Question}Let $P_n$ be the largest size of a subset of an ordinary
+$n\times n$ board such that each member has at most half its on-board king
+neighbours in the subset \src{1}. The thresholds are $1,2,4$ at a corner,
+on a side, and in the interior. We study the normalized surplus
+\[
+       c_n=(P_n-3n^2/5)/n.
+\]
+Our preceding note \src{2} gives $3n^2+n-34\le5P_n\le3n^2+2n$ for $n\ge20$.
+Can one choose an optimizer close to a family of straight stripes, thereby
+proving $c_n\to1/5$?
+
+\lead{A smaller sufficient condition}We show that almost all the cells
+previously compared with the stripes may be left uncontrolled.
+Write $n=10k+s$ with $20\le s\le29$. On each of the first $5k$ concentric
+layers take only the four cells at each end of each straight interval
+defined in Section 1. Compare them with the stripe schedule, allowing a
+separate choice per side and five-layer block. Just $160k=16(n-s)$ sites
+are compared. If $E$ disagree, any legal board of size $P$ satisfies
+\[
+ \boxed{\quad 5P\le3n^2+n+748+65E.\quad}
+\]
+A matching family has $E=0$ and $5P\ge3n^2+n-34$. Thus for any allowed
+budget $r(n)=o(n)$, the optimum subject to $E\le r(n)$ has coefficient
+exactly $1/5$. The proof embeds four different parts of the board in four
+auxiliary cylinders, rather than bounding the population cell by cell.
+
+\lead{Why a converse is delicate}We construct $2^{m^2}$ distinct layouts
+of that same high score and $E=0$, with $m=\lfloor(n-60)/20\rfloor$ for
+$n\ge60$. One differs from every full straight-arm schedule in at least
+$n^2/400$ cells for $n\ge160$. Density at the proposed coefficient cannot
+force bulk agreement.
+
+\medskip
+\noindent\colorbox{stone}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\small\textbf{Scope.} The existence of an unrestricted optimizer with
+sublinear end discrepancy is open here. The examples are not asserted to be
+global optima. For general optimizers we prove a different sparsity theorem
+on density windows; its normalization is by area, not side length.}}
+
+\newpage
+\topic{1}{Exactly which cells are tested?}
+Let the coordinates begin at zero. On a layer at distance $t<5k$ from the
+outside, reserve the nine sites at each corner given in inward coordinates by
+$\min(x,y)=t$, $|x-y|\le4$. The remaining interval on each side has longitudinal
+coordinates
+\[
+             I_t=\{t+5,\dots,n-6-t\},\qquad |I_t|=n-2t-10 .
+\]
+Horizontal intervals use the original column as longitudinal coordinate;
+vertical ones use the original row. The final square has side $s$.
+The nine-site corners and the centre are entirely free.
+
+\begin{center}
+{\setlength{\unitlength}{1pt}\sffamily\small
+\begin{picture}(405,73)
+\put(4,36){\color{light}\rule{397pt}{16pt}}
+\put(4,36){\color{ink}\rule{45pt}{16pt}}
+\put(356,36){\color{ink}\rule{45pt}{16pt}}
+\put(49,36){\color{sea}\rule{36pt}{16pt}}
+\put(320,36){\color{sea}\rule{36pt}{16pt}}
+\put(4,37){\makebox(45,14){\color{white}5}}
+\put(49,37){\makebox(36,14){\color{white}4}}
+\put(85,37){\makebox(235,14){unrestricted interior}}
+\put(320,37){\makebox(36,14){\color{white}4}}
+\put(356,37){\makebox(45,14){\color{white}5}}
+\put(49,58){\makebox(307,11){\color{muted}one straight interval}}
+\put(4,10){\makebox(397,14){\color{ink}corner sites\qquad
+  \color{sea}tested ends\qquad\color{muted}middle length $n-2t-18$}}
+\end{picture}}
+\end{center}
+{\small\color{muted}A complete side of one layer, including both corners.
+A corner tip belongs to two drawn sides but is counted just once in the
+nine-site corner. Widths shown schematically.}
+
+\lead{Schedules}In block $b$, $t=5b+r$, $0\le r<5$, fix a bit $p$ for the
+whole side. At longitudinal coordinate $x$ the target is
+\[
+ T_p(t,x)=
+ \begin{cases}
+ 1&r=0,2,\\
+ 0&r=1,\\
+ (1+x+p)\bmod2&r=3,4 .
+ \end{cases}
+\]
+Write these five rows as $F,E_0,F,H,H$. The phases of the two $H$ rows agree.
+Different sides and blocks are independent. Let $D$ count all mismatches
+on the intervals and $E=M+X$ only those on their first and last four sites.
+Here $M$ counts missing target occupants and $X$ extra ones. We prove the
+estimates for every schedule; in a restricted maximum it suffices that
+\emph{some} schedule meets the budget.
+
+\lead{Bookkeeping}If $L=n-10b$ then the two full intervals contribute
+$L-10$ and $L-14$; the alternating ones together contribute $L-17$, since
+their starting positions have opposite parities. The total prescribed
+population of all straight intervals is therefore
+\[
+       T=12sk+60k^2-104k .
+\]
+Write $S,A,K$ for the actual populations on the nine-site corners, straight
+intervals and centre. The exact identity $P=S+A+K$ and the formula for $T$
+are now proved on the coordinate model, not assumed as an accounting rule.
+
+\newpage
+\topic{2}{Local overruns at the four corners}
+Record each nine-site corner as a mask $u_t$, bit $4+x-y$ for the site
+$(x,y)$. For each block read seven successive masks $a,b,c,d,e,f,g$.
+The score $q$ is the sum of the first five popcounts. Complete the two
+adjacent arms at offsets $|x-y|>4$ using trial phases, independently on the
+two sides. Test centre layers $1,\ldots,5$ relative to the block and offsets
+$-6,\ldots,6$: each occupied centre must have closed count at most five.
+Call a block failed if no pair of phases works. Count such blocks by $B$.
+
+\lead{Fewer causes of failure}Only the offsets $5,\ldots,8$ in absolute
+value can affect the test from outside the mask. For a nonfinal block
+the next two layers use $F,E_0$ irrespective of phase. If every required
+end occupant is present, deleting any extra ones leaves a valid test.
+The corners are disjoint on the needed layers. A missing occupant can be
+read only in its own block and in the lookahead of its predecessor.
+Charge at most four for the last blocks touching the centre. Thus
+\[
+                  B\le2M+4 .
+\]
+In fact only a missing site on the first layer can be charged twice.
+The proof allows distinct phases at opposite ends for this particular test.
+
+\lead{The previous potential}The integer table $0\le\Phi\le5$ of \src{2}
+on pairs of masks assigns a signed overrun
+\[
+             z=\Phi(a,b)+2q-53-\Phi(f,g).
+\]
+Passing implies $z\le0$. Set $H_+=\sum z_+$ and $H_-=\sum(-z)_+$,
+summing over corners and blocks. The shared endpoint pairs telescope:
+\[
+          2S+H_-\le212k+20+H_+ .
+\]
+
+\lead{A sharp local improvement}Instead of charging 42 on a failed block,
+erase every occupied cell off the nine offsets. Legality can only improve.
+Starting at $V(a,b)=\Phi(a,b)$ repeat the following update four times:
+\[
+ V'(b,c)=\max_a\{V(a,b)+2|a|:\text{centres on the middle layer pass}\}.
+\]
+Missing predecessors have value $-\infty$. A direct finite check gives
+$\max_{e,f}(V_4(e,f)+2|e|)=66$. Hence $z\le13$ and $H_+\le13B$.
+The local value 13 is attained on a legal $40$-square: put masks
+$(511,419,345,349,495,387,409)$ on the northwest layers 5 through 11,
+all other sites empty. This gives 42 occupants and $z=13$ in the indicated
+block. It does not imply that consecutive blocks can all attain 13.\fin
+
+\newpage
+\topic{3}{Transplanting an unrestricted arm}
+\lead{Cylinder comparison}For a fixed side view its inward depth as row
+$t$ and its longitudinal coordinate as column $x$. Start with a cylinder
+of height $5k+3$ and even circumference $2n$, horizontal wrap only. Extend
+the schedule across the full circumference and append $F,E_0,F$. This
+is legal: a full row has at most two alternating neighbours across its
+adjacent row, and each occupied alternating site sees three full-row
+neighbours and its partner. The two extreme full rows are separated from
+all other occupants by empty rows. This template has
+\[
+        (3k+2)\,2n
+\]
+occupants. It is optimal by the cylinder theorem of \src{2}.
+
+\lead{The graft}Use only the first $n$ columns to place the chosen arm.
+On $I_t$, $0\le t<5k$, replace the template as follows:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item In the middle, use the actual board, with no agreement test.
+\item In the four sites at either end, keep the intersection of the
+template and actual board.
+\item In the last replaced row $t=5k-1$, clear the entire interval.
+This costs at most $s-8\le21$ sites; for $k=0$ do nothing.
+\end{enumerate}
+Outside these intervals retain the cylinder template.
+
+\lead{Why it works}Consider the neighbourhood of an occupied graft site,
+including the centre. If all its values are dominated by the template,
+the template proves legality. Otherwise a site exceeding the template is
+inside an actual interval, at inward offset at least nine from each corner
+diagonal, and above the cleared last row. Any two sites of the tested
+neighbourhood differ by at most two in either coordinate, so the two
+offsets can each decrease by at most four. The entire neighbourhood
+therefore lies within actual intervals, including possibly the cleared row.
+It cannot cross the horizontal period seam. Every value in it is bounded
+above by its actual-board counterpart. The occupied centre remains
+occupied on that board. At the top its closed count is at most three;
+elsewhere the required bound is five. This proves cylinder legality,
+including at the two boundaries.\fin
+
+\lead{Population credit}Write $C_i$ for template size minus graft size
+on side $i$, and $C=\sum_i C_i$. These integers are nonnegative. Relative
+to the actual intervals, the intersection deletes precisely the extras
+at the ends before clearing the last row. Returning the four shortfalls
+to the left-hand side gives
+\[
+                    \boxed{\ A+C\le T+X+84.\ }
+\]
+This is the step that avoids estimating $A$ by counting all $D$ differences.
+
+\newpage
+\topic{4}{The end-only theorem}
+\lead{The centre}It is not a standalone ordinary square. Its cut edges
+may still have four occupied neighbours. Instead, tile copies separated
+by one empty row and one empty column. This is a legal degree-four
+periodic lattice. Applying the $3/5$ density inequality \src{3} gives
+\[
+                 5K\le3(s+1)^2 .
+\]
+
+\lead{Combination}Substitute the bounds on $S,A,K$ into $P=S+A+K$:
+\begin{align*}
+ 10P+5H_-+10C
+ &\le 5(212k+20+H_+)+10(T+X+84)+6(s+1)^2\\
+ &= 6n^2+2n+946+10s+5H_++10X\\
+ &\le 6n^2+2n+1236+5H_++10X .
+\end{align*}
+Use $H_+\le13B\le26M+52$ to obtain the main stability inequality
+\[
+ \boxed{10P+5H_-+10C\le6n^2+2n+1496+130M+10X.}
+\]
+In particular $5P\le3n^2+n+748+65E$. For any fixed $\epsilon>0$ a score
+at least $3n^2/5+(1/5+\epsilon)n$ would require, for every schedule,
+\[
+             65M+5X\ \ge\ 5\epsilon n-748+5C .
+\]
+When $5\epsilon n\le748$ this need not give a positive requirement.
+
+\lead{Sharpness in the restricted family}Let $R_n(r)$ maximize population
+subject to the existence of a schedule with $E\le r$. For every integer
+$r\ge0$ the maximum exists and satisfies
+\[
+        3n^2+n-34\le5R_n(r)\le3n^2+n+748+65r .
+\]
+For the lower bound use the two-corner improvement of \src{2} and the
+population-preserving repairs $(5,1)\to(6,0)$ in its phase-zero corners,
+in inward coordinates. The global match of all straight intervals, including
+the seed cases, is now proved in Lean: $D=0$, hence $E=0$.
+For $r(n)=o(n)$ this proves
+\[
+             \lim_{n\to\infty}\frac{R_n(r(n))-3n^2/5}{n}=\frac15.
+\]
+The statement with $D$ in place of $E$ follows by inclusion and the same
+witness. Neither proof requires that a general optimizer satisfy the budget.\fin
+
+\newpage
+\topic{5}{How much disorder can be hidden?}
+\lead{Switches}Let $m\ge0$ and $n\ge20m+60$. In the repaired construction,
+the upper straight arm has alternating rows occupied on even columns.
+For $0\le a,b<m$ take centres
+\[
+           x=6m+16+6b,\qquad y=5a+6.
+\]
+The surrounding seven-by-seven square is in the upper arm.
+Independently at each centre choose whether to make the change
+\[
+ \begin{array}{c@{\qquad}c@{\qquad}c}
+ \text{original}& &\text{switched}\\[2pt]
+ \mathtt{111}& &\mathtt{101}\\
+ \mathtt{000}&\longrightarrow&\mathtt{101}\\
+ \mathtt{111}& &\mathtt{101}
+ \end{array}
+\]
+The two deletions and two insertions are outside the tested ends. The two
+new occupants each see two old neighbours in each adjacent full row.
+In those rows the sites one column from the centre lose one neighbour
+and gain one. The sites two columns away gain one, but originally had
+only three neighbours because their alternating neighbour across the row
+is aligned. Occupants on the outer alternating rows can only lose neighbours.
+All affected tests lie within distance two of the centre. Spacing six
+horizontally and five vertically ensures that none is changed by two switches.
+
+\lead{An injection}Read the cell $(x+1,y)$ to recover the choice at $(a,b)$.
+The layouts are distinct on actual board coordinates, not just as functions
+defined off the board. There are at least $2^{m^2}$ such layouts, all with
+$E=0$ and identical score $(3n^2+n-c_{n\bmod20}^{\,*})/5$, where $c_r^{\,*}$
+is the V5 offset table and $c_r^{\,*}\le34$. By Section 4 each is within
+$\lfloor(748+34)/5\rfloor=156$ occupants of the maximum with $E=0$.
+
+\lead{Separation}Switch on every centre. Each of the four changes per cross
+is in a full or empty target row and therefore cannot be hidden by a phase
+choice. With $m=\lfloor(n-60)/20\rfloor$ and $n\ge160$, $n\le40m$ gives
+\[
+           D\ge4m^2\ge n^2/400,\qquad E=0 .
+\]
+The normalized surplus of this sequence nevertheless tends to $1/5$.
+So convergence to that coefficient does \emph{not} imply $D=o(n)$.
+This example neither proves nor refutes the existence of a different,
+globally optimal sequence with small $D$.
+
+At $n=160$, $m=5$ gives $33\,554\,432$ layouts with $15\,387$ occupants.
+The all-on layout has minimum $D=100$; its credit is 24 for the matching
+end schedule. No exhaustive search over those layouts is needed.\fin
+
+\newpage
+\topic{6}{From cell agreement to local deficits}
+In an occupied-degree-four lattice take a four-row, five-column window $W$.
+The integer certificate of Cabrera \src{3}, rechecked in \src{2}, assigns
+a nonnegative residual
+\[
+ \rho(W)=624-52|W|+F(\mathrm{right})-F(\mathrm{left})
+                  +G(\mathrm{bottom})-G(\mathrm{top}).
+\]
+The two table differences compare overlapping four-column and three-row
+fragments respectively. In a period $d\times L$ of population $N$, summing
+by all window starts, with multiplicity, gives $208(3dL-5N)$.
+
+\lead{The four cylinders}Complete each graft vertically by inserting two
+identical alternating rows in either phase. Their joint population is $2n$.
+The result has $d=5k+5$, $L=2n$. For the total of all four residual sums,
+\[
+ W_{\rm sum}=1040 C .
+\]
+Consequently for any board with $5P\ge3n^2+n-34$, Section 4 forces
+\[
+ W_{\rm sum}+520H_-\le162656+13520E.
+\]
+When $E=o(n)$, at most $o(n)$ windows in these completions are non-tight,
+even if a quadratic number of individual cells differ from the original
+stripes. This is a form of rigidity that survives the switch example.
+
+\lead{A sufficient test without Hamming distance}Let
+$J=(H_++2X-2C)_+$. The first estimate of Section 4 gives
+\[
+       10P+5H_-\le6n^2+2n+1236+5J .
+\]
+In particular, if one can find legal layouts with $P_n-P=o(n)$ and
+$J=o(n)$, then $c_n\to1/5$. The criterion allows compensation by measurable
+window deficits. It does not require $M=o(n)$. Since $J\le52+26E$, the
+end-only condition on even an $o(n)$-suboptimal sequence suffices, too.
+The witnesses with $E=0$ show the restricted maximum under $J\le52+o(n)$
+has the same sharp coefficient.
+
+\lead{Unconditional information}For \emph{every} optimizer, the periodic
+extension in \src{2} retains all its cells and adds $2n+2$ occupants in
+period $(n+2)\times(n+2)$. Its residual sum is exactly
+\[
+       208(3n^2+2n+2-5P_n)\le208(n+36).
+\]
+At most this many windows can have a positive residual. Their area fraction
+vanishes, but a linear exceptional set could still follow the diagonals.
+That distinction prevents an inference from this theorem to $E=o(n)$.\fin
+
+\newpage
+\topic{7}{Reproduction and proof boundaries}
+The project uses the Lean toolchain pinned in \file{lean-toolchain}. All
+packed tables are included. No optimization solver or external Lean
+library is needed for the proofs. Run from the project root:
+\begin{verbatim}
+lake build
+lake env lean scripts/Audit.lean
+python scripts/verify.py
+python scripts/free_band.py
+python scripts/wedge.py 160
+python scripts/wedge.py 160 --word 0
+\end{verbatim}
+
+\lead{Formalization map}The common prefix is \file{GuardStrips}. The Lean
+definitions use integer comparisons: for every natural $c$, eventually $c$
+times the absolute error in $5P-3n^2-n$ is at most $n$. This is equivalent
+to the displayed limit.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Claim & File or principal theorem\\
+\midrule
+V5 geometry and straight maximum & \file{Arms.straight_fifth}\\
+Legal single-block bound and example & \file{Band.sharp_step}\\
+Cylinder legality and population & \file{Arms.hybrid_cylinder}, \file{Arms.graft_paid}\\
+Sharp end-only coefficient & \file{Arms.rim_maximum}, \file{Arms.rim_fifth}\\
+Many layouts, quadratic distance & \file{SwitchFamily.lean}\\
+Compensated criterion & \file{Arms.fifth_from_unpaid}\\
+General optimizer sparsity & \file{Extension.optimal_sparse}\\
+V5 terminal asymptotics & \file{TerminalLimit.lean}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The audit reports dependencies, including \file{native_decide}. Both the
+free-band check and the 40-square example trust compiled evaluation. Python
+independently recomputes the 66-unit test and exercises the grafts. It
+does not certify an unrestricted optimum. The V5 middle-levels application
+still uses the external theorem as an explicit hypothesis of its reduction.
+
+The V5 checkerboard example is now formalized through the limit:
+for either colour count $Q_n$ one has
+$n^2+2n-73\le10(P_n-Q_n)\le n^2+4n+5$ for $n\ge20$ and
+$Q_n/P_n\to5/6$.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, \emph{Density rigidity and the boundary term
+for square kings graphs}, V5, \file{paper/rigidity.pdf}. The geometric
+steps left to paper there are formalized in the V6 arm modules.
+
+\hypertarget{ref3}{[3]} J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{\emph{Lattice density in Lean}},
+revision \file{adc1d13}, \file{LatticeDensity/Check4/Table.lean}.
+Two integer tables, Apache-2.0; see \file{docs/CABRERA-LICENSE.txt}.\par}
+\end{document}

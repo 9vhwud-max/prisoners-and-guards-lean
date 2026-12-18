@@ -188,6 +188,22 @@ def main():
     import surplus
     print(digits.certificate())
     surplus.verify()
+    import structure
+    structure.verify()
+    import wedge
+    wedge.verify()
+    import compensation
+    compensation.verify()
+    import hall
+    import regular_patch
+    hall.verify()
+    regular_patch.verify()
+    import bridge
+    bridge.verify()
+    import drain
+    drain.verify()
+    import fork_check
+    fork_check.verify()
 
 
 if __name__ == "__main__":

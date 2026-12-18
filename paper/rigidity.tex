@@ -1,0 +1,551 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Density rigidity and the boundary term for square kings graphs},
+ pdfsubject={Strip equality, periodic completions and optimal nine-offset seams}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.8pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad DENSITY RIGIDITY}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Boundary rigidity\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+\tagline{RESEARCH NOTE\quad / \quad PRISONERS AND GUARDS\quad / \quad VERSION 5}
+\vspace{7pt}
+
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont
+Density rigidity and the boundary term\\
+for square kings graphs\par}
+\vspace{5pt}
+
+\lead{Problem}Let $P(h,w)$ maximize the number of occupied cells on an ordinary
+$h\times w$ board. Two distinct cells are neighbours at Chebyshev distance one.
+At an occupied cell at most half the \emph{on-board} neighbours may be occupied.
+Write $P_n=P(n,n)$. The thresholds at corners, sides and interior sites are
+$1,2,4$. Our question is the coefficient of $n$ after subtracting $3n^2/5$.
+
+\lead{Unconditional square bounds}We prove
+\[
+ \boxed{\quad 3n^2+n-34\ \le\ 5P_n\ \le\ 3n^2+2n \quad(n\ge20).\quad}
+\]
+The upper bound holds already for $n\ge2$. Two local exchanges improve the
+construction of the preceding note. For the other direction we fit a square
+into a periodic cell, orient two additional sites at a crossing and exclude
+equality there. Both inequalities refer to the same optimum in Lean.
+
+\lead{Sharp result with a structural hypothesis}Allow the nine sites nearest
+each corner diagonal in every layer to vary freely. Away from those sites,
+use five-layer straight arms, with independent phases on each side of each
+block. Permit $o(n)$ additional cell changes and leave the bounded centre
+unconstrained. In this class the best coefficient is \textbf{exactly $1/5$}.
+The masks need not repeat, agree between corners or be mirror symmetric.
+A finite Bellman inequality also forces all but $o(n)$ compatible steps of
+a near-maximizer to be tight. Sections 4--5 quantify both statements.
+
+\lead{Strip equality}For every fixed $h\ge2$, the mean number per column
+$\lambda_h=\lim_{w\to\infty}P(h,w)/w$ satisfies
+\[
+  \lambda_h\le (3h+1)/5,\qquad
+  \lambda_h=(3h+1)/5\ \Longleftrightarrow\ h\equiv3\pmod5 .
+\]
+We give a positive gap in the other classes, classify cylinders attaining
+the density bound and determine the ordinary eight- and nine-row tails.
+
+\medskip
+\noindent\colorbox{stone}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\small\textbf{What remains open.} For unrestricted squares the lower and upper
+limits of $(P_n-3n^2/5)/n$ lie in $[1/5,2/5]$. We prove neither their equality
+nor that an optimizing sequence admits the stated straight arms. A fixed-height
+limit cannot be applied by substituting $h=w=n$.}}
+
+\newpage
+\topic{1}{Two corner exchanges}
+The earlier diagonal construction \src{1} gives an actual legal board $X_n$,
+not a conjectured description of an optimizer. Its formula and verification
+are retained unchanged. The count depends on $n\bmod20$ because the central
+seed has side $20+(n\bmod20)$; a ten-layer frame adds four occupants beyond
+three fifths of its area, before the exterior boundary correction.
+
+\lead{Local rule}For even $n\ge20$ take the northeast and southwest corners.
+At either one let $x$ measure inward horizontal distance and $y$ inward
+vertical distance, starting at zero. These four rows of six cells are forced
+by the construction, including when one is looking at a seed. Replace the
+left array by the right array at both corners. A one denotes occupancy.
+\[
+\begin{array}{c|cc}
+y& X_n & X'_n\\\hline
+0&\mathtt{011111}&\mathtt{101011}\\
+1&\mathtt{100000}&\mathtt{101100}\\
+2&\mathtt{101001}&\mathtt{101001}\\
+3&\mathtt{101111}&\mathtt{101111}
+\end{array}
+\]
+This removes $(1,0),(3,0)$ and inserts $(0,0),(2,1),(3,1)$. Every affected
+centre lies in $0\le x\le4$, $0\le y\le2$, and the array contains its entire
+on-board neighbourhood. In reading order the eight occupied centres in this
+range have counts
+\[
+ (1,2,2;\ 2,3,4;\ 2,4)
+ \quad\text{against limits}\quad (1,2,2;\ 2,4,4;\ 2,4).
+\]
+Outside these ranges the tests have not changed. The two ranges and their
+neighbourhoods are disjoint. When $n$ is odd, put $X'_n=X_n$ instead.
+
+\lead{Exact count of this family}For $r=n\bmod20$ write
+$5|X'_n|=3n^2+n-c_r$. Subtracting ten from the old offsets at the even
+residues gives
+\[
+\begin{array}{c|rrrrrrrrrr}
+r&0&1&2&3&4&5&6&7&8&9\\
+\hline
+c_r&25&34&34&20&27&20&24&34&25&27\\
+c_{10+r}&25&29&34&30&27&25&24&34&25&32
+\end{array}
+\]
+Thus $c_r\le34$. The worst offset really occurs \emph{in this family};
+there is no corresponding optimality claim for the additive constant.
+For example $n=160$ gives $15\,387$ occupants, not a certified maximum.
+
+\lead{Formal interface}\file{Rings.Corner.improved_legal} handles the corner
+neighbourhoods in the original coordinate model. The statements
+\file{improved_count} and \file{residue_surplus} distinguish the constructed
+size from the bound on $P_n$. In particular $5P_n\ge3n^2+n-34$.\fin
+
+\newpage
+\topic{2}{A density certificate with slack}
+The constant $3/5$ in the infinite lattice problem is not a new claim here.
+We use two packed potentials due to J.~Cruz Cabrera \src{2}. We need only
+the periodic case and, crucially, the local conditions for equality. We
+recheck the potentials rather than assuming a density theorem as an axiom.
+
+\lead{Window convention}Take four consecutive rows of five cells. Each
+row is an integer in $[0,31]$, with the leftmost site at bit zero. In this
+fragment an occupied cell may see at most four occupied neighbours within
+the fragment. This is necessary in a legal lattice, even at the fragment
+boundary; the degree rule for a standalone rectangle would be too strong.
+
+For such a window $T$, let $m$ count its occupied sites. Write $L,R$ for
+the left and right four columns, and $U,V$ for the first and last three
+rows. Let $F,G$ be the two tables in the bit order specified in
+\file{RigidLocal.lean}. Define
+\[
+ \rho(T)=624-52m+F(R)-F(L)+G(V)-G(U).
+\]
+The following finite checks use only integers:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Test & Number of windows\\\midrule
+All four-tuples of five-bit rows & $1\,048\,576$\\
+All occupied centres pass the fragment test & $535\,494$\\
+Pass and $\rho=0$ (the set $Q$) & $10\,510$\\
+Pass and $\rho<0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproducibility, iterate all four row masks. For each row mask $b$
+and its adjacent masks $a,c$ (zero outside), at each set bit $i$ test that
+the three masks together have at most five set bits in columns $i-1,i,i+1$.
+For surviving windows read the corresponding nine-bit digits of the tables,
+form the displayed integer and retain the ties. The numbers above can also
+be obtained by the independent Python enumeration.
+
+\lead{Telescoping}On a legal periodic lattice with periods $d,L$ in the
+vertical and horizontal directions let $N$ count occupied residues. Sum all
+windows by their starting residues, including multiplicities if periods
+are short. Boundary differences cancel by translation, and each occupied
+site contributes twenty times. Consequently
+\[
+ \sum_T \rho(T)=624dL-1040N=208(3dL-5N)\ge0.
+\]
+In particular $5N\le3dL$, and equality forces \emph{every} translated window
+to belong to $Q$. This is the point where local rigidity can improve a
+global density estimate.\fin
+
+\newpage
+\topic{3}{The crossing cannot be tight}
+\lead{Theorem}For every $n\ge2$, $5P_n\le3n^2+2n$.
+
+\lead{Periodic extension}Use residues $1,\ldots,n$ in each coordinate for
+the original square, and $n+1,0$ for each pair of separating lines in a
+period $n+2$. Keep both copies of every separating line occupied exactly
+at odd original coordinates. Initially the four sites where the separating
+lines intersect are empty. The added population is $4\lceil n/2\rceil$.
+
+If $n$ is even, transpose the square if necessary so that
+$f(1,1)+f(2,1)\le1$ in one-based $(x,y)$ coordinates. This is possible:
+if both orientations failed, an occupied corner would have two occupied
+orthogonal neighbours. Fill also $(n+1,n+1)$ and $(0,n+1)$. For either
+parity the added population is now exactly $2n+2$.
+
+\lead{Legality on the lattice}An old noncorner edge site gains at most two
+neighbours. A corner can gain at most one from each incident direction
+and one crossing site. Away from the ends each new alternating site has one
+partner and at most three old neighbours. At a line endpoint the old count
+is at most two; a perpendicular alternating site can contribute one more.
+For odd $n$ this exhausts the check. For even $n$ the two new crossing sites
+see each other, at most one old corner each and at most two alternating
+sites each. The only alternating site with both a perpendicular neighbour
+and a crossing neighbour is $(1,0)$; its old count is at most one by the
+orientation choice. Equivalently one may check all centres by splitting
+each coordinate into original and separating residues, as in
+\file{ExtensionCross.lean}.
+
+\lead{Strictness}Take the window starting at row $n+1$, column $n$.
+Its columns are $n,n+1,0,1,2$. The first two masks are $(9,9)$ if $n$ is
+odd and $(14,8)$ otherwise. The remaining masks $c,d$ satisfy
+$\lfloor c/2\rfloor\bmod4=3$, $\lfloor d/2\rfloor\bmod4=0$. For each
+of the two starting pairs, testing $0\le c,d<32$ gives the implication
+\[
+  \rho=0\quad\Longrightarrow\quad c=31\quad\text{and}\quad d\ge8 .
+\]
+But the corner $(1,1)$ would then be occupied with $(2,1)$ and at least
+one of $(1,2),(2,2)$ occupied. Thus the density inequality is strict:
+\[
+ 5(P_n+2n+2)<3(n+2)^2,\qquad 5P_n\le3n^2+2n+1.
+\]
+The last right-hand side has residues $1,1,2,4,2$ for $n=0,1,2,3,4$
+modulo five. It cannot equal a multiple of five. This removes the unit.\fin
+
+\newpage
+\topic{4}{The nine-offset Bellman inequality}
+\lead{Coordinates}At a corner take inward coordinates $x,y\ge0$ and put
+$t=\min(x,y)$ and $d=x-y$. At layer $t$ the nine sites $|d|\le4$ form
+a word $u_t$ of nine bits, bit $d+4$ recording occupancy. No constraints
+on which of the $512$ masks may occur are imposed in advance.
+
+\lead{A block test}At a starting depth $j$ divisible by five, read seven
+successive masks $a,b,c,d',e,f,g$; the first five earn the score $m$,
+the sum of their popcounts. Write $r=t-j$. Outside the nine sites use
+the following trial cells for $r=0,\dots,6$:
+\[
+ \begin{array}{c|rrrrrrr}
+ r&0&1&2&3&4&5&6\\ \hline
+ \text{type}&F&E&F&H&H&F&E
+ \end{array}
+ \qquad
+ H=(r+|d|+1+p_{\pm})\bmod2 .
+\]
+Here $F=1$, $E=0$, and a two-bit phase $p$ selects the two sides
+independently (low bit for $d>0$). Check the $65$ centres $1\le r\le5$,
+$-6\le d\le6$. For each occupied centre require a closed $3\times3$
+count at most five. Call the block compatible if at least one phase works.
+The next block begins at $(f,g)$, so the lookahead is not scored twice.
+
+\lead{Certificate}There is an integer potential $0\le\Phi\le5$ on ordered
+mask pairs such that every compatible block satisfies
+\[
+ \boxed{\quad\Phi(a,b)+2m\le53+\Phi(f,g).\quad}
+\]
+To check this, initialize $V_0(a,b)=\Phi(a,b)$. For a fixed phase at
+step $r=1,\ldots,5$ compute
+\[
+ V_r(b,c)=\max_a\{V_{r-1}(a,b)+2|a|:\text{the 13 tests at }r
+                       \text{ pass on }(a,b,c)\}.
+\]
+Use $-\infty$ for an empty maximum. Check $V_5\le53+\Phi$ entrywise for
+each of the four phases. Induction along a feasible path gives the boxed
+inequality. The table is generated by starting at zero and replacing
+$\Phi$ by its pointwise maximum with the four $V_5-53$ tables until stable;
+the changed-entry counts are $81745,23105,270,0$. Lean verifies the final
+inequalities, not the search heuristic.
+
+\lead{Attainment}Repeat the pair of blocks
+\[
+ (223,288,255,458,21)\ ;\ (511,160,415,373,170).
+\]
+With phases $0,3$ they pass, return to the starting pair and score $53$.
+Thus the maximum long-run score per layer is $53/10$, with no assumption
+of periodicity in the upper bound.\fin
+
+\newpage
+\topic{5}{Rigidity and the sharp restricted slope}
+Write $n=10k+s$ with $20\le s\le29$. Count the first $5k$ layers. At
+each corner measure the words of Section 4. Let $B$ count incompatible
+corner blocks and $U$ count compatible ones with strict Bellman inequality.
+If $M$ is the total seam population, telescoping gives
+\[
+ 2M+U\le212k+20+42B.
+\]
+Indeed each strict step loses at least one integer unit. An incompatible
+step costs at most $5+2\cdot45-53=42$ extra, and the four final potentials
+cost at most twenty.
+
+\lead{Straight arms}At block start $j=5b$ put $L=n-2j$. On each side use
+$F,E,F,H,H$ on the straight intervals between the two corners. Use one
+phase per side per block: the two $H$ rows agree on common columns (or
+rows on a vertical side). The lengths are $L-10-2r$, $0\le r<5$. The $H$
+intervals start at opposite parities and together contribute $L-17$.
+Thus one side contributes $3L-41$; the four sides summed over blocks
+contribute $T=12sk+60k^2-104k$.
+
+For an actual board of population $P$ put $A=\max(0,P-M-T-s^2)$. This
+measures only population beyond the allowance, not Hamming distance.
+Using $2s^2-s\le1653$ yields the formalized inequality
+\[
+ \boxed{10P+5U\le6n^2+2n+3406+210B+10A.}
+\]
+An optimum therefore satisfies $5U\le3474+210B+10A$. Conversely, any
+gain $\epsilon n$ above $(3n^2+n)/5$ requires $105B+5A\ge5\epsilon n-1703$.
+
+\lead{Geometric consequence}Let $D$ be the minimum number of disagreements
+on the straight intervals only. Then $A\le D$ and $B\le2D+4$. Indeed the
+65 tests need only layers $j,\ldots,j+6$ and offsets through eight. For
+nonfinal blocks these regions are disjoint across corners; the next two
+layers use $F,E$ independently of phase. Without a discrepancy the actual
+legal board passes. One discrepant cell can touch at most two consecutive
+blocks at one corner. Charge four for the last block adjoining the free core.
+Hence $5P\le3n^2+n+2123+215D$.
+
+\lead{Matching even at $D=0$}In $X'_n$ the seed corrections lie in the
+$s$-square. The only straight omissions are $(6,0)$ in phase-zero corners.
+Move $(5,1)$ to $(6,0)$ there: the three affected top occupants now see
+only their two horizontal neighbours, and no lower occupied centre gains
+a neighbour. This preserves the count. To see the claimed arm alignment,
+the seed has side $s$ or $s+10$; in the latter case all listed seed changes
+are at least five layers deep. Along a side the two corner phases coincide
+for odd $n$ and differ for even $n$, exactly compensating for reversal of
+the coordinate $x\mapsto n-1-x$ (or of $y$). The other boundary edits
+are within the nine offsets. For $k=0$ there are no counted arms.
+
+Consequently the maximum among legal boards with $D=0$ is
+$3n^2/5+n/5+O(1)$. More generally any sequence with $D=o(n)$ has normalized
+surplus of upper limit at most $1/5$, and approaching $1/5$ forces $U=o(n)$.
+This does not force a unique sequence of masks.\fin
+
+\newpage
+\topic{6}{Equality on a cylinder}
+For $h\ge2$, $w\ge3$ let $C(h,w)$ be the maximum on a cylinder with
+horizontal wrap only. Vertical edges still use their true degree. Given a
+population $N$, repeat vertically with two inserted rows $H,H$ of identical
+alternating phase. Take common horizontal period $L=2w$. Each old occupied
+edge cell gains at most two neighbours. An inserted occupant sees its partner
+and at most three old neighbours. The vertical period is $d=h+2$, so
+Section 2 gives $5N\le(3h+1)w$.
+
+\lead{A five-step obstruction}At equality every window is in $Q$. Trim a
+set of windows by repeatedly removing, simultaneously, any window without
+either a left or a right extension in the set, matching on four columns.
+A bi-infinite horizontal chain survives every pass. Let $S_0$ be the trim
+of all windows in $Q$ starting with $(10,10)$ or $(21,21)$, the two possible
+$H,H$ starts. Obtain $S_{i+1}$ by shifting $S_i$ down one row, appending
+any fifth row, retaining windows in $Q$ and trimming. Direct computation gives
+\[
+\begin{array}{c|rrrrrrrr}
+i&0&1&2&3&4&5&6&7\\\hline
+|S_i|&10&10&51&16&31&16&16&51\\
+|S_i\cap S_0|&10&0&0&0&0&10&0&0\\
+\text{deletion rounds}&2&3&2&4&3&3&3&2
+\end{array}
+\]
+The check is $S_7=S_2$ \emph{as sets}, not just by size. Since $S_d$
+must meet $S_0$, we have $5\mid d$. When $5\nmid d$, even $8d+5$ consecutive
+horizontal starting positions cannot be tight at all heights. Each deletion
+pass loses at most one start at each end, leaving the centre after two initial
+passes and at most $4d$ more. Count all $L$ such intervals cyclically with
+multiplicity. A positive residual is at least one, giving
+\[
+ \frac{N}{w}\le\frac{3h+1}{5}-\frac1{1040(8h+21)}
+ \qquad (h\not\equiv3\pmod5).
+\]
+
+\lead{Horizontal parity}At equality both inserted phases work. The row pairs
+$(u,v)$ for which both $(10,10,u,v)$ and $(21,21,u,v)$ are tight and legal
+trim to $(31,0)$. From $(a,a,31,0)$, $a=10,21$, three downward steps and
+trimming give precisely $(0,31,a,a)$. If $h\ge8$ the strip itself therefore
+contains an alternating row, forcing even $w$. Conversely $h=5q+3$ with even
+$w$ admits $(F E F H H)^q F E F$. For $q=0$ every circumference works.
+These are exactly the equality cases. At height eight choose the same
+independent set of $\lfloor w/2\rfloor$ cycle positions on both $H$ rows.
+This meets the rounded strict bound for odd $w$, so $C(8,w)=5w-(w\bmod2)$.\fin
+
+\newpage
+\topic{7}{From cylinders to ordinary strips}
+\lead{Realization of the limiting slope}The previous eventual-periodicity
+theorem gives $a\ge3$, $p>0$, $b\ge0$ with
+$P(h,w+p)=P(h,w)+b$ for all $w\ge a$. Splitting into residue classes gives
+$P(h,w)=bw/p+O_h(1)$. We claim
+\[
+  \lambda_h=\frac bp=\max_{L\ge3}\frac{C(h,L)}L .
+\]
+For one direction repeat a cylinder horizontally and add an empty column
+at either end. Each remaining occupied cell keeps its degree and can only
+lose occupied neighbours. Taking arbitrarily many periods proves the mean
+cannot exceed $b/p$.
+
+For the converse take an optimal ordinary board of width $a+4^h(3p)$.
+Read $4^h+1$ consecutive-column pairs starting at $0,3p,6p,\ldots$.
+Two pairs agree.
+The intervening segment of length $L$, including one occurrence of the
+starting column but not its repeat, closes into a cylinder: the two-column
+overlap supplies the end tests. Removing the segment also leaves a valid
+ordinary board, of width at least $a$. By the affine recurrence this costs
+at least $Lb/p$ occupants. The opposite inequality just proved forces
+equality. In particular $3\le L\le4^h(3p)$ suffices. The proof is discrete;
+\file{Rigid.Tail.error} bounds both signs of the error in $pP(h,w)-bw$.
+
+\lead{Consequences}The full equality criterion of Section 6 gives
+\[
+ \lambda_h\le(3h+1)/5,\qquad
+ \lambda_h=(3h+1)/5\ \Longleftrightarrow\ h\equiv3\pmod5 .
+\]
+The same explicit deficit applies in the other four classes. On ordinary
+boards with $h=5q+3$, $w\ge2$, take the stripe construction on odd
+zero-based columns for $H$, deleting the final site of each second $H$
+row if occupied. The endpoints then pass and the score is $(3q+2)w-q$.
+
+\lead{Two exact ordinary tails}We also obtain
+\[
+ P(8,w)=5w-1\quad(w\ge4),\qquad
+ P(9,w)=\lfloor(11w-1)/2\rfloor\quad(w\ge9).
+\]
+In those ranges the first is never unique and the second is unique exactly
+for odd $w\ge11$. Keep best score and a uniqueness flag for each ordered
+pair of last columns, deferring the final column test. At height eight the
+vectors at 11 and 13 agree up to $+10$; at height nine those at 15 and 17
+agree up to $+11$. This includes impossibilities and flags, with $54\,945$
+and $217\,107$ reachable entries, respectively. The transition commutes
+with score translation. Closing the initial widths and inducting by two
+proves the claims. The bitset optimization is proved equivalent to the
+original transfer in \file{Wider.check_eq}.\fin
+
+\newpage
+\topic{8}{Optimal moves and nonoptimal terminals}
+The two graphs in this section have different edges. A relocation preserves
+population; a move in the game of \src{3} increases it by one.
+
+\lead{Optimal reconfiguration}For $k\ge3$ the earlier classification of
+optimal $6\times3k$ boards gives all words of length $k$ in the two blocks
+\[
+  A=(45,37,45),\qquad B=(45,41,45),
+\]
+where numbers are column masks, low bit at the top. Switching one letter
+moves an occupant vertically between rows three and four. Words at Hamming
+distance $j$ differ on precisely $2j$ sites. Therefore the graph of
+single king-step relocations preserving optimality is the cube $Q_k$.
+
+For $k=2r+1$, $r\ge1$, the two middle row populations differ by one exactly
+at weights $r,r+1$. By M\"utze's middle-levels theorem \src{4}, these
+$2\binom{2r+1}{r}$ optimal boards admit a cyclic listing, each consecutive
+pair related by one relocation. This uses an external theorem. Lean proves
+the reduction from a cyclic middle-levels listing, not its existence.
+
+\lead{Modulo symmetry}Reflection across the horizontal axis complements
+the letters; reflection across the vertical axis reverses the word. Pass
+to successive exclusive differences, which forget exactly the initial bit.
+The residual action on these $k-1$ bits is reversal. Of the $2^{k-1}$
+strings, $2^{\lceil(k-1)/2\rceil}$ are palindromes. The orbit count is
+\[
+ 2^{k-2}+2^{\lfloor k/2\rfloor-1}.
+\]
+This is also the composition count up to reversal, by encoding run lengths.
+
+\lead{Terminals under both game moves}For $h,w\ge4$, either checkerboard
+colour alone is reachable from the empty board because validity is hereditary.
+Each occupant is saturated by its diagonal neighbours. No addition is legal.
+For a deletion followed by two additions, every original orthogonal neighbour
+of a new site must be the removed site or adjacent to it. Intersecting their
+closed neighbourhoods excludes the interior. A noncorner edge site requires
+the inward neighbour; a corner requires one of its two orthogonal neighbours.
+Two distinct candidates can share a removal only on adjacent edges next to
+the same corner. They are then diagonally adjacent and each would have three
+occupied neighbours on the edge, impossible.
+
+For odd height fill alternate rows starting with the first. For even height
+fill every second row starting with the second, then replace the upper left
+$\mathtt{...}/\mathtt{\#\#\#}$ by $\mathtt{\#.\#}/\mathtt{\#.\#}$.
+The first choice beats both colours, and the second gains one over half.
+On squares the gap is $n^2/10+O(n)$ and the ratio tends to $5/6$, by the
+two unconditional bounds. These are examples, not a worst-case theorem.\fin
+
+\newpage
+\topic{9}{Verification and scope}
+\raggedright
+\lead{Build}Run from the repository root with the pinned Lean toolchain.
+No network access for table data, external solver or Mathlib is required.
+\begin{verbatim}
+lake build
+lake env lean scripts/Audit.lean
+python scripts/verify.py
+python -B research-notes/check.py
+python scripts/structure.py 160 --straight
+\end{verbatim}
+
+\lead{Proof boundaries}All the following names are under \file{GuardStrips}.
+The archive includes sources and the generated integer tables.
+\begin{itemize}
+\setlength{\itemsep}{4pt}
+\item \file{Rings.Corner.linear_surplus} and
+\file{Extension.square_upper_clean} concern the ordinary square optimum.
+They rely on finite native checks for the earlier seeds or for local windows.
+The packed integers from \src{2} are data, not assumed inequalities.
+\item The local move and its count are in \file{Rings.BandRepair.repaired_legal}
+and \file{repaired_count}. The results
+\file{Band.bellman}, \file{Band.attain} and \file{Band.board_stability}
+give the path bound, matching cycle and measured-board theorem.
+\file{Band.arm_block} relates the local tests to an actual corner, while
+\file{Band.arm_corollary} assumes the two bounds on $B,A$ from Section 5.
+The global geometric charging argument, identification of the straight arms
+of the witnesses and asymptotic interpretation are paper arguments.
+\item \file{Rigid.strip_rate} encodes convergence and the gap. For cylinders
+see \file{Rigid.cylinder_equality_iff} and \file{Rigid.cylinder_eight}.
+For ordinary boards use \file{rectangle_eight} and \file{rectangle_nine}.
+\item \file{Terminal.reachable_terminal} and \file{Terminal.terminal_not_maximum}
+treat both rules. See \file{Cube.relocation}, \file{Cube.orbit_count} and
+\file{Cube.middle_levels} for the distinct relocation problem.
+\end{itemize}
+The audit lists axiom dependencies. Results using \file{native_decide}
+also trust compiled evaluation. Python checks supplement the Lean proofs;
+they do not establish the statements for unbounded sizes.
+
+\tagline{REFERENCES AND DATA}\par
+{\small
+\hypertarget{ref1}{[1]} This project, \emph{Exact capacities and a boundary surplus
+on square kings graphs}, version 4, \file{paper/exact-squares.pdf}; see also
+the earlier classification in \file{GuardStrips/Blocks.lean}.
+
+\hypertarget{ref2}{[2]} J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{\emph{Lattice density in Lean}},
+revision \file{adc1d13}, \file{LatticeDensity/Check4/Table.lean}.
+Modified extract of two tables under Apache-2.0; see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} G.~Bullington, L.~Eroh and S.~J.~Winters,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Eroh/eroh4.pdf}{Prisoners and Guards on Rectangular Boards},
+\emph{J. Integer Sequences} 17 (2014), Article 14.8.1, especially Section 7.
+
+\hypertarget{ref4}{[4]} T.~M\"utze, \href{https://arxiv.org/abs/1404.4442}{Proof of the middle levels conjecture},
+arXiv:1404.4442.
+}
+\end{document}

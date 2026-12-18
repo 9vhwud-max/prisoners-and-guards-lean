@@ -1,0 +1,134 @@
+Historical v4 working note. For v5 see GuardStrips/RigidLimit.lean and paper/rigidity.pdf.
+
+When does a finite-height king strip attain its largest possible slope?
+======================================================================
+This is an analytical argument with an independently executable finite
+check, not a Lean theorem. The external data are the two packed tables in
+J. Cruz Cabrera, LatticeDensity/Check4/Table.lean, Apache-2.0; SOURCE.txt
+has the pinned URL. Run python -B strip_rigidity.py or use --fetch.
+
+Let h >= 2. Let P(h,w) be the usual non-wrapping king-board capacity,
+with at most half of the on-board neighbours of each occupied cell
+occupied. Set lambda_h = lim_{w -> infinity} P(h,w)/w. Then
+
+    lambda_h <= (3h+1)/5,
+    equality iff h = 3 (mod 5).
+
+1. Cycle mean. Create the finite directed graph with vertex (a,b) a pair
+of h-bit columns, and arc (a,b)->(b,c) of weight |b| iff all centres
+of b pass their tests with columns a,b,c, using the actual top/bottom
+degrees. Let mu denote its maximum cycle mean, attained on a simple
+cycle (there is at least an empty cycle). Every legal width-w strip
+gives a walk of w-2 arcs with total weight counting the interior columns.
+Removing cycles leaves fewer than 4^h arcs. Adding back the two end
+columns costs at most 2h. Thus limsup P(h,w)/w <= mu. Conversely,
+repeating a maximizing cycle gives a two-way infinite strip periodic
+in x, with mean population mu. Cut out w consecutive columns and empty
+the two extreme ones: all remaining centres retain their horizontal
+board degree and can only lose occupied neighbours. This proves
+liminf P(h,w)/w >= mu and also gives P(h,w)=mu*w+O_h(1).
+
+2. Periodic completion. Repeat the infinite strip in y with vertical
+period d=h+2, separating copies by two rows both equal to ...1010....
+Take a common even horizontal period L. The old occupied edge cells
+have at most 2 old and at most 2 new occupied neighbours. Each new
+occupied cell sees just one partner and at most 3 old neighbours.
+Its density is (mu+1)/(h+2).
+
+3. Local certificate. Number the columns inside a 4-row x 5-column
+window from bit 0 to 4, with x,y,z,w its row masks. For a four-cell
+wide window let F be the table ftab; for a three-row high window let G
+be gtab. The exact digit ordering is implemented in strip_rigidity.py.
+Let m be the population of this window and set
+
+    r = 624 - 52m + F(right) - F(left) + G(bottom) - G(top).
+
+Checking all 2^20 binary windows with the relaxed rule that each
+occupied cell sees at most 4 occupied neighbours *inside the window*
+gives 535494 windows with r >= 0, of which exactly 10510 have r = 0.
+The independent script reads only ftab and gtab, in the order documented
+by Cabrera; it does not trust any third-party enumeration. Summing r
+over all dL translates on the infinite periodic board (retain any
+multiplicities when periods are shorter than the windows) cancels both
+boundary differences. Every cell in the period occurs exactly 20 times,
+so the sum is
+
+    624dL - 1040(mu+1)L = 1040L ((3h+1)/5 - mu).
+
+This proves the inequality. Equality implies every window is in the set
+Q of zero-residual legal windows.
+
+4. Finite obstruction. For a set of windows T, obtain H(T) by repeatedly
+discarding any window that has no predecessor or no successor in T
+matching on the four overlapping columns, until stable. This never
+discards members of an actual bi-infinite horizontal row of windows
+known to belong to T. Write
+
+    S0 = H({(x,y,z,w) in Q : x=y in {10,21}}),
+    S(k+1) = H({(y,z,w,v) in Q : (x,y,z,w) in S(k) for some x}).
+
+At the two inserted rows every window lies in S0. Inductively, k rows
+lower every window lies in S(k). The script verifies as SETS S7=S2 and
+
+    k       0  1  2  3  4  5  6  7
+    |S(k)| 10 10 51 16 31 16 16 51
+    |S(k) intersect S0|
+           10  0  0  0  0 10  0  0
+
+Consequently S(k) can meet S0 for k>=1 only when 5 divides k. Every
+vertical period d must give this return. In particular 5 divides h+2.
+
+5. Matching family. For h=5q+3 use q blocks F E F H H, followed by F E F,
+where F is full, E empty and H alternates occupied and empty at the same
+phase in all rows. Each F on the top or bottom has its two row neighbours
+and no others; interior F has at most two further H neighbours. H has
+three F neighbours and one partner. The infinite strip has mean 3q+2,
+attaining the upper bound. For a finite strip of width w>=2 choose H
+on odd (zero-based) columns. If w is even, at the right endpoint delete
+one prisoner from each pair of H rows. Each surviving H endpoint now
+has only two F neighbours, F endpoints have at most one horizontal and
+one H neighbour. The size is exactly (3q+2)w-q, also when w is odd.
+
+6. A quantitative strengthening. The included strip_rigidity.py runs the same
+enumeration and also prints the number of simultaneous deletion rounds
+needed (before the first stable round), giving 2 for S0 then
+3,2,4,3,3,3,2 for S1 through S7. Since S7=S2, all subsequent transitions
+repeat and need at most four rounds. In particular if all windows at
+horizontal starting positions j in [-R,R] have r=0 for all vertical
+starting positions, then the inserted-row windows lie in S0 for
+|j| <= R-2; k rows down the windows lie in S(k) for |j|<=R-2-4k.
+This follows by discarding at most one position at each end per
+simultaneous deletion round. Set R=2+4d. If d is not a multiple of
+five then the centre at height d would be in S0 and S(d), impossible.
+Every interval of 2R+1 = 8d+5 horizontal starts therefore contains a
+window of positive integral residual. Double-counting all L (cyclic)
+intervals, retaining multiplicities, gives
+
+    mu <= (3h+1)/5 - 1/[1040(8h+21)]   when h != 3 (mod 5).
+
+This is stronger than the simple rational cycle denominator gap for
+large h. An immediate consequence for the repo's eventual affine-period
+theorem P(h,w+p)=P(h,w)+D: D=p(3h+1)/5 iff h=3 mod 5, since D/p=mu.
+
+7. Horizontal cylinders. Require w >= 3, with only horizontal wrap.
+Any cylinder lifts to a horizontal periodic strip, so its population is
+at most w*(3h+1)/5. Equality needs h=3 mod 5. For h=3 the F E F
+pattern works at every circumference. For h=5q+3 >= 8, the construction
+in section 5 works at every even circumference with no endpoint cuts.
+
+Suppose equality holds for h=5q+3 >= 8. Repeat as in section 2, now
+using both choices of phase for the inserted H H. Both completions
+achieve 3/5, so a window on H H and the first two unchanged strip rows
+must be in Q for both choices. Applying the horizontal overlap test to
+the pairs (u,v) for which (10,10,u,v) and (21,21,u,v) both belong to Q
+leaves only (31,0). Starting with {(a,a,31,0): a=10,21}, three down
+steps with horizontal trimming leave exactly (0,31,10,10) and
+(0,31,21,21). Thus the fourth and fifth strip rows alternate. Each
+horizontal period of an alternating row is even. These last two set
+checks are included in strip_rigidity.py.
+
+In particular for h=8 and odd w the population is at most 5w-1.
+In F E F H H F E F take both H rows to occupy the same independent set
+of floor(w/2) positions on the cycle. Each such prisoner has its partner
+and three F neighbours, and a full row gains at most two H neighbours.
+This meets the upper bound. Thus P_cyl(8,w) = 5w - (w mod 2) for w>=3.

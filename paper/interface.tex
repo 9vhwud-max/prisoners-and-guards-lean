@@ -1,0 +1,535 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Matching across the diagonal interface},
+ pdfsubject={Regular Hall inequalities for square king graphs}}
+\linespread{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad REGULAR HALL}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad IX\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\newcommand{\ex}{E_*}
+\newcommand{\pr}{\Lambda}
+\newcommand{\HD}{D_*}
+\newcommand{\sg}{\delta}
+\newcommand{\sh}{\mathcal S}
+\newcommand{\nw}{T}
+\begin{document}
+\tagline{RESEARCH NOTE IX \quad / \quad SQUARE KING GRAPHS}\par
+{\sffamily\color{ink}\fontsize{23}{28}\selectfont\bfseries
+ Matching across the diagonal interface\par}
+{\large\color{muted} Regular Hall inequalities, shared holes and a squared area bound\par}
+
+\lead{Abstract}
+Each occupied site of an ordinary square may have at most half its
+actual king neighbours occupied. Compare a legal board with the repaired
+reference from Note V. We show that all regular additions at diagonal
+offsets $4$ through $8$ can be matched to distinct missing sites at
+offsets $2$ through $10$. The matching is simultaneous on both sides
+of both diagonals, with no restriction on the remainder of the board.
+A second construction transports changes into pure stripes. Combining
+the two arguments bounds the regular Hall defect by explicit counts
+near the interface. A separate summation over successive cuts gives a
+quadratic cost for population gain not explained by this defect.
+
+\lead{Status}
+Write $P(f)$ for population and $P_n$ for its maximum in the static
+problem of \src{1}. For $n\ge20$ the repaired reference $W_n$ and
+the previous bounds \src{2} give
+\[
+ 0\le 3n^2+n-5\pop\le34,\qquad \pop\le P_n\le(3n^2+2n)/5.
+\]
+The conjecture $\goal:5P_n=3n^2+n+o(n)$ is still open in this work.
+We neither assume that $W_n$ is optimal nor infer optimality from
+bounded-width searches.
+
+\lead{Quantitative result}
+For a legal $f$, let $A$ count additions at absolute offsets above $17$.
+Let $\HD$ be the minimum number of unmatched regular additions, and
+$\pr$ the smaller of two local bounds (p.~6). Then
+\[
+ \boxed{\quad\HD\le\pr,\qquad
+   \pos{P(f)-P(W_n)-\HD-10920}^{\,2}\le9984A.\quad}
+\]
+Here $[x]_+=\max(0,x)$. Only the collar of absolute offset at most $14$
+is needed to compute $\pr$. Replacing $\HD$ by $\pr$ preserves the
+inequality. In particular, for arbitrary nonnegative integer budgets
+$a_n=o(n^2)$ and $b_n=o(n)$, the maximum under $A\le a_n$ and
+$\pr\le b_n$ has boundary coefficient exactly $1/5$.
+
+\lead{Search}
+We reduce any failure of regular Hall to a finite improvement of one
+corner template. We report separate numerical searches on five strips,
+including one of width fourteen. None gives a counterexample.
+\code{Ledge.interface_matching, SquareHall.Bridge.local_area, SquareHall.Bridge.restricted}
+
+\newpage
+\topic{1}{What the Hall condition tests}
+Use zero-based coordinates. Put $E=f\setminus W_n$, $H=W_n\setminus f$.
+Opposite vertices conflict at maximum-norm distance at most two.
+Write $N(Q)$ for the neighbours in $H$ of $Q\subseteq E$. Define
+\[
+ \ell(z)=\min(z,n-1-z),\quad
+ \delta(x,y)=\ell(x)-\ell(y),\qquad d=|\delta|.
+\]
+Unlike the absolute offset $d$, the signed offset $\delta$ distinguishes
+the two stripe orientations. A conflict changes $\delta$ by at most four.
+For both coordinates $z$ impose the following tests:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Outer margin & Central margin\\
+\midrule
+Regular & $\ell(z)\ge12$ & $2\ell(z)+54\le n$\\
+Safe & $\ell(z)\ge10$ & $2\ell(z)+50\le n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $\ex$ be the regular members of $E$. Every site within distance
+two of a regular site is safe. Our defect and the regular Hall assertion are
+\[
+ \HD(f)=\max_{Q\subseteq\ex}(|Q|-|N(Q)|),\qquad
+ \reg:\ \HD(f)=0\text{ for every legal } f,\ n\ge20 .
+\]
+By the deficient form of Hall's theorem \src{3}, $\HD$ is exactly
+the minimum number of missed requests. The empty set is allowed.
+
+\lead{Splicing}
+Install $Q$ on $W_n$ and remove precisely $N(Q)$. A closed king window
+meeting an insertion is dominated by $f$: its diameter is two, so no
+missing reference site in it survives. Other windows are dominated by
+$W_n$. The splice is legal, even at clipped boundaries, with gain
+$|Q|-|N(Q)|$. Conversely a legal improvement with only regular
+additions violates Hall by taking all additions.
+
+\lead{Why finite violations matter}
+Note VIII \src{2} proves that any positive regular splice of gain $a$ on
+side $m$ can be copied $j$ times at side $N=m+20mj$, with gain $ja$ over
+$W_N$. In particular the limsup of $(P_N-3N^2/5)/N$ is then at least
+$1/5+a/(20m)$. Conversely, proving $\reg$ would settle the conjecture
+for all sublinear diagonal widths but not yet for unrestricted boards.
+One would still need a near optimizer, losing $o(n)$ people, with
+$o(n^2)$ disagreements. The results here address the first condition
+and quantify the second.
+
+\code{SquareHall.splice_legal, splice_count, regular_iff, amplified, fifth_iff_hall}
+
+\newpage
+\topic{2}{A single template, without boundaries}
+In inward corner coordinates let $x,y\ge0$, $t=\min(x,y)$, $d'=x-y$.
+Define $S(u,v)$ to be $1,0,1,(1+v)\bmod2,(1+v)\bmod2$ according
+to $u\bmod5$. For $|d'|>4$ put $T(x,y)=S(t,\max(x,y))$. Otherwise
+take bit $4+d'$ of the following entry of index $t\bmod10$, least
+significant bit numbered zero:
+\[
+ (223,288,255,458,21,511,160,415,373,170).
+\]
+Thus $T(x+10,y+10)=T(x,y)$. The left stripe $V(x,y)=S(x,y)$ agrees
+with $T$ for $d'\le0$; the right stripe $U(x,y)=S(y,x)$ agrees for
+$d'\ge5$. The claims at small offsets follow by reading the masks.
+
+\lead{Theorem 1 (normal form)}
+$\reg$ is equivalent to the following test. For every $m\ge12$, change
+$T$ only in the integer box $[12,m)^2$. At every occupied centre in
+$[11,m]^2$ require at most five occupants including the centre in its
+$3\times3$ window. No such change may increase population in $[0,m)^2$.
+
+\emph{Proof.} First identify a physical quadrant by bits $e,s$ indicating
+the right and bottom halves. Set $q=5$ when $n$ is even and $e\ne s$,
+and $q=0$ otherwise. At safe sites, with $x,y$ now the coordinate
+levels, the reference bit is $T(x+q,y+q)$. Peeling ten layers
+preserves both phases; the safe margins exclude the repair and central
+seed. The remaining ring formula gives the stated bit.
+
+Pack a violating splice into the NW quadrant of order $80n+200$ by
+adding $20+10ne+20ns+q$ to both levels in each quadrant. The images
+of different quadrants are disjoint and separated. They are all regular.
+The map is locally a reflection followed by translation. Every window
+meeting an insertion maps back to a safe source window, and all other
+windows lose occupants at most. Hence legality and the exact gain are
+preserved. Only orders divisible by twenty need to be tested.
+
+The packed edit, extended by $T$, satisfies the box test by choosing
+a box containing its NW support within the safe margins. Conversely,
+embed a box in an NW quadrant of sufficiently large order divisible by
+twenty. Only centres in its one-cell halo can change legality, and
+the reference there agrees with $T$ on every window. All additions are
+regular. A gain contradicts $\reg$.\fin
+\code{SquareHall.corner_profile, Normal.packed_count, regular_iff_nw, regular_iff_template}
+
+\newpage
+\topic{3}{Transport into pure stripes}
+For a regular addition let $\tau=(\min(\ell(x),\ell(y))+q)\bmod10$,
+using the quadrant shift on p.~3. We classify its type by $(\delta,\tau)$.
+All neighbourhood comparisons below are in packed coordinates.
+
+\lead{Theorem 2 (two wings)}
+All requests of the following types can be matched at once. Left and
+right images can be required to have $\delta\le3$ and $\delta\ge4$,
+respectively.
+\begin{align*}
+ L:\quad &\delta\le-3,\quad\text{or }\delta\in\{-2,0\},\ \tau\in\{1,9\},
+             \quad\text{or }\delta=-1,\ \tau\in\{1,8\};\\
+ R:\quad &\delta\ge8,\qquad\text{or }\delta=7,\ \tau\in\{4,6\}.
+\end{align*}
+In $-3\le\delta\le8$ there are $49$ possible blank types, of which
+$16$ are covered here. The remaining $33$ are listed on p.~6.
+
+\emph{Proof.} For the left test require $\delta\le0$ and $V\le T$
+throughout the radius-two square about the request. For the right test
+require $\delta\ge6$ and $U\le T$ throughout that square. Mask evaluation
+gives exactly $L$ and $R\cup\{(6,6)\}$ among blanks. For offsets outside
+the table range the whole neighbourhood is in one pure stripe.
+Equality on the whole neighbourhood is unnecessarily restrictive.
+
+For any subset of one shore's eligible requests, form the splice and
+pack it as on p.~3. Enlarge the receiving order by $40$ and translate
+the packed changes by $(0,20)$ on the left or $(20,0)$ on the right.
+The new background is the corresponding pure stripe near insertions.
+Each insertion lands on a zero; a removed site costs one only when its
+stripe bit is one. The inequality of backgrounds ensures that windows
+meeting insertions are dominated by the source, without requiring
+equality elsewhere. Every new addition has $d\ge18$. By the bulk
+injection of Note VIII it must be paid for by a distinct actual
+deletion. This proves the Hall inequalities using only conflicting holes
+with stripe bit one; Hall now supplies a matching on each shore.
+
+For left requests the only possible overshoot beyond $3$ has $\delta=4$
+from a request at $0$. Its vertical stripe bit is zero. For right requests
+at $7$ the analogous overshoot to $3$ has horizontal stripe bit zero.
+We omit $(6,6)$ from the joint rule to keep the ranges disjoint.
+This does not prove the omission necessary.\fin
+\code{SquareHall.Wing.usable_cut, left_phase, right_phase, joint, joint_defect}
+
+\newpage
+\topic{4}{Matching the whole interface}
+\lead{Theorem 3 (interface Hall)}
+For every legal square all requests with $4\le d\le8$ match
+simultaneously into holes with $2\le d\le10$. The edge rule is still
+distance two. There is no assumption on other additions or holes.
+
+\emph{Proof.} Take any subset $Q$ of these requests. Pack its splice
+as on p.~3. In the NW image use two disjoint readouts, each with nine
+bits per row. In the first, read $(t+2+i,t)$, $0\le i<9$; in the other,
+interchange coordinates. Start at $t=10$ and score $4n+5$ complete
+periods of ten rows. This includes every packed addition, and the
+first two and the two lookahead rows are unchanged. Rows are indexed
+below by $j=t-10$. The reference row $B_j$ is ten-periodic.
+
+Bits $2$ through $6$ are unrestricted. All other bits may be erased
+but cannot be added. Given successive masks $a,b,c$, test each occupied
+index $i$ of $b$ by
+\[
+         |a[i:i+2]|+|b[i-1:i+1]|+|c[i-2:i]|\le5 ,
+\]
+where intervals are inclusive, bars count ones and out-of-range bits are
+zero. These tests drop hidden occupants, so actual legality implies them.
+
+\lead{Two finite inequalities}
+For a pair of masks let $\phi(a,b)$ be a single bit. For every admissible
+sequence $u_0,\ldots,u_{11}$, in either orientation,
+\[
+ \phi(u_0,u_1)+\sum_{i=0}^{9}|u_i|
+ \ \le\ c+\phi(u_{10},u_{11}) .
+\]
+The quota $c$ is exactly the reference count, $53$ in the first
+orientation and $54$ in the second. The respective potentials have
+$4420$ and $2188$ positive entries among $512^2$ pairs.
+To verify, initialize each pair at its bit, then ten times take the
+maximum over predecessors $a$ after adding $|a|$, respecting the
+three masks' restrictions and the centre tests. Require every final
+value to be at most $c$ plus its bit. Lean checks the full inequalities
+by bit-parallel evaluation, not just the reference trajectories.
+
+Sum over periods: the endpoint pairs coincide, so each readout gains
+at most zero. All additions lie in the two readouts. Only deletions
+with $2\le d\le10$ occur there, with no double counting. Thus
+$|Q|\le|N(Q)\cap\{2\le d\le10\}|$. Apply Hall.\fin
+\code{Ledge.advance_spec, from_board, telescope, within, interface_matching}
+
+\newpage
+\topic{5}{The only double charge is a bridge}
+\lead{Exceptional types}
+For each signed offset below, the digits list all phases $\tau$ of the
+remaining types in Theorem 2. A leading zero is a phase, not padding.
+Let $X$ be the subset of $\ex$ of these types.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+$\delta$ & $-2$ & $-1$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\
+\midrule
+$\tau$ & 36 & 46 & 36 & 0347 & 14679 & 148 & 02469 & 1468 & 1369 & 18\\
+Mask & 72 & 80 & 72 & 153 & 722 & 274 & 597 & 338 & 586 & 258\\
+\bottomrule
+\end{tabular}
+\end{center}
+The mask is $\sum_\tau 2^\tau$. These are types not covered by one
+specific joint matching argument, not examples of actual violations.
+
+\lead{Second partition}
+For $Q\subseteq\ex$, write $K(Q)$ for its requests at $-2\le\delta\le3$,
+$B(Q)$ for those at $4\le\delta\le8$, and $O(Q)$ for the remainder
+($\delta\le-3$ or $\delta\ge9$). A \emph{bridge} in $J(Q)$ is a hole
+with $5\le\delta\le10$ adjacent both to $B(Q)$ and to a member of $Q$
+with $\delta\ge9$. The latter request necessarily has $\delta\le14$.
+
+\lead{Theorem 4 (overlap bound)}
+For every legal board and every $Q\subseteq\ex$,
+\[
+ |Q|-|N(Q)|\le\min\{|X\cap Q|,\ |K(Q)|+|J(Q)|\}.
+\]
+In particular $\HD\le\pr:=\min\{|X|,\ |K(\ex)|+|J(\ex)|\}$.
+
+\emph{Proof.} Theorem 2 matches all but $X\cap Q$. For the alternative
+bound use Theorem 2 on $O(Q)$ and Theorem 3 on $B(Q)$. The latter can
+use only holes with $2\le\delta\le10$: a nonpositive hole within the
+offset range of Theorem 3 cannot be adjacent to $B(Q)$. The former
+can use only $\delta\le1$ or $\delta\ge5$. The intersection of the
+two available neighbourhoods is exactly $J(Q)$. Count their union
+once, their intersection once more, and allow all of $K(Q)$ as loss.\fin
+
+\lead{Consequence}
+Regular Hall holds on every board without core requests or bridges.
+In particular all regular additions may be distributed arbitrarily
+among $\delta\le-3$, $4\le\delta\le8$ and $\delta\ge15$, provided there
+are none elsewhere. No bound on their number is needed.
+\code{SquareHall.Bridge.joint_iff, joint_span, overlap_bound, debt_le, two_gaps}
+
+\newpage
+\topic{6}{Normal form of a counterexample}
+\lead{Theorem 5}
+Regular Hall fails if and only if there is a legal board of order
+divisible by twenty, differing from the reference only in its regular
+NW quadrant, with a set $Q\subseteq\ex$ having all the following
+properties.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item $|Q|=|N(Q)|+1$, and every proper subset satisfies Hall.
+\item Each hole in $N(Q)$ is adjacent to at least two members of $Q$.
+Every nontrivial partition of $Q$ has a common neighbouring hole.
+\item $Q$ contains an exceptional type from p.~6. Either a member
+of $Q$ or a hole of $N(Q)$ touches the old interface $5\le d\le8$.
+\item $Q$ contains a core request, or $J(Q)$ is nonempty.
+\item The splice installing $Q$ and deleting $N(Q)$ is legal and gains
+exactly one person.
+\end{enumerate}
+
+\emph{Proof.} Use Theorem 1's packing to obtain a profitable NW edit.
+Its full set of additions violates Hall. Take an inclusion-minimal
+violating subset $Q$. Deleting one request leaves a set satisfying Hall,
+hence $|N(Q)|\ge |Q|-1$; strict deficiency forces equality. In fact
+removing \emph{any} request preserves the whole neighbourhood. Otherwise
+the smaller set still violates Hall. Thus every neighbouring hole sees
+at least two requests. If two parts of a nontrivial partition had
+disjoint neighbourhoods, applying Hall on the two parts and adding
+would contradict deficiency.
+
+The exceptional type and the alternative in (4) follow from Theorem 4.
+If the old interface were untouched, every selected request would be
+protected in the sense of Note VIII: neither it nor a neighbouring hole
+is on the interface. The protected Hall theorem then contradicts the
+choice of $Q$. Finally the splice has the claimed gain by p.~2.
+Conversely (1) alone contradicts regular Hall.\fin
+
+\lead{How to use the test}
+Given a positive matching deficit, remove a request whenever the remaining
+graph is still deficient. At termination extract the unit splice.
+This procedure does not bound the order of the first possible witness.
+In particular ruling out every witness up to a chosen side length
+does not settle the question.
+
+\code{Hall.circuit_inside, Circuit.proper, Circuit.double, Circuit.connected}
+\code{SquareHall.Bridge.install_one, must_touch, obstruction_iff}
+
+\newpage
+\topic{7}{Summing all shell inequalities}
+The local test has a quantitative consequence even if $\reg$ is false.
+Define $A=|\{e\in E:d(e)>17\}|$ and $G=P(f)-P(W_n)$.
+
+\lead{Theorem 6 (integrated cost)}
+Unconditionally, for every legal board,
+\[
+ \boxed{\quad [G-\HD-10920]_+^2\ \le\ 9984A .\quad}
+\]
+By Theorem 4, $\HD$ may be replaced by the entirely local price $\pr$.
+Compare the earlier conditional estimate
+$[G-13416]_+^2\le19968|E|$ under $\reg$.
+
+\emph{Proof.} Splice all additions with $d\le r$ into $W_n$ to form
+$g_r$. The regular ones cost at most $\HD$ after payment by neighbouring
+holes. For each coordinate at most 78 values are outside the regular
+range, and each exceptional row or column contains at most $4r+2$ sites
+in the belt. Hence $P(g_r)-P(W_n)\le\HD+624r+312$.
+
+When $r\ge17$, all additions with $d>r+8$ match into holes with
+$d>r+4$ by the bulk injection of Note VIII. Those holes have not been
+used by the splice, whence
+\[
+ P(f)-P(g_r)\le|\{e\in E:r<d(e)\le r+8\}|.
+\]
+Take $r_i=17+8i$. The right sides are disjoint shell counts, each at
+least $x_i=[G-\HD-10920-4992i]_+$. Instead of using just one cheap
+shell, sum the squared drops
+\[
+            x_i^2-x_{i+1}^2\le 9984x_i.
+\]
+This follows by expanding for $x_i\ge4992$ and is immediate below
+that threshold. The sequence eventually vanishes, proving the claim.\fin
+
+\lead{Corollary 7}
+Let $f_n$ be near, i.e.\ $P_n-P(f_n)=o(n)$, with $A=o(n^2)$.
+Then $\goal$ is equivalent to $\HD(f_n)=o(n)$; in particular
+$\pr(f_n)=o(n)$ suffices. In the forward direction $\goal$ implies
+$\reg$ by amplification, so the defect actually vanishes for every $n$.
+For the converse apply Theorem 6. The same estimate and the feasible
+reference ($A=\pr=0$) prove the restricted maximum assertion on p.~1.
+No such area or price estimate for general maximizers is assumed.
+\code{SquareHall.Bridge.integrated, area, local_area, near_iff, local_fifth, restricted}
+
+\newpage
+\topic{8}{Searching for a profitable edit}
+\lead{Transfer with fixed exterior}
+Unlike the interface proof, this experiment freezes the complement of
+a signed strip $l\le x-y\le h$. Both additions and deletions must be
+inside it. A row contains $w=h-l+1$ editable bits, plus four frozen
+bits per side. The state just before appending $C$ consists of the
+preceding rows $A,B$. The score increment is $|C|-|T_C|$. A transition
+checks centres in $B$ at indices $-2,\ldots,w+1$ by the sheared rule
+on p.~5, now including the frozen frame.
+
+\lead{Eliminating one bit}
+For a fixed $B$, sweep indices $j=0,\ldots,w-1$. Just before step $j$
+the low $j$ bits in the working word are from $C$ and the others
+are from $A$. The test at $j$ reads $A[j:j+2]$ and $C[j-2:j]$.
+Thus once we select $C_j$, $A_j$ can be forgotten. There are exactly
+two predecessor choices, the current mixed word and the word toggled
+at $j$. Retain the larger feasible score. The two left exterior centres
+need only the low two bits of $A$; the two right exterior centres need
+only the high two bits of $C$. This gives $O(w4^w)$ work per layer
+and an in-place table of $4^w$ scores.
+
+\lead{Why stabilization is conclusive for one strip}
+Initialize at the single reference pair of phases $8,9$, with score
+zero. One reference period returns to that pair at score zero. Hence
+prefixing a period makes all optimal scores nondecreasing at period
+boundaries. Unreachable states are encoded by $-128$ and reachable
+scores must remain between $-127$ and $127$; the program stops rather
+than clipping any overflow. Equal sums of scores plus $128$ at two
+successive boundaries imply entrywise equality, not a hash comparison.
+The deterministic table then repeats. If the reference return is still
+zero, no positive finite edit is possible under the exact transfer:
+pad it with reference rows at both ends to obtain a whole-period return.
+
+\lead{Trust boundary}
+Lean proves the cell and row recurrences and the implication from
+an exact, nonoverflowing run with equal successive sums to the
+no-gain statement. We do not formalize C++ semantics, and the large
+run tables on p.~10 are not fed into Lean. In contrast, the two
+nine-site interface inequalities on p.~5 are checked in Lean.
+\code{PatchTransfer.pair_cases, gate_exact, row_exact, score_exact, score_no_gain}
+
+\newpage
+\topic{9}{Results and reproduction}
+\lead{Numerical search, not a Lean certificate}
+Each of the following runs stabilized with zero reference return.
+The period column is the first detected equality with the previous
+table. The last column is the common sum of shifted scores.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Editable $x-y$ & Width & Period & Common sum\\
+\midrule
+$[-1,9]$ & 11 & 3 & 216064543\\
+$[-2,9]$ & 12 & 3 & 874876358\\
+$[-3,9]$ & 13 & 3 & 3372926825\\
+$[-2,10]$ & 13 & 3 & 3349908367\\
+$[-4,9]$ & 14 & 4 & 13587472300\\
+\bottomrule
+\end{tabular}
+\end{center}
+An additional finite CP-SAT experiment on side 180 returned infeasible
+in 12 windows and unknown in 18 under a three-second limit per window.
+Unknown is not evidence of infeasibility. See \file{data/patch-search.json}
+for shapes, offsets and commands. No positive witness was found.
+
+\lead{Reproduction}
+From the repository root, using the pinned Lean toolchain, Python 3
+and a C++17 compiler:
+{\small
+\begin{verbatim}
+lake build
+lake env lean scripts/Audit.lean
+python scripts/verify.py
+python scripts/wing.py
+python scripts/bridge.py 240 --family edge
+python scripts/ledge.py check.lean
+cmp GuardStrips/LedgeData.lean check.lean
+c++ -O3 -std=c++17 scripts/patch_transfer.cpp -o patch_transfer
+python scripts/patch_search.py --engine ./patch_transfer --verify
+python scripts/patch_search.py --engine ./patch_transfer --strip -4 9
+\end{verbatim}
+}
+\lead{Remaining problem}
+The two matchings need not be compatible across a shared hole. Nor
+have we excluded minimal violations involving the six core offsets.
+The reported strip closures cannot be extrapolated to unbounded widths.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, Notes V--VIII, especially
+\file{paper/hall.pdf}. The inherited density tables credit
+J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean};
+see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

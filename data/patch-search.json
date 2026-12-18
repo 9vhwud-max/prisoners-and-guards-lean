@@ -1,0 +1,35 @@
+{
+  "description": "V9 numerical experiments, not kernel-checked tables. No positive regular patch in these searches.",
+  "periodic": {
+    "method": "Exact max-plus transfer, NW template, low <= x-y <= high. Each state records two editable w-bit rows. A reference period at the beginning makes successive score tables coordinatewise nondecreasing. Equal sums of score+128 (unreachable = -128) imply pointwise equality. CLOSED at gain 0 excludes improving finite edits on the indicated strip for arbitrary length.",
+    "commands": [
+      "c++ -O3 -std=c++17 scripts/patch_transfer.cpp -o patch_transfer",
+      "python scripts/patch_search.py --engine ./patch_transfer --verify",
+      "python scripts/patch_search.py --engine ./patch_transfer --strip LOW HIGH"
+    ],
+    "platform": "Windows x64, MSVC /O2 /EHsc /std:c++17 /arch:AVX2",
+    "lean_scope": "GuardStrips.PatchTransfer.table_eq and no_gain prove the abstract closure implication for exact tables, not the numerical instances.",
+    "results": [
+      {"strip": [-1, 9], "width": 11, "periods": 3, "sums": [216037255, 216064543, 216064543], "gain": 0, "status": "CLOSED"},
+      {"strip": [-2, 9], "width": 12, "periods": 3, "sums": [874457546, 874876358, 874876358], "gain": 0, "status": "CLOSED"},
+      {"strip": [-3, 9], "width": 13, "periods": 3, "sums": [3371552605, 3372926825, 3372926825], "gain": 0, "status": "CLOSED"},
+      {"strip": [-2, 10], "width": 13, "periods": 3, "sums": [3348690470, 3349908367, 3349908367], "gain": 0, "status": "CLOSED"},
+      {"strip": [-4, 9], "width": 14, "periods": 4, "sums": [13567560987, 13587169147, 13587472300, 13587472300], "gain": 0, "status": "CLOSED"}
+    ]
+  },
+  "finite": {
+    "method": "CP-SAT feasibility of gain >= 1 with every cell outside the stated window fixed. For a band the starting column advances by one per row. The affected fixed centres are constrained too. Time-limited UNKNOWN is not an exclusion, and may vary by platform.",
+    "solver": "OR-Tools 9.15.6755, Python 3.14, one worker, linearization_level=2",
+    "n": 180,
+    "corner": "nw",
+    "seconds_per_window": 3,
+    "command": "python scripts/patch_search.py --n 180 --corner nw --seconds 3 --SHAPE X 20 W H",
+    "groups": [
+      {"shape": "box", "X": [16, 20, 24], "H": "W", "infeasible_widths": [7, 9], "unknown_widths": [11, 13, 15]},
+      {"shape": "band", "X": [17, 21, 24], "H": 20, "infeasible_widths": [5, 7], "unknown_widths": [9, 11, 13]}
+    ],
+    "runs": 30,
+    "infeasible": 12,
+    "unknown": 18
+  }
+}

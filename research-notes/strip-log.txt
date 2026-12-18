@@ -1,0 +1,26 @@
+https://raw.githubusercontent.com/joelcanary/lattice-density-lean/adc1d13eaa5744517a582f0ea95fdc5073bdd54b/LatticeDensity/Check4/Table.lean
+LF SHA-256: fd29adfcf8f2d1f8d4296cb4b0b1e126919e608fb491771ac749f37a5b9c1d3e
+legal 4x5 windows: 535494   zero residual: 10510
+trim 53 to 10 in 2
+trim 39 to 10 in 3
+trim 87 to 51 in 2
+trim 116 to 16 in 4
+trim 100 to 31 in 3
+trim 40 to 16 in 3
+trim 71 to 16 in 3
+trim 87 to 51 in 2
+k, |S_k|, |S_k intersect S_0|
+0 10 10
+1 10 0
+2 51 0
+3 16 0
+4 31 0
+5 16 10
+6 16 0
+7 51 0
+PASS: S7=S2; only multiples of 5 can return to S0.
+trim 2 to 1 in 1
+trim 7 to 2 in 1
+trim 12 to 7 in 1
+trim 9 to 2 in 2
+PASS: first two rows [(31, 0)] three steps down [(0, 31, 10, 10), (0, 31, 21, 21)]

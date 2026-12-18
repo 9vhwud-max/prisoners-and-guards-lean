@@ -1,0 +1,623 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Bridge reservations and frozen Hall obstructions},
+ pdfsubject={Regular Hall inequalities for square king graphs}}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad BRIDGE RESERVATIONS}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad X\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\newcommand{\ex}{E_*}
+\newcommand{\pr}{\Lambda}
+\newcommand{\HD}{D_*}
+\newcommand{\sg}{\delta}
+\newcommand{\sh}{\mathcal S}
+\newcommand{\nw}{T}
+\newcommand{\E}{E_{\rm reg}}
+\newcommand{\act}{R_{\rm a}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\del}{\delta}
+\begin{document}
+\tagline{RESEARCH NOTE X \quad / \quad SQUARE KING GRAPHS}\par
+{\sffamily\color{ink}\fontsize{22}{27}\selectfont\bfseries
+ Bridge reservations and Hall rigidity\par}
+{\large\color{muted} Three independent matchings and a test on shared holes\par}
+
+\lead{Abstract}
+In a legal square each prisoner has at most half its actual king
+neighbours occupied by prisoners \src{1}. Compare any such square with
+the repaired reference of Note V \src{2}. We prove that all regular
+additions at signed offsets $-3$ through $3$ admit a simultaneous
+matching to missing reference sites at offsets $-4$ through $5$.
+This includes the entire six-line gap left by Note IX.
+
+On the positive interface we remove both classes of holes that can be
+forced on a tight right-bank cut. This gives one additional reservation
+per right-bank component. In particular, a deficient set without a
+six-line core request needs two distinct ordinary bridges in the
+\emph{same} component. There is no bound on the number of components
+or on the number of exceptional bridges.
+
+\lead{Beyond individual reservations}
+We reduce the exact deficiency to three independent demands on deleted
+holes. Alternating searches prune holes with fewer than two pivotal
+sectors. For a support-minimal profitable modification every shared
+active hole survives forever; the entire shared set is overloaded by
+one and none of its proper subsets is overloaded. Independently,
+a finite window test rules out all violations on at most four regular
+additions.
+
+\lead{Scope}
+For $n\ge20$, writing $P_n$ for the largest population, the bounds
+from earlier notes remain
+\[
+      3n^2+n-34\ \le\ 5P_n\ \le\ 3n^2+2n.
+\]
+We do not prove universal regular Hall or the unrestricted coefficient
+$1/5$. Two certified order-128 examples refute a stronger unilateral
+reservation claim, not regular Hall. The final section separates the
+finite Lean checks from sample computations.
+\code{Hearth.core_matching, Twin.linked, Hall.Drain.entire, SquareHall.DrainBoard.restricted}
+
+\newpage
+\topic{1}{The two conflict graphs}
+Use zero-based coordinates and the repaired board $W_n$ from Notes
+V--IX. Let $E=f\setminus W_n$ be additions and $H=W_n\setminus f$
+be holes. Set
+\[
+ \ell(z)=\min(z,n-1-z),\quad
+ \delta(x,y)=\ell(x)-\ell(y),\quad d=|\delta|.
+\]
+A request is a regular addition: both coordinates satisfy
+$\ell(z)\ge12$ and $2\ell(z)+54\le n$. Denote the request set by
+$\E$. Neither the holes nor the rest of $f$ have a regularity constraint.
+For a relation $R$ write $N_R(Q)$ for the holes reached from $Q$ and
+\[
+ D_R=\max_{Q\subseteq\E}(|Q|-|N_R(Q)|).
+\]
+This is the minimum number of missed requests \src{3}. Write $D_*$
+for the defect of the distance graph $\|p-q\|_\infty\le2$.
+
+\lead{Active edges}
+Let $U=f\cup W_n$. Join $p$ to $q$ if a closed king window centred
+at $z$ contains both, $z$ is occupied and overfull in $U$, and
+\[
+ (z\in W_n\text{ or }z=p),\qquad (z\in f\text{ or }z=q).
+\]
+Here overfull means that more than half of the actual neighbours
+are occupied. This defines $\act$, a subgraph of the distance graph.
+
+\lead{Lemma 1 (pruning)}
+For any $Q\subseteq\E$, installing $Q$ on $W_n$ and removing
+$N_{\act}(Q)$ is legal. Consequently the universal zero-defect tests
+for the two graphs are equivalent.
+
+\emph{Proof.} An overfull occupied centre in the splice requires
+an insertion relative to $W_n$ and a restoration relative to $f$
+inside its closed window. If the centre was inserted or restored,
+use that centre as the corresponding endpoint. Its window is
+overfull in $U$ by monotonicity. The two endpoints form an active
+edge, contradicting the restoration. A positive active deficit now
+gives a legal splice whose \emph{distance} deficit is positive by
+counting its additions and all its holes. The converse follows by
+inclusion. This need not identify the two defects of a given board.\fin
+
+\code{SquareHall.RigidCut.influence, safe_undo, prune_ok, lift_cut, active_iff}
+
+\newpage
+\topic{2}{Paying the seven central lines}
+\lead{Theorem 2}
+For any legal board, the requests with $-3\le\delta\le3$ can all be
+matched along active edges to distinct holes with $-4\le\delta\le5$.
+
+\emph{Proof.} Fix any subset of those requests and perform the splice
+of Lemma 1. As in Note IX, reflect the four quadrants inward, translating
+each pair of depths by a common diagonal offset into the NW quadrant
+of order $80n+200$. The translations separate their supports,
+preserve the template, and preserve signed offsets. The phase
+$\tau$ is the smaller packed coordinate modulo ten: add 5 before
+reducing in the NE and SW corners of even boards, 0 otherwise.
+The packed edit is legal and all of its changes have preimages.
+
+Read the ten sites $(16+t+i,20+t)$, $0\le i<10$, along each row $t$.
+Only indices $1,\ldots,7$ are free; indices $0,8,9$ may lose ones.
+Given successive masks $a,b,c$, each occupied index $i$ of $b$ requires
+\[
+ |a[i:i+2]|+|b[i-1:i+1]|+|c[i-2:i]|\le5 .
+\]
+Intervals include both ends, bars count ones and exterior bits are
+zero. This is a necessary test since invisible neighbours are dropped.
+
+\lead{Checked inequality}
+For each admissible twelve-row word starting at phase zero,
+\[
+ \phi(u_0,u_1)+\sum_{j=0}^9|u_j|
+         \le 59+\phi(u_{10},u_{11}).
+\]
+The two-bit potential has multiplicities $934340,44044,61624,8568$
+for values $0,1,2,3$. Page 5 gives the check. Sum over $4n+4$ periods.
+The first and last pairs coincide: edits have packed depths at least
+30 and below $10(4n+4)$. The reference costs exactly 59 per period.
+All additions are in the readout and all counted losses are actual
+holes in the specified range. Thus every subset passes Hall's test.
+Equivalently one may prove the distance version first and lift it
+by pruning, as in the formal proof.\fin
+
+\code{Hearth.from_board, checked, telescope, within, core_matching; RigidCut.active_core_matching}
+
+\newpage
+\topic{3}{When the bank cannot yield a hole}
+Use the following partition for the reservation argument. The
+three-sector algorithm on p.~8 uses a slightly different cut.
+\[
+ K=[-2,3],\quad B=[4,8],\quad L=(-\infty,-3],\quad F=[9,\infty)
+\]
+denote requests by their signed offsets. A bridge of $Q$ is a hole
+at offset $5$ through $10$ adjacent in the distance graph to both
+$B\cap Q$ and $F\cap Q$. Call it \emph{rare} at
+$(\delta,\tau)=(9,7)$ or $(10,2)$; otherwise call it ordinary.
+
+\lead{Theorem 3 (tight right bank)}
+Let $A\subseteq F$ have exactly $|A|$ distance neighbours.
+Each such hole in packed coordinates $(x,y)$ has $x$ even,
+$y=5k$ or $5k+2$, and both $(x-1,5k+1)$ and $(x+1,5k+1)$
+belong to the packed image of $A$. Every bridge in that neighbourhood
+is rare.
+
+\emph{Proof.} The radius-two neighbourhood of a request of offset
+at least 9 lies entirely in the pure horizontal stripe zone
+$\delta\ge5$. Pack as on p.~3 and translate twenty columns farther
+into that stripe. The lift to the arm cylinder preserves the requests;
+each conflicting cylinder hole comes from a distinct actual neighbour.
+The cylinder inequality is in the other direction, so both counts
+are $|A|$. The splice is an optimal cylinder with column zero anchored.
+
+The optimum tile test of Note V restricts five-row blocks. In the
+height-five test equal first bits of the two alternating rows force
+the two five-bit rows to be both 10 or both 21. Propagation from
+the anchor fixes the pair. In the three-row part, a missing bit in
+either full row forces a missing bit in the other and both adjacent
+columns occupied in the intervening row. The preceding alternating
+pair fixes the parity of the missing column. These bit implications
+are checked on the inherited finite tile lists. Pulling back yields
+the asserted pair. Requiring both additions to have offset at least
+9, and the hole at most 10, gives the stated two phases.\fin
+
+\code{Rigid.Bank.Opt.switch, Arms.Exchange.Bank.forced, SquareHall.Bank.tight, span}
+
+\newpage
+\topic{4}{A second interface certificate}
+\lead{Theorem 4}
+The entire positive belt $B$ can be matched along active edges to
+holes at offsets $2\le\delta\le10$ while avoiding \emph{all} rare
+holes, regardless of the other additions.
+
+\emph{Proof.} Install the desired subset as on p.~3. On the packed
+board erase the two rare classes everywhere before sampling. Apply
+the same erasure to the reference. Deletion preserves legality;
+no addition in $B$ is erased. Read $(t+12+i,t+10)$,
+$0\le i<9$. Relative to Note IX the bits $(t\bmod10,i)=(7,7),(2,8)$
+are now forced to zero, not merely allowed to disappear. Indices
+$2$ through $6$ are free. The resulting reference costs 51 rather
+than 53 per ten rows. The inequality of p.~3 holds with quota 51
+and a new potential of multiplicities $248229,5279,6968,1668$.
+The endpoints still agree over $4n+5$ periods. Comparing populations
+after erasure counts only nonrare holes. The active conclusion follows
+from Lemma 1.\fin
+
+\lead{How both finite checks work}
+Let $r_t$ be the reference mask. Initialise $V_0(a,b)=\phi(a,b)$.
+For each admissible pair $(b,c)$ form
+\[
+ V_{t+1}(b,c)=
+ \max_{a:\,(a,b,c)\ {\rm allowed}}\{V_t(a,b)+|a|\}.
+\]
+Only masks respecting the row restrictions enter a transition;
+the empty maximum is unreachable. Induction bounds each word by
+its table entry. The test $V_{10}\le\text{quota}+\phi$ at every pair
+therefore proves the inequalities for arbitrary words. Predecessors
+are grouped by score and intersected with bit sets of permitted
+columns. The intersection identity and its equivalence to the
+individual window tests are proved before the finite evaluation.
+
+To generate the potentials, start at zero, apply the transfer, subtract
+the quota and take the pointwise maximum with the previous vector.
+The generators took three and two strict updates respectively.
+Convergence of this recipe is not an assumption of either certificate.
+\code{Twin.advance_spec, checked, wipe_ok, price, certificate, active_belt}
+
+\newpage
+\topic{5}{Simultaneous bridge reservations}
+\lead{Theorem 5}
+For $Q\subseteq\E$ let $J(Q)$ be its ordinary bridges. In the bipartite
+distance graph between $F\cap Q$ and $H$, take a list $Z$ of ordinary
+bridges in distinct components. Then
+\[
+ \boxed{\quad |Q|-|N(Q)|\le |K\cap Q|+|J(Q)|-|Z|.\quad}
+\]
+Here $N$ refers to the distance graph. There is no charge for rare
+bridges. A deficient $Q$ with $K\cap Q=\varnothing$ must therefore
+have two ordinary bridges connected by a walk in this right-bank graph. The walk uses only
+requests of $Q$; it need not alternate under a specified matching.
+
+\emph{Proof.} For any subset of right-bank requests a strict Hall
+inequality survives deletion of one hole. In case of equality the
+deleted ordinary bridge cannot be a neighbour by Theorem 3.
+Apply this argument separately in each component; the neighbourhoods
+are disjoint. Equivalently, colour the vertices by any labels constant
+across each right-bank edge and reserve one ordinary bridge per
+chosen colour. The left bank uses only holes at offsets at most 1
+and the right bank only offsets at least 5. Both banks can thus pay
+simultaneously, avoiding $Z$.
+
+Use Theorem 4 on $B\cap Q$. Its payments cannot meet the left bank.
+Its common holes with the right bank are in $J(Q)\setminus Z$.
+Add the two counts, subtract the overlap once, and allow all remaining
+core requests as losses. To realise the component colouring formally,
+choose one representative from each reachable class and encode
+its two coordinates by a single integer.\fin
+
+\lead{Consequence}
+With no core requests and at most one ordinary bridge in each
+right-bank component, \emph{all} requests match. Separately, given any
+prescribed hole, the three active sector injections of p.~8 can be
+chosen to avoid sharing it between the belt and banks. This last
+assertion does not forbid sharing it with the centre.
+\code{SquareHall.Bank.multi_reserve, component_bound, linked; Twin.resolve, no_core, linked}
+
+\newpage
+\topic{6}{Two sharp finite examples}
+The wrong way to prove Theorem 5 would be to assert that the right
+bank can avoid any prescribed bridge. Here are two legal ordinary
+squares for which this fails.
+
+\lead{Proposition 6}
+At order 128 choose either $q=(26,17)$ or $q=(32,22)$. Put
+\[
+ r_\pm=q+(\pm1,-1),\quad b=q+(-1,2),\quad
+ q'=q+(0,-2),\qquad s=q+(-1,3).
+\]
+Occupy $r_-,r_+,b$ and retain the reference occupants at distance
+at most two from either $r_-$ or $r_+$, except $q,q'$. Leave every
+other site empty. In each case $q$ is the only bridge, and the right
+pair must collectively use it.
+
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Hole $q$ & $(\delta,\tau)$ & $r_-$ & $r_+$ & $b$\\
+\midrule
+$(26,17)$ & $(9,7)$  & $(25,16)$ & $(27,16)$ & $(25,19)$\\
+$(32,22)$ & $(10,2)$ & $(31,21)$ & $(33,21)$ & $(31,24)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Verification.} The finite check evaluates the actual degree
+condition at every occupied cell of both boards and identifies all
+three additions, all regular. The only holes reachable by the right
+pair are $q,q'$, and $q'$ lies beyond offset 10. The point $b$
+touches $q$ but not $q'$. The right pair must use both holes.
+A simultaneous matching is
+\[
+           r_-\mapsto q,\qquad r_+\mapsto q',\qquad b\mapsto s.
+\]
+In particular one may start with the belt using $q$ and the right
+pair missing a payment: moving the belt to $s$ frees $q$.\fin
+
+These examples demonstrate why payments must be considered on both
+sides of a bridge. Neither board is asserted to be optimal or to
+give a profitable edit. Both have zero regular defect.
+\code{SquareHall.Bank.Example.tests, sound, nine, ten}
+
+\newpage
+\topic{7}{Alternating paths and double use}
+For the remaining tests partition the requests by signed offset:
+\[
+ A=[-3,3],\qquad B=[4,8],\qquad
+ C=(-\infty,-4]\cup[9,\infty).
+\]
+These are the seven-line centre, positive belt and banks. By Theorems
+2, 4 and Note IX, each sector has an active injection. For $C$ the
+payment offsets are at most 0 or at least 5. Let $G$ be a choice of
+the three injections together, not necessarily one injection.
+
+\lead{Lemma 7}
+Retain one user per hole in the order $C,A,B$. From a missed request
+traverse edges to holes and used holes back to their owners. A free
+hole is reachable if and only if the paid domain can be enlarged
+by this request. Otherwise the reached requests form the unique
+minimal deficient subset of the paid domain plus this root.
+
+\emph{Proof.} Pivot along a shortest escape, preserving all assignments
+outside the reached set. Without escape all reached holes are paid
+to reached requests; all reached requests except the root are paid.
+Hence there is a deficit of one. Any deficient subset of the enlarged
+domain must contain the root and every owner of its neighbours,
+or there would already be enough distinct payments. Repeating forces
+the entire reached set. For several blocked roots their union has
+deficit exactly the number of roots. Thus successive augmentations
+end with precisely the true defect. Testing escape at every reachable
+stage is equivalent to Hall, not just a test at the initial stage.\fin
+
+\lead{Refinement}
+Compare a terminal matching with $G$. At each contested payment
+give priority to the current owner's sector when available. Follow the
+resulting partial injection forward, terminal edges backward.
+Traces from missed roots are disjoint by injectivity and end at
+distinct discarded users. Thus losses are bounded by occupied
+collisions plus those admitting a double charge. The latter require
+all three sectors, $\delta=5$, $\tau=0$ or 3, and a centre user of
+type $(3,1),(2,4)$ or $(3,4)$. These tests use the three occupied
+or blank template bits forced by the active window and the sector ranges.
+\code{Hall.Relief.fundamental, Terminal.threads; PathCharge.dynamic_iff, tally, canonical}
+
+\newpage
+\topic{8}{An exact separator formula}
+Fix a relation $R$ on requests and holes. In particular we may use
+the distance graph, the active graph, or a further restriction.
+For $S\subseteq H$ let $d_i(S)$ be the number left unmatched by a
+maximum matching from sector $i$ into $H\setminus S$. Define
+$L(S)=d_A(S)+d_B(S)+d_C(S)$.
+
+\lead{Theorem 8}
+\[
+ \boxed{\qquad D_R=\max_{S\subseteq H}\{L(S)-|S|\}.\qquad}
+\]
+The test uses three separate reoptimisations, not deletion of edges
+from three fixed matchings.
+
+\emph{Proof.} Choose $Q$ attaining $D_R$ and set $S=N_R(Q)$.
+Every sector loses at least its members of $Q$, giving the lower
+bound on the maximum. Conversely, for a given $S$ choose a Hall
+witness $Q_i$ attaining each $d_i(S)$, and put $P=\bigcup_i Q_i$.
+Let $T(P)$ be the holes incident to at least two of the $Q_i$.
+Counting neighbours outside $S$, and including a second copy of
+each shared neighbour, gives
+\[
+ |N_R(P)|+L(S)+|T(P)\setminus S|\le |P|+|S|.
+\]
+Indeed a hole outside $S$ with $j$ participating sectors is counted
+$j$ times in the sum of the three neighbourhood sizes; the displayed
+inequality keeps at most two. The definition of $D_R$ concludes.\fin
+
+\lead{A marginal test}
+Call $y\in S$ pivotal for $i$ when $d_i(S\setminus\{y\})<d_i(S)$.
+The drop is then exactly one. Equivalently an alternating search in
+sector $i$ with $S$ blocked reaches a request adjacent to $y$ from
+some missed root. Opening $y$ ends the escape. Conversely if this
+never happens the same terminal assignment remains terminal after
+opening $y$. Hence one search per sector gives all pivotal holes at once.
+\code{Hall.Drain.witness, exact_iff, exact_witness, pivot_step, pivot_iff}
+
+\newpage
+\topic{9}{Peeling and the frozen obstruction}
+Begin with $U_0=H$. Keep in $U_{j+1}$ only holes pivotal in at least
+two sectors with $U_j$ blocked. Thus $U_1$ is the set of all shared
+holes. The sequence stabilises within $|H|$ reductions.
+
+\lead{Theorem 9}
+At any round $j$ the maximum in Theorem 8 is unchanged if taken
+only over subsets of $U_j$. If each sector is separately payable, then
+\[
+ D_R\le \beta_j(R):=
+ \min_{i\ne k}\{d_i(U_j)+d_k(U_j)\}.
+\]
+If the entire request set is a minimal violation, then $U_j=U_1$
+for all $j\ge1$, $L(U_1)=|U_1|+1$, and no proper subset of $U_1$
+has positive excess.
+
+\emph{Proof.} Each $d_i$ is supermodular in $S$. Take maximising Hall
+sets for two blocked sets and use their union and intersection for the
+union and intersection of the blocked sets. The left counts add
+exactly. The sum of the new available neighbour counts cannot
+increase, checked one hole at a time. Thus pivotality persists when
+the blocked set is enlarged.
+
+Take a smallest maximiser $S$ of $L(S)-|S|$. On releasing any member
+the objective strictly drops, so at least two sector losses fall.
+Monotonicity of pivotality proves $S\subseteq U_j$ by induction.
+Each loss on $S$ is at most $|S|$ if originally payable. Subtract
+any one sector, and use monotonicity of losses for the other two.
+
+For a minimal violation the deficit is one. In the sharper inequality
+on p.~9 any overloaded $S$ forces $P$ to be the entire left shore.
+Hence $T(P)=U_1\subseteq S$. But our smallest maximiser is contained
+in $U_1$, so equals it. It survives every round.\fin
+
+A nonempty stable set alone is not a violation. The sign of the
+excess, or an equivalent matching test, remains essential.
+\code{Hall.Drain.supermodular, rigid, kernel_iff, stable, bound, indispensable, entire}
+
+\newpage
+\topic{10}{Local structure of a violation}
+\lead{Theorem 10}
+Any four regular requests match simultaneously on active edges.
+More generally let $X$ be the 33 exceptional types of Note IX. Call
+a request \emph{hot} if its type belongs to $X$, there are at least
+four holes within distance six, and two distinct holes within
+distance two together have at least two \emph{other} active request
+neighbours. All nonhot requests match simultaneously.
+
+\emph{Proof.} Every minimal active violation $Q$ contains a marked
+request (one of the types in $X$), by lifting the two-wing comparison
+through Lemma 1. Prune to $Q$ and pack into the NW quadrant. For each
+marked root $p$ the first local test forces two holes within two.
+In a circuit these holes together must see at least three requests:
+otherwise dropping their neighbours removes at most two requests
+and at least two holes. In the small exceptional case where all
+requests were dropped, the original count $|Q|=|N|+1$ already
+rules this out. Two further requests are therefore within four of $p$.
+
+Suppose now there are only three or fewer holes within six. Keep
+just these three requests. Each relevant insertion window sees the
+reference with at most the enumerated deletions and the three
+additions. It is enough to test occupied centres at distance at most
+one from an insertion: keeping fewer additions is monotone.
+For each marked type enumerate the two nearby deletions and a
+possible third deletion, allowing repetitions for smaller sets.
+Test the root, then candidate peers within four individually, then
+each surviving distinct pair together. No legal triple remains.
+Packing reflects and translates the affected neighbourhoods, so the
+four-hole requirement transfers back. This proves the hot condition
+and excludes any circuit of size at most four.\fin
+
+\lead{Canonical edits}
+A profitable NW edit with minimal symmetric difference cannot legally
+restore any nonempty set of holes at the cost of at most as many
+additions. Its gain is one and all its requests form a circuit for
+both graphs. Thus it needs at least five additions and four holes;
+from any omitted root every full assignment of the others reaches
+all requests. Theorem 9 applies to the entire active shared set. Conversely any such canonical edit
+violates the regular Hall condition by its unit gain.
+\code{RigidCut.Probe.certified, crowded_cut, cold_matching; DrainBoard.canonical_frozen}
+
+\newpage
+\topic{11}{What follows for the linear term}
+Write $A_{\rm out}$ for the number of all additions with $d>17$,
+and $G=P(f)-P(W_n)$. Let $R_t$ be the active graph restricted to
+payments $[-4,5]$ for $A$ and $[2,10]$ for $B$, with $C$ unrestricted.
+In this graph shared holes can occur only in $[-4,0]$ or $[2,10]$.
+The sector theorems give zero individual loss on both $\act$ and $R_t$.
+For $J=J(\E)$ (ordinary bridges) set
+\[
+ \lambda_j=\min\left\{
+   |X(f)|,\ |K|+\pos{|J|-1},\
+   \#\text{hot},\ \beta_j(\act),\ \beta_j(R_t)
+   \right\}.
+\]
+Here $X(f)$ counts requests of exceptional type, and $K$ denotes
+the original six-line core. Round zero is allowed. The two graph
+terms need not be locally computable from a fixed collar.
+
+\lead{Corollary 11}
+Unconditionally for every legal board of order $n\ge20$,
+\[
+ D_*\le\lambda_j\le \Lambda_{\rm IX},\qquad
+ \pos{G-\lambda_j-10920}^{\,2}\le 9984 A_{\rm out}.
+\]
+Indeed the two-wing and ordinary-bridge bounds follow from Note IX
+and Theorem 5, respectively. Theorems 9 and 10 give the other terms.
+Deleting edges can only increase the defect. Substitute into the
+integrated area estimate of Note IX.
+
+For fixed $j$ and any nonnegative integer budgets $a_n=o(n^2)$ and
+$b_n=o(n)$, maximise population subject to $A_{\rm out}\le a_n$
+and $\lambda_j\le b_n$. The maximum is
+\[
+                \tfrac35 n^2+\tfrac15n+o(n).
+\]
+The reference satisfies both budgets and
+$0\le3n^2+n-5P(W_n)\le34$. The upper error above this reference
+is at most $b_n+10920+\sqrt{9984a_n}=o(n)$.
+
+\lead{Missing step}
+The same argument suffices for the general maximum if such budgets
+hold on some sequence losing only $o(n)$ people, even with a varying
+round index. We have no such general existence theorem. Nor have we
+excluded frozen overloaded sets in unbounded widths.
+\code{SquareHall.DrainBoard.sandwich, area_price, sufficient, restricted}
+
+\newpage
+\topic{12}{Reproduction and scope}
+\lead{Trust boundary}
+The two transfer checks, finite cylinder tile implications,
+local exclusion and order-128 examples are Lean theorems using
+\file{native_decide}. The audited list includes inherited results.
+The Python programs are independent checks and examples, not a
+replacement for the universally quantified proofs.
+
+\lead{Examples}
+On the repaired-edge switch and ribbon test families at order 240
+the program independently matches the three sectors, keeps the first
+user of each payment in order $A,B,C$, then augments to optimality.
+The seed order here differs from the priority convention on p.~8.
+The numbers below are computational observations, not optimal square
+populations. The sequence starts at the shared holes, omitting $U_0$.
+
+\begin{center}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Family & Edges & Missed initially & Finally & Shared to stable\\
+\midrule
+Edge & Active  & 7 & 0 & 14\\
+Ribbon & Active & 130 & 0 & $876\to220\to140$\\
+Ribbon & Restricted & 88 & 0 & $560\to0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small
+\begin{verbatim}
+lake build
+lake env lean scripts/Audit.lean
+python scripts/verify.py
+python scripts/hearth.py check-core.lean
+cmp check-core.lean GuardStrips/HearthData.lean
+python scripts/twin.py check-belt.lean
+cmp check-belt.lean GuardStrips/TwinData.lean
+python scripts/rigid_cut.py
+python scripts/drain.py 240 --family ribbons
+\end{verbatim}
+}
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, Notes V--IX, especially
+\file{paper/interface.pdf}. The inherited density tables credit
+J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean};
+see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

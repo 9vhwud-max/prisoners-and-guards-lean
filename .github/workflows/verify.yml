@@ -7,7 +7,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     env:
       LEAN_NUM_THREADS: "2"
     steps:
@@ -26,10 +26,50 @@ jobs:
           grep -F "'GuardStrips.Rings.Optimal.best_constant' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/axioms.log"
           grep -F "'GuardStrips.Rings.exact_square' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/axioms.log"
           grep -F "'GuardStrips.Rings.linear_surplus' depends on axioms:" "$RUNNER_TEMP/axioms.log"
+          for result in Rings.Corner.linear_surplus Extension.square_upper_clean Rigid.strip_rate rectangle_nine Band.board_stability Arms.rim_fifth Arms.Switch.family Extension.optimal_sparse \
+              Arms.optimal_iff Arms.Exchange.max_cut Arms.Exchange.local_fifth Arms.SeamSwitch.separation Band.Flux.charge Band.Flux.dense_sharp Arms.flux_edge \
+              Arms.Exchange.all_radii Arms.EdgeSwitch.radius_threshold SquareHall.route_optimal SquareHall.fifth_iff_hall \
+              SquareHall.width_upgrade SquareHall.protected_hall CornerDual.obstruction5 \
+              Ledge.interface_matching SquareHall.regular_iff_template SquareHall.Wing.joint_defect \
+              SquareHall.Bridge.obstruction_iff SquareHall.Bridge.local_area SquareHall.Bridge.restricted PatchTransfer.score_no_gain \
+              Hearth.core_matching Twin.resolve Twin.linked Twin.no_core SquareHall.Bank.Example.nine \
+              SquareHall.RigidCut.cold_matching SquareHall.PathCharge.dynamic_iff Hall.Drain.kernel_iff Hall.Drain.pivot_iff \
+              SquareHall.DrainBoard.canonical_frozen SquareHall.DrainBoard.restricted \
+              SquareHall.RigidCut.Frost.sharp_obstruction SquareHall.RigidCut.Frost.crossed \
+              SquareHall.RigidCut.ForkLocal.chains SquareHall.RigidCut.ForkLocal.alternative \
+              SquareHall.RigidCut.ForkLocal.binary SquareHall.RigidCut.ForkLocal.fifth_tree \
+              SquareHall.RigidCut.Cluster.small_matching SquareHall.RigidCut.Cluster.crowded_cut \
+              SquareHall.RigidCut.Cluster.match_six SquareHall.RigidCut.Cluster.area_price \
+              SquareHall.RigidCut.ForkLocal.interface SquareHall.RigidCut.ForkLocal.avoid_one \
+              SquareHall.Thaw.obstruction SquareHall.ForkExample.converse_fails; do
+            grep -F "'GuardStrips.$result' depends on axioms:" "$RUNNER_TEMP/axioms.log"
+          done
       - name: Recompute the finite certificates in Python
         run: |
           python3 scripts/verify.py
+          python3 scripts/corner_dual.py
+          python3 scripts/wing.py
+          python3 scripts/ledge.py "$RUNNER_TEMP/LedgeData.lean"
+          cmp GuardStrips/LedgeData.lean "$RUNNER_TEMP/LedgeData.lean"
+          python3 scripts/hearth.py "$RUNNER_TEMP/HearthData.lean"
+          cmp GuardStrips/HearthData.lean "$RUNNER_TEMP/HearthData.lean"
+          python3 scripts/twin.py "$RUNNER_TEMP/TwinData.lean"
+          cmp GuardStrips/TwinData.lean "$RUNNER_TEMP/TwinData.lean"
+          python3 scripts/rigid_cut.py
+          python3 scripts/drain.py 240 --family ribbons
+          python3 scripts/fork_check.py --detail
+          python3 scripts/fork_check.py 240 --family ribbons --boundary 3
+          python3 scripts/cluster.py 4
+          python3 scripts/cluster.py 5
+          c++ -std=c++17 -O3 scripts/patch_transfer.cpp -o "$RUNNER_TEMP/patch_transfer"
+          python3 scripts/patch_search.py --engine "$RUNNER_TEMP/patch_transfer" --verify
           python3 scripts/count_six.py
+          python3 -B research-notes/check.py
+          python3 -B scripts/free_band.py
+          python3 scripts/band_potential.py "$RUNNER_TEMP/BandData.lean"
+          cmp GuardStrips/BandData.lean "$RUNNER_TEMP/BandData.lean"
+          python3 scripts/flux_potential.py "$RUNNER_TEMP/FluxData.lean"
+          cmp GuardStrips/FluxData.lean "$RUNNER_TEMP/FluxData.lean"
       - name: Verify an optimal square and compare small cases
         run: |
           c++ -std=c++17 -O3 scripts/square.cpp -o "$RUNNER_TEMP/square"

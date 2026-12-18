@@ -1,0 +1,642 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Hall deficits on square king graphs},
+ pdfsubject={Matchings, compression and portable improvements}}
+\setlength{\parindent}{0pt}
+\linespread{1.13}
+\setlength{\parskip}{8pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad HALL DEFICITS}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad VIII\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\begin{document}
+\tagline{RESEARCH NOTE VIII \quad / \quad FINITE EXCHANGES}\par
+{\sffamily\color{ink}\fontsize{25}{29}\selectfont\bfseries
+ Hall deficits on square king graphs\par}
+{\large\color{muted} Matchings, compression and portable improvements\par}
+\vspace{4pt}
+\lead{Abstract}
+Consider sets of vertices in the square king graph in which each member
+has at most half of its actual neighbours in the set. We show that the
+entire population gain of any maximizer over a specific reference can
+be represented by unmatched sites in a strip of constant width along the
+two diagonals. We then separate the conjectured boundary coefficient
+into two structural statements. One concerns only finite exchanges:
+a single violation implies a linear gain even within a fixed strip.
+The other asks for a near-maximizer close to the reference in area.
+Neither statement in its full generality is established here.
+
+\lead{The question}
+Write $P(f)$ for the population and $P_n$ for the maximum on the
+ordinary $n\times n$ board \src{1}. Throughout $n\ge20$, unless stated
+otherwise. From the previous notes \src{2},
+\[
+ 3n^2+n-34\le 5P(W_n)\le5P_n\le 3n^2+2n,
+ \qquad 5P(W_n)\le3n^2+n .
+\]
+Here $W_n$ is the explicit repaired board, not an assumed maximizer.
+Write $\goal$ for the assertion $5P_n=3n^2+n+o(n)$.
+
+\lead{Main theorem}
+Compare any legal set $f$ with $W_n$. Join added sites to missing
+sites within king distance two. Call a site regular if it avoids specified
+outer and central margins (p.~2). Then
+\[
+ \boxed{\qquad \goal\quad\Longleftrightarrow\quad
+                   \reg\ \text{ and }\ \sparse .\qquad}
+\]
+\textbf{$\reg$ (regular Hall).} For every $n$ and every legal $f$,
+the regular additions can be matched to distinct missing sites.
+
+\textbf{$\sparse$ (area approximation).} Some legal sequence $f_n$ has
+$P_n-P(f_n)=o(n)$ and $|f_n\triangle W_n|=o(n^2)$.
+
+The first test never calls an optimizer. The second permits many more
+than linearly many disagreements. We also prove that the conjecture for
+\emph{all fixed} diagonal widths implies it for \emph{every sublinear}
+width, without any uniformity assumption on the fixed-width errors.
+\code{SquareHall.fifth_iff_hall, SquareHall.width_upgrade}
+
+\newpage
+\topic{1}{The two conflict graphs}
+Write $[n]=\{0,\ldots,n-1\}$. A vertex in $[n]^2$ sees the other
+vertices at distance one in the maximum norm. A selected vertex may see
+at most $1,2,4$ selected neighbours at a corner, on an open edge and
+in the interior, respectively. Legality is hereditary under deletion.
+Put
+\[
+ \lev_n(x)=\min(x,n-1-x),\qquad
+ d(x,y)=|\lev_n(x)-\lev_n(y)|.
+\]
+Thus $d$ is the smaller of $|x-y|$ and $|x+y-(n-1)|$, not Euclidean
+distance. A conflict changes $d$ by at most four. We call $d\le w$ the
+$w$-belt and $5\le d\le8$ the interface. For each coordinate $z$ of a
+point impose both conditions in the relevant row:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Class & Outer margin & Central margin\\
+\midrule
+Regular & $\lev_n(z)\ge12$ & $2\lev_n(z)+54\le n$\\
+Safe & $\lev_n(z)\ge10$ & $2\lev_n(z)+50\le n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the entire radius-two neighbourhood of a regular site
+is safe. The margins have not been optimized.
+
+\lead{Square graph}
+Given two legal sets $f,g$, take $E=f\setminus g$ and $H=g\setminus f$,
+with an edge when $\|e-h\|_\infty\le2$. Unless indicated otherwise
+$g=W_n$. We distinguish two orientations: an injection from $H$ to
+$E$ can follow from optimality of $f$; one from part of $E$ to $H$
+requires a different argument.
+
+\lead{Cylinder graph}
+After grafting the four arms of $f$ into four periodic strips we compare
+each graft with its own maximizing stripe pattern. The resulting holes
+$U$ and surpluses $V$ are \emph{not} generally $H$ and $E$. For example,
+clearing the last interval creates artificial holes. There are no edges
+between different cylinders. The interior projection on p.~5 is what
+connects the two arguments.
+
+\lead{Reference data}
+The V5 construction \src{2} peels ten layers at a time with a finite
+seed and a boundary repair. Its count is given by
+$5P(W_n)=3n^2+n-a(n\bmod20)$, $0\le a\le34$. We use the actual bits of
+\file{Rings.BandRepair.repaired}, not just this count. Two properties
+are essential: agreement with the canonical stripes on the arms (p.~4)
+and diagonal shift invariance on safe sites (p.~7).
+
+\newpage
+\topic{2}{Exchange on the ordinary square}
+\lead{Lemma 1 (finite matching)}
+For a finite bipartite graph with shores $A,B$, write
+\[
+ \dist(A,B)=\max_{Q\subseteq A}(|Q|-|N_B(Q)|).
+\]
+This is the minimum number of vertices of $A$ missed by a matching.
+Indeed each matching misses at least the displayed difference. Adjoin
+$\dist$ universal right vertices and use Hall's theorem \src{3}, then
+discard their edges. The minimum vertex cover size is $|A|-\dist$:
+take $(A\setminus Q)\cup N_B(Q)$ for an attaining $Q$. The Lean proof
+establishes the deficient form of Hall directly by finite induction.
+
+\lead{Merging}
+If one matching covers $A$ and another covers $B'\subseteq B$, some
+matching covers both, using only edges of the two matchings. Retain
+common edges. In the remaining alternating paths and cycles, start
+at each previously missed vertex of $B'$ and switch along its path.
+Every reached vertex of $A$ has its old edge. The far endpoint is in
+$B$ and is missed by the second matching, hence outside $B'$. These
+paths are disjoint.
+
+\lead{Lemma 2 (square splice)}
+For $Q\subseteq H$, insert $Q$ into $f$ and remove $N_E(Q)$. The
+result is legal and has population $P(f)+|Q|-|N_E(Q)|$.
+
+\emph{Proof.} Examine a selected centre and its closed, possibly clipped,
+$3\times3$ window. Without an insertion it is dominated by $f$. With
+one, every $E$-site there is within distance two of that insertion and
+has been removed; the window is dominated by $g$. The degree is that
+of the original square in either case. Count the two disjoint edits.\fin
+
+\lead{Theorem 3 (optimality and strict expansion)}
+For every legal $f$,
+\[
+             P_n-P(f)=\max_{g\ {\rm legal}}\dist(H,E).
+\]
+Lemma 2 gives the upper bound on the defect. For maximizing $g$, use
+$Q=H$ and $|N_E(H)|\le |E|$ for the reverse. Hence for optimal $f$
+all holes match into extras against any legal $g$.
+
+For fixed $g$, take an optimizer minimizing $|E|$. Each nonempty
+$Q\subseteq H$ has $|N_E(Q)|>|Q|$: equality would keep optimality but
+strictly decrease $|E|$. We can therefore forbid any one extra and still
+match $H$. This argument does not give strictness for every optimizer.
+\code{Hall.least_missed, Hall.konig, Hall.ports, SquareHall.matching_iff, SquareHall.strict_exists}
+
+\newpage
+\topic{3}{Cylinder deficits as nested matchings}
+Write $n=10k+s$, $20\le s\le29$. In each oriented side, at depth
+$t<5k$ use the interval $I_t=[t+5,n-6-t]$ in side coordinates $x$.
+On the cylinder of height $5k+3$ and circumference $2n$ repeat
+\[
+       \text{full, empty, full, alternating, alternating}
+\]
+and finish with full, empty, full. The two alternating rows of a block
+share one bit $(1+x+p)\bmod2$ with phase $p$ chosen by side and block.
+There is a canonical plan agreeing with $W_n$ on the intervals.
+The template attains capacity $(3k+2)2n$ per cylinder \src{2}.
+
+\lead{Graft and cut}
+Replace $I_t$ by the actual row, intersecting with the template at both
+ends ($5\le d\le8$), and finally empty $I_{5k-1}$ when $k>0$. This is
+the legal V6 graft. Let $U$ be template-only sites and $V$ graft-only
+sites. A conflict means both coordinate differences are at most two on
+one cylinder; the padding precludes wraparound conflicts.
+The total loss of the four cylinders satisfies
+\[
+        C=|U|-|V|=\dist(U,V).
+\]
+Indeed, reinserting any subset of $U$ and deleting its neighbours gives
+a legal graft by the same window argument; its gain cannot exceed $C$.
+Taking all holes gives at least $C$. Thus a maximum matching covers $V$.
+
+\lead{Theorem 4 (simultaneous optimality)}
+Put $U_r=\{u\in U:d(u)\le r\}$, $D_r=\dist(U_r,V)$. There is one
+matching saturating $V$ which misses exactly $D_r$ holes in $U_r$ for
+\emph{every} $r$. In particular $0\le D_r\le D_{r+1}\le C$. Only
+surpluses through $r+4$ can affect $D_r$.
+
+\emph{Proof.} Start with a matching covering $V$ and process prefixes
+in descending order from $r=n$. At step $r$ merge it with a maximum
+matching of $U_r$ into $V$, requiring coverage of that matching's
+endpoints in $U_r$. This attains $D_r$. No new endpoint outside $U_r$
+can occur. For each larger prefix, the number missed outside cannot
+decrease. Total misses stay $C$, so the number missed inside cannot
+increase and was already minimal. Induction proves the claim.\fin
+
+The sequence $D_r-D_{r-1}$ now counts actual unmatched holes on
+successive levels, not just differences of unrelated optimal values.
+\code{Arms.Exchange.deficiency, Arms.Exchange.all_radii, Arms.Exchange.radius_local}
+
+\newpage
+\topic{4}{Where a maximizer can gain}
+Return to $g=W_n$. Put $E_{\rm out}=\{e\in E:d(e)\ge18\}$.
+
+\lead{Theorem 5 (bulk injection)}
+Every legal $f$, optimal or not, admits an injection $J:E_{\rm out}\to H$
+along conflict edges.
+
+\emph{Proof.} Use the canonical cylinder matching from p.~4. Take
+$e=(x,y)\in E_{\rm out}$ and $t=\min(\lev_n(x),\lev_n(y))$. The larger
+coordinate level is at least $t+18$, so
+\[
+        2t+37\le n=10k+s\le10k+29,\qquad t+3<5k .
+\]
+Consequently $e$ has a unique arm address, is not on its rim and is
+not in the cleared interval. As the template agrees with $W_n$ there,
+$e$ gives an actual surplus of the graft. Its matched hole lies on the
+same arm at depth at most $t+2<5k-1$. Thus clearing cannot have created
+this hole. Even a rim intersection cannot remove an actual occupant
+from a template-one site. This is a genuine site of $H$. Projection
+preserves the distance bound, and different arm addresses have different
+square positions. This proves injectivity.\fin
+
+\lead{Theorem 6 (all optimizers)}
+Every maximizing $f$ has a single matching covering $H$ and
+$E_{\rm out}$. Its unmatched extras $T$ satisfy
+\[
+ \boxed{\quad T\subseteq\{d\le17\},\qquad |T|=P_n-P(W_n).\quad}
+\]
+Indeed Theorem 3 covers $H$, Theorem 5 covers $E_{\rm out}$, and the
+merging lemma gives both at once. In particular $\goal$ is equivalent
+to $|T|=o(n)$. The strip itself has room for linearly many points.
+
+\lead{Additional structure for a closest optimizer}
+Choose $f$ as in Theorem 3. We may require the matching to avoid
+any one prescribed extra with $d\le17$: forbid it in the first matching
+and merge as before. Also, for \emph{any} bulk injection $J$, every
+disagreement has a finite walk to an extra with $d\le17$, moving from
+exterior extras via $J$, and from holes via arbitrary incident edges.
+
+Indeed let $Q$ consist of holes admitting no such walk. All neighbours
+of $Q$ must be exterior and $J$ sends them back into $Q$, contradicting
+strict expansion unless $Q$ is empty. Then every exterior extra can
+escape as well. This gives no bound on walk lengths or congestion.
+\code{SquareHall.bulk_exists, route_optimal, Routed.account, route_avoid, escape, ports_iff}
+
+\newpage
+\topic{5}{A quantitative compression lemma}
+A board has width at most $w$ if it equals $W_n$ at all sites with
+$d>w$. Let $B_n(w)$ be the largest population of such a legal board.
+The localization of unmatched extras does not by itself imply a
+width bound on the entire edit. A cut with a controlled loss does.
+
+\lead{Theorem 7}
+Given legal $f$, let $A=|E|$. For every integer $m\ge1$ there is
+a legal $g$ of width at most $13+8m$ with
+\[
+               m\pos{P(f)-P(g)}\le A .
+\]
+Here $[x]_+=\max(x,0)$. In particular, with $b=\lfloor\sqrt A\rfloor$,
+\[
+              P(f)\le B_n(21+8b)+b .
+\]
+
+\emph{Proof.} For $r\ge17$, install $E_{\le r}$ into $W_n$ and remove
+its neighbours in $H$. Call the resulting legal set $g_r$ (Lemma 2
+with the two boards interchanged). All its changes lie in $d\le r+4$.
+In comparing $f$ with $g_r$, restoring the other extras costs every
+hole that the splice did not remove. Precisely,
+\[
+ P(f)-P(g_r)=|E_{>r}|-|H\setminus N_H(E_{\le r})|.
+\]
+The injection of Theorem 5 sends $E_{>r+8}$ into holes with $d>r+4$,
+disjoint from this neighbourhood. Thus
+\[
+          P(f)-P(g_r)\le |E_{\,r<d\le r+8}|.
+\]
+Take $r=17+8i$, $0\le i<m$. The shells are disjoint, and the largest
+possible width is $17+8(m-1)+4=13+8m$. Use the cheapest shell.
+For the second assertion take $m=b+1$ and use $A<(b+1)^2$.\fin
+
+\lead{Corollary 8 (area versus confinement)}
+Call a legal sequence near if its loss from $P_n$ is $o(n)$.
+Then $\sparse$ is equivalent to the existence of a near sequence of
+width $w(n)=o(n)$. Indeed $A=o(n^2)$ suffices for the forward direction
+by Theorem 7. Conversely, for fixed $y$ at most $2w+1$ levels of
+$x$ are possible in the belt, with at most two sites per level. Thus
+a board of width $w$ has at most $(4w+2)n$ disagreements.
+
+This equivalence concerns existence: the cutting operation may replace
+the entire exterior of a given near sequence.
+\code{SquareHall.cut_bound, squeeze_cut, compress, root_compress, confinement_iff}
+
+\newpage
+\topic{6}{A finite witness against the conjecture}
+Call an edit of $W_m$ \emph{portable} if it gives a legal board $f$,
+every addition is regular and every change is safe. A profitable
+portable edit has $a=P(f)-P(W_m)>0$. There is no fixed bound on $m$.
+
+\lead{Lemma 9}
+$\reg$ is equivalent to the absence of profitable portable edits.
+
+\emph{Proof.} If the Hall condition fails on a set $Q$ of regular
+extras, install $Q$ into the reference and remove exactly its missing
+neighbours. This splice is legal and gains $|Q|-|N_H(Q)|>0$.
+Every deleted neighbour is safe. Conversely, in any profitable portable
+edit all additions are regular and outnumber all deletions.\fin
+
+\lead{Theorem 10 (amplification)}
+For a portable edit of gain $a$, any $j\ge1$ and any
+$N\equiv m\pmod 2$ with $N\ge m+20mj$, there is a legal board of
+width at most $m$ and population $P(W_N)+ja$. In particular
+\[
+                5 B_N(m)\ \ge\ 3N^2+N-34+5ja .
+\]
+
+\emph{Proof.} For copy $i=0,\ldots,j-1$ put $t=mi$. Send each
+coordinate independently to
+\[
+          z'=\begin{cases}
+             z+10t,&2z<m,\\
+             z+N-m-10t,&2z\ge m.
+          \end{cases}
+\]
+Each coordinate level rises by $10t$, so $d$ is unchanged. In a fixed
+quadrant the map is a translation. Safe sites have identical reference
+bits at their images: the repair does not affect them, and peeling $t$
+additional ten-layer rings reduces the comparison to the same two
+corner depths on boards of equal parity. Peel both until the smaller
+depth is below ten. The central margin excludes the seed and the ring
+formula there depends only on the corner, depths and parity.
+
+Copy the changes at these images. Distinct copies are separated by their
+levels: the range of one copy has length at most $m$ and successive
+shifts differ by $10m$. A closed king window containing an addition
+lies within distance two of a translated regular site. Its full preimage
+is safe, stays in that quadrant and sees exactly the parent pattern.
+Windows without additions can only lose occupants. Thus legality holds
+and the disjoint changes add their gains exactly.\fin
+
+A violation of $\reg$ at one finite size therefore disproves $\goal$:
+use $N=m+20mj$ and let $j$ grow. The excess over $1/5$ in the
+limsup of $(P_N-3N^2/5)/N$ is at least $a/(20m)$.
+\code{SquareHall.regular_iff, regular_shift, plant_legal, plant_count, repeat_coupon, amplified}
+
+\newpage
+\topic{7}{From fixed widths to sublinear widths}
+\lead{Theorem 11 (cropping)}
+Assume $\reg$. For all widths $w$ and all $m\ge1$,
+\begin{align*}
+        B_n(w)&\le P(W_n)+624w+312,\\
+        m\pos{P(f)-P(W_n)-4992m-8424}&\le |E|,\\
+        \pos{P(f)-P(W_n)-13416}^2&\le19968|E|.
+\end{align*}
+
+\emph{Proof.} Per coordinate there are at most $24+54=78$ exceptional
+values for regularity, counting both outer ends and a central interval.
+Any one such row or column intersects the belt in at most $4w+2$
+sites. Regular extras match into holes, so at most $156(4w+2)$ gain
+remains. Apply Theorem 7 with width $13+8m$ for the second bound.
+For the third, let $u=\pos{P(f)-P(W_n)-13416}$ and choose
+$m=1+\lfloor u/9984\rfloor$. Then $u\le9984m$ and
+$u\le2\pos{P(f)-P(W_n)-4992m-8424}$. Multiply.\fin
+
+\lead{Theorem 12 (width upgrade)}
+The following are equivalent:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item $\reg$;
+\item for every fixed $w$, $5B_n(w)=3n^2+n+o(n)$;
+\item for every $w(n)=o(n)$, $5B_n(w(n))=3n^2+n+o(n)$.
+\end{enumerate}
+Theorem 11 and the reference lower bound give (1) to (3).
+Constants are sublinear, giving (3) to (2). If (1) fails, Theorem 10
+violates (2) at one fixed width. No diagonal choice of nonuniform
+little-oh estimates is needed.
+
+\lead{Proof of the main theorem}
+If $\goal$ holds, $W_n$ itself witnesses $\sparse$, and Theorem 10
+rules out a violation of $\reg$. Conversely combine Corollary 8 and
+Theorem 12. Alternatively, the last bound in Theorem 11 suffices even
+if $\sparse$ counts only extras instead of all disagreements.\fin
+
+In particular, if $\reg$ is true but the conjecture fails, there are
+sizes along which \emph{every} near sequence must have quadratically
+many extras. Searching only sparse edits could then miss the obstruction.
+\code{SquareHall.stable_belt, stable_scale, stable_area, fixed_iff_stable, fifth_iff_stable_sparse}
+
+\newpage
+\topic{8}{What is already paid locally?}
+\lead{Theorem 13 (protected Hall, unconditional)}
+Call an extra protected if it is regular, lies off the interface
+$5\le d\le8$, and has no neighbour in $H$ on that interface. For every
+legal $f$, \emph{all} protected extras can be matched into $H$.
+
+\emph{Proof.} A violating subset would give a profitable portable edit
+leaving all interface sites fixed. The copies on p.~7 preserve $d$, so
+their union still fixes that interface, including the arm ends.
+The V6 rim bound with zero mismatches gives $5P\le3N^2+N+748$.
+But $157$ copies give $5P\ge3N^2+N-34+5\cdot157=3N^2+N+751$.
+Thus every profitable portable edit touches the interface.\fin
+
+\lead{A different question: local cylinder credit}
+Recall the V7 accounting \src{2}. On each arm rim let $X,M$ count,
+in total, actual-only and template-only occupants before grafting.
+For each corner and each five-layer block, read nine bits per layer
+at signed offsets $-4,\ldots,4$. If $q$ is the number selected in the
+five words, set $z=\Phi_{\rm in}+2q-53-\Phi_{\rm out}$ using the
+V5 two-word potential on the initial and next block's first two words
+(including lookahead). Let $H_\pm=\sum[\pm z]_+$ and put
+\[
+ Z=H_++2X-H_--2C,\quad R=[Z]_+,\quad R_r=[Z+2(C-D_r)]_+ .
+\]
+Replacing $C$ by $D_r$ is conservative. For $r\ge8$ it dominates the
+V7 rebate $[M-Y]_+$, where $Y$ counts graft surpluses at offsets
+$9$--$12$: the exposed holes include all $M$, and their neighbours
+can only be among those $Y$ sites.
+
+\lead{Theorem 14}
+For every plan and radius,
+\begin{align*}
+ 10P&\le6n^2+2n+1076+5R_r,\\
+ R_r&\le R+2(C-D_r)\le R_r+228+2(P_n-P).
+\end{align*}
+Indeed V7 bounds $10P-6n^2-2n-5Z$ between $-5204$ and $1076$,
+so $Z\ge-228-2(P_n-P)$ by integrality. Apply positive parts.
+On any near sequence, for arbitrary varying plans and radii, this gives
+\[
+       R_r=o(n)\quad\Longleftrightarrow\quad
+                 \goal\ \text{ and }\ C-D_r=o(n),
+\]
+since $R=o(n)$ is equivalent to $\goal$ on such sequences.
+\code{SquareHall.protected_hall, Arms.Exchange.radius_decomposition, radius_iff}
+
+\newpage
+\topic{9}{A sharp threshold for one family}
+For any $r(n)$ and nonnegative integer budget $b(n)=o(n)$, the
+maximum over boards admitting some plan with $R_{r(n)}\le b(n)$
+has the conjectured coefficient. Indeed the reference has zero debt
+in the canonical plan for all radii, and Theorem 14 gives the upper
+bound. Also, for width $w$ and the canonical plan,
+$D_r=C$ once $r\ge\max(w,15)$: no discrepancy survives beyond $w$
+except possibly in the last cleared interval, whose maximum offset is
+at most $15$.
+
+\lead{Theorem 15 (edge switches)}
+In $W_n$ take $m=\lfloor(n-20)/20\rfloor$ crosses with centres
+$(14+10i,6+10i)$, $0\le i<m$. Move the two vertical neighbours to
+the two horizontal neighbours. The V7 switch lemma gives legality and
+unchanged population. On this family,
+\[
+ \exists\text{ plans with }R_{r(n)}=o(n)
+ \quad\Longleftrightarrow\quad r(n)\ge9\text{ eventually}.
+\]
+
+\emph{Proof.} In every plan, each removal at offset seven in a full
+row conflicts with a distinct surviving insertion at offset nine in
+an empty row. Hence $m+D_8\le |U_8|$. If $L$ counts the final
+clearing and $L_0$ its part off the rim, then $|U_8|=M+L-L_0$.
+Here $M=X$ in every plan: it holds on the canonical one and a phase
+flip preserves the template count on each four-site end. The arm
+count is unchanged, so the V7 arm identity gives $C\ge X+L$.
+Thus $C-D_8\ge m+L_0$. Since $P=P(W_n)$ we have $Z\ge-228$;
+in particular $R_8\ge2m-228$.
+
+In the canonical plan $M=X=Y=m$ and those $m$ disjoint edges use the
+entire surplus shore. At radius eight the only remaining count is
+four terminal holes per side when there is a block. At radius nine
+there is at least one new full-row hole per switch. Thus
+\[
+ D_8=16\,\mathbf1_{n\ge30},\qquad D_9\ge D_8+m .
+\]
+The diagonal words have not changed, so $H_+=0$ and $R_9=0$.
+Monotonicity gives both directions, including the case of an infinite
+subsequence of small radii.\fin
+
+\lead{Example}
+For $n=440$, $P=116243$, $m=21$ and $C=45$. In the canonical plan
+$(H_+,H_-)=(0,6)$ and $(D_8,R_8)=(16,4)$ whereas $(D_9,R_9)=(41,0)$.
+These are not claims of optimality or a universal radius threshold.
+\code{Arms.Exchange.radius_fifth, radius_belt; Arms.EdgeSwitch.defect_jump, radius_threshold}
+
+\newpage
+\topic{10}{An obstruction to a tight local proof}
+One way to rule out portable improvements would be a local density
+inequality with zero slack throughout the reference interior, so that
+compact edits telescope. We rule out two small translation-invariant
+versions of this strategy, not all potential arguments.
+
+\lead{Setup}
+On a $5\times5$ binary window $z$ let $L,R$ be the first and last
+four columns and $T,B$ the first and last four rows. Let
+$\Delta=F(R)-F(L)+G(B)-G(T)$ for arbitrary integer functions on
+overlaps. Require nonnegative slack on every window whose occupied
+centres have at most five occupants in their closed king windows
+restricted to the fragment (equivalently, both four-row slices pass the
+fragment test). This is not the ordinary finite boundary rule.
+
+\lead{Theorem 16}
+For $K>0$ integral, let $s=K(15-|z|)+\Delta$. If $s$ is nonnegative
+as above, then at some window of $W_{128}$ with upper left corner
+in $[12,24]\times[12,21]$, $37s\ge10K$. For the four-row variant
+$s=K(12-|z|)+\Delta$, with suitably shortened overlaps, $37s\ge8K$
+somewhere in the same rectangle. In particular neither can be tight
+on all the regular reference windows.
+
+\emph{Certificate.} The file \file{CornerFlow.lean} gives two lists
+$\mathcal P,\mathcal N$ of valid windows. The latter are literally read
+at 37 specified reference positions. The multiset of left overlaps in
+$\mathcal P$ plus right overlaps in $\mathcal N$ equals that of right
+overlaps in $\mathcal P$ plus left overlaps in $\mathcal N$, and
+likewise vertically. Therefore the signed sum cancels both potentials.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+List & Windows & Occupants (five rows) & Occupants (first four)\\
+\midrule
+$\mathcal P$ & 73 & 1090 & 874\\
+$\mathcal N$ & 37 & 540 & 434\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus $\sum_{\mathcal N}s-\sum_{\mathcal P}s=(550-36\cdot15)K=10K$;
+projection to four rows gives $(440-36\cdot12)K=8K$. Use nonnegativity
+and averaging.\fin
+
+\lead{Even weighted counts fail}
+At each of the 25 bit positions the signed occupancy difference is
+exactly $22$. For $s=\sum_i w_i(3-5z_i)+\Delta$, arbitrary integer
+weights of positive total $W$, the same difference of slack sums is
+$(5\cdot22-3\cdot36)W=2W$. This does not address larger windows,
+position-dependent potentials or tests restricted to extendible patterns.
+\code{CornerDual.peak5, peak4, weighted_identity, weighted_obstruction}
+
+\newpage
+\topic{11}{Reproduction and the remaining gap}
+\lead{Formal scope}
+All numbered results are formalized in Lean 4. The formal asymptotic
+statements use natural-number inequalities: for example, $a_n=o(n)$
+means that for every natural $c$, eventually $ca_n\le n$.
+The finite amplification inequality is the formal version of the
+limsup consequence on p.~7. File names below omit \file{GuardStrips/}.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Argument & Selected files (extension \file{.lean})\\
+\midrule
+Finite exchange & \file{HallFinite}, \file{HallDefect}, \file{HallPorts}, \file{SquareHall}\\
+Two directions & \file{CylinderHallPriority}, \file{BulkGeometry}, \file{BulkMatching}\\
+Compression & \file{BulkCut}, \file{BulkLimit}, \file{CornerCrop}\\
+Repeated edits & \file{RegularCorner}, \file{PatchLaw}, \file{PatchCount}, \file{Amplification}\\
+Structural equivalence & \file{RegularHall}, \file{RimObstruction}\\
+Local credits & \file{RadiusDebt}, \file{RadiusBelt}, \file{EdgeHallProfile}, \file{RadiusThreshold}\\
+Obstruction & \file{CornerFlow}, \file{CornerDual}, \file{CornerWeights}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Checks}
+Run from the repository root. The dependency audit exposes inherited
+uses of native evaluation for finite certificates. The new signed-window
+data are checked in the kernel. Python checks examples, not theorems.
+{\small
+\begin{verbatim}
+lake build
+lake env lean scripts/Audit.lean
+python scripts/verify.py
+python scripts/hall.py 440 --family edge --radius 9
+python scripts/regular_patch.py 120 --family seam --copies 1
+python scripts/corner_dual.py
+\end{verbatim}
+}
+
+\lead{What remains}
+A finite failure of regular Hall would settle the question negatively.
+A positive solution by this route must control exchanges touching the
+interface \emph{and} produce an area-close near optimizer. Routing into
+a constant-width strip proves neither. In particular we have not
+improved the unconditional upper coefficient $2/5$.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, \file{paper/rigidity.pdf},
+\file{paper/end-control.pdf}, \file{paper/compensation.pdf}.
+The density tables are from J.~Cruz Cabrera,
+\href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean},
+revision \file{adc1d13}; see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

@@ -1,0 +1,14 @@
+h=8, T(11+2)=T(11)+10, finite states 54945/65536 (all flags checked)
+  width:score (* unique) 2:9 3:16* 4:19 5:24 6:29 7:34 8:39 9:44 10:49 11:54 12:59 13:64 14:69 15:74
+h=9, T(15+2)=T(15)+11, finite states 217107/262144 (all flags checked)
+  width:score (* unique) 2:10 3:18* 4:21 5:27 6:33 7:38* 8:44 9:49 10:54 11:60* 12:65 13:71* 14:76 15:82* 16:87 17:93* 18:98 19:104*
+Terminal checkerboards: 98 passed (both game rules)
+k=3, boards=8, orbits=3, balance-one=6
+k=4, boards=16, orbits=6, balance-one=0
+k=5, boards=32, orbits=10, balance-one=20
+k=6, boards=64, orbits=20, balance-one=0
+k=7, boards=128, orbits=36, balance-one=70
+k=8, boards=256, orbits=72, balance-one=0
+Six-row boards checked: 504
+Open and cylindrical strip constructions: 162
+PASS. These computations are not Lean proofs.

@@ -1,0 +1,1 @@
+https://raw.githubusercontent.com/joelcanary/lattice-density-lean/adc1d13eaa5744517a582f0ea95fdc5073bdd54b/LatticeDensity/Check4/Table.lean

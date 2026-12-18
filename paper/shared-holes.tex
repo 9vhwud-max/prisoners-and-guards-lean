@@ -1,0 +1,673 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Local obstructions to splitting shared holes},
+ pdfsubject={Regular Hall inequalities for square king graphs}}
+\linespread{1.22}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad SHARED HOLES}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Prisoners and Guards\quad/\quad XI\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\goal}{\mathcal F}
+\newcommand{\reg}{\mathcal H}
+\newcommand{\sparse}{\mathcal A}
+\newcommand{\lev}{\ell}
+\newcommand{\dist}{\delta}
+\newcommand{\pop}{P(W_n)}
+\newcommand{\code}[1]{\par{\footnotesize\color{muted}\textsf{LEAN}\quad\file{#1}\par}}
+\newcommand{\ex}{E_*}
+\newcommand{\pr}{\Lambda}
+\newcommand{\HD}{D_*}
+\newcommand{\sg}{\delta}
+\newcommand{\sh}{\mathcal S}
+\newcommand{\nw}{T}
+\newcommand{\E}{E_{\rm reg}}
+\newcommand{\act}{R_{\rm a}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\del}{\delta}
+\begin{document}
+\tagline{RESEARCH NOTE XI \quad / \quad SQUARE KING GRAPHS}\par
+{\sffamily\color{ink}\fontsize{22}{27}\selectfont\bfseries
+ When shared holes cannot be split\par}
+{\large\color{muted} Local obstructions and the limits of a Hall argument\par}
+
+\lead{Abstract}
+Compare a legal placement of prisoners \src{1} with the repaired square
+$W_n$ of Note V \src{2}. Each regular addition asks for a distinct missing
+reference site within distance two. Does every placement admit such an
+assignment? The target is
+\[
+              P_n=\tfrac35 n^2+\tfrac15 n+o(n)
+\]
+for the maximum population on ordinary, not periodic, squares.
+We establish the following partial results.
+
+\lead{A larger unconditional range}
+Any six regular additions can be paid simultaneously, even if we keep
+only edges witnessed by overfull windows. A deficient set needs at least
+seven requests and six neighbours. Each marked request in a minimal
+active violation has at least five of those neighbours within radius ten
+and six within radius fourteen. The previous threshold was four paid
+requests.
+
+\lead{Structure of a minimum profitable edit}
+The one-unit excess survives a local reduction of the conflict graph.
+Every remaining incidence has a witness with two saturation tests.
+For every nontrivial binary cut of the additions we obtain a stronger
+test on actual restoration boards: every choice of representative pairs
+from minimal overfull windows forces two opposite implication paths.
+
+\lead{A limit to this method}
+We exhibit a legal order-120 square with two ordinary shared holes.
+They cannot be restored on either side, even one at a time, and are
+connected through a single bank request. Nevertheless the requests
+match. This disproves sufficiency of the local obstruction, not regular
+Hall. In particular an implication cycle alone cannot certify a gain.
+
+\lead{Scope}
+We prove neither unrestricted regular Hall nor the conjectural term
+$n/5$ in the square maximum. The distinction between a local obstruction,
+a minimal violation and a profitable edit is essential throughout.
+\code{Cluster.match_six, ForkLocal.chains, Frost.sharp_obstruction, ForkExample.converse_fails}
+
+\newpage
+\topic{1}{The graph and the board}
+Let $P_n$ be the largest number of occupied cells in an ordinary
+$n\times n$ square in which every occupied centre has at most half
+its actual king neighbours occupied. Write $P(f)$ for the population
+of a legal board $f$. Use zero-based coordinates and let
+\[
+ \ell(z)=\min(z,n-1-z),\qquad \delta(x,y)=\ell(x)-\ell(y).
+\]
+Put $E=f\setminus W_n$ and $H=W_n\setminus f$. A request is an
+addition in $E$ whose two coordinates each satisfy $\ell(z)\ge12$
+and $2\ell(z)+54\le n$. Denote the requests by $\E$. The natural
+graph joins requests to holes in $H$ at Chebyshev distance at most two.
+For any edge relation $R$ put
+\[
+ D_R=\max_{Q\subseteq\E}\{|Q|-|N_R(Q)|\}.
+\]
+It is the least number of missed requests \src{3}. Write $\HD$ for the
+natural defect. Regular Hall is $\HD=0$ on every legal square, $n\ge20$.
+
+\lead{Active windows}
+A centre sees its closed king window. It is overfull if occupied
+with more than $\lfloor\deg(z)/2\rfloor$ occupied neighbours.
+An active edge $pq$ has a centre $z$ overfull in $f\cup W_n$ seeing
+$p,q$ such that $z\in W_n$ or $z=p$, and $z\in f$ or $z=q$.
+A relation is \emph{safe} if, whenever $D\subseteq E$ is discarded
+and $F\subseteq H$ restored with no edge from $E\setminus D$ to
+$F$, the resulting board is legal. The active graph is safe.
+
+\lead{Canonical reduction (Notes VIII--X)}
+If regular Hall fails there exists a profitable edit supported in
+the regular northwest patch of a square of order divisible by twenty.
+Minimize the number of changed cells at that order. Every addition
+is a request and the gain is one. On any nontrivial legal reversal,
+\[
+                         |D|\ge |F|+1.                 \tag{1}
+\]
+Otherwise a smaller profitable edit survives. We use the term
+\emph{canonical} only with this minimum-support hypothesis.
+\code{RigidCut.canonical_iff, Canonical.exchange, Canonical.one, Frost.active_safe}
+
+\newpage
+\topic{2}{How much sharing is forced?}
+\lead{Theorem 1}
+On a canonical board, for every safe relation $R$, all holes are
+touched and $E$ is a circuit: its neighbourhood is one smaller, but
+every proper subset satisfies Hall. Indeed, a missed hole can be
+restored for free. For $Q\subsetneq E$, discard $E\setminus Q$ and
+restore $H\setminus N_R(Q)$. Substitution in (1) gives the claim.
+
+Divide the requests into the three offset regions
+\[
+ A=[-3,3],\qquad B=[4,8],\qquad C=\mathbb Z\setminus(A\cup B).
+\]
+For a set $S$ of holes, write $d_i(S)$ for the defect of region $i$
+when $S$ is barred. On any legal board each region alone has zero
+defect for any safe graph: keep only a test subset of the region and
+its $R$-neighbour holes. The new board is legal, and the regional
+theorem of Note X bounds the additions by the number of those holes.
+
+\lead{The exact excess}
+Let $U$ consist of the holes incident to at least two regions.
+By the circuit and demand formulas of Note X, on a canonical board
+\[
+ U\ne\varnothing,\qquad \sum_i d_i(U)=|U|+1,\qquad
+ \sum_i d_i(S)\le |S| \quad (S\subsetneq U).
+\]
+Every hole in $U$ saves one unit in at least two regions when unbarred
+from $U$. Thus iterative removal of holes saving less than two units
+does nothing to this set. This conclusion holds even after replacing
+the active relation by a smaller safe one.
+
+The reason is the exact formula
+$D_R=\max_{S\subseteq H}(\sum_i d_i(S)-|S|)$ of Note X.
+Its full-circuit lemma says every positive witness must contain all
+of $U$, and $U$ itself attains $D_R=1$. Nonemptiness follows from
+zero regional defects when no sites are barred.
+
+\lead{Why reduce the graph?}
+The full union can be overfull without requiring every pair of changes
+in its window to interact. To extract local information from the
+excess, we remove edges only when a window-by-window safety proof
+still works. The resulting minimal graph need not be unique.
+\code{Frost.Safe.cover, circuit, lift, separate, frozen; Hall.Drain.entire}
+
+\newpage
+\topic{3}{Two saturation tests per edge}
+At each overfull union centre $z$, choose exempt sets $I_z\subseteq E$
+and $J_z\subseteq H$. Require that $z$ is safe in both $W_n\cup I_z$
+and $f\cup J_z$. Require $R$ to contain the entire rectangle
+\[
+  \big((E\setminus I_z)\cap B_1(z)\big)
+             \times\big((H\setminus J_z)\cap B_1(z)\big).
+\]
+These choices are local; a site exempt at one centre may be required
+at another.
+
+\lead{Lemma 2}
+Every relation admitting such choices is safe. In a reversal avoiding
+$R$, either all retained additions visible at $z$ are exempt, or all
+restored holes there are exempt. In the first case the resulting window
+is bounded by that in $W_n\cup I_z$; in the second by that in
+$f\cup J_z$. A subwindow cannot turn a safe centre into an overfull one.
+Centres not overfull in the union never cause a problem.\fin
+
+The active graph admits these certificates: on a side initially blank
+at the centre one may exempt all sites except the centre; on an
+initially occupied side exempt nothing.
+
+\lead{Theorem 3}
+Minimize the edge count among certified subgraphs of the active graph
+(on the actual shores). For each remaining edge $pq$ there exists one
+centre $z$ whose rectangle contains $pq$ for \emph{every} fitting
+choice at $z$. Otherwise choose a certificate avoiding $pq$ separately
+at every centre, then delete that edge. For any fitting choice,
+$W_n\cup I_z\cup\{p\}$ and $f\cup J_z\cup\{q\}$ are both overfull
+at $z$: otherwise enlarge the corresponding exemption. Unless the
+added site is the centre, the previous neighbour sum must be exactly
+$\lfloor\deg(z)/2\rfloor$. Edges forced at the same centre imply
+the two cross-edges by the rectangle rule.\fin
+
+By Theorem 1 a nonempty shared set still survives with excess one.
+Each of its holes has these witnesses from two different regions.
+\code{Frost.Blocks.safe, sharp_active, Sharp.forced, Forced.tight, Forced.cross, sharp_obstruction}
+
+\newpage
+\topic{4}{Crossed visibility at a hole}
+\lead{Theorem 4}
+On a canonical board, fix a hole $q$. If it has fewer than
+$\lfloor\deg(q)/2\rfloor+2$ occupied neighbours in $f$, there are
+two distinct centres $z,w$ overfull on restoring $q$ alone and two
+distinct requests $p,r$ whose visibility matrix is
+\[
+ \begin{array}{c|cc}
+          &p&r\\\hline
+       z  &1&0\\
+       w  &0&1
+ \end{array}.
+\]
+Each centre sees $q$; unless equal to $q$, it is occupied and exactly
+at capacity in $f$. In the regular interior the alternative to this
+matrix is at least six occupied neighbours around the empty site.
+
+\lead{Proof}
+For every request $p$, discarding $p$ and restoring $q$ is forbidden
+by (1). Take a resulting overfull centre. Returning $p$ does not
+destroy the overload, so this centre is a blocker for restoring $q$
+alone. If it sees $p$, it is not $p$ (which was removed). For a
+centre other than $q$ the removal cancelled the sole new neighbour.
+At $q$ the assumed upper bound allows at most one excess neighbour
+before removing $p$. Both cases are impossible.
+
+Every such blocker sees some request, by comparison with $W_n$.
+Choose a blocker $z$ seeing as few requests as possible, and take
+one of these requests $p$. Choose a blocker $w$ missing $p$ as above.
+It sees a request $r$ missed by $z$, by minimality of the first count.
+This proves all four entries.\fin
+
+\lead{A separate ownership test}
+Colour the requests nonconstantly and assign every hole an owner
+from the same palette. At some overfull union centre, for every colour
+$i$, adding all non-$i$ requests to the reference or restoring all
+non-$i$ holes to $f$ overloads that centre. Otherwise Lemma 2 certifies
+the equal-colour relation, contradicting connectivity of the circuit.
+\code{Frost.blocker, miss, incompatible, crossed, ownership, sector_ownership}
+
+\newpage
+\topic{5}{A cut on actual boards}
+Use any safe graph $R$. Split all additions nontrivially as $E_0,E_1$.
+Write $N_i$ for the holes touched by side $i$ and $S=N_0\cap N_1$.
+The binary pool $S$ is not necessarily the three-region set $U$.
+For $T_i\subseteq S$ form the board
+\[
+            B_i(T_i)=(W_n\setminus N_i)\cup E_i\cup T_i .
+\]
+Thus the side restores every hole it does not touch and then the
+chosen shared holes. The two tests are independent. In particular,
+$B_i(\varnothing)$ is legal by safety.
+
+\lead{Theorem 5 (strict release budget)}
+On a canonical board, whenever $B_0(T_0)$ and $B_1(T_1)$ are legal,
+\[
+                    |T_0|+|T_1|\le |S|-1.           \tag{2}
+\]
+The two sets need not be disjoint: a hole restored on both sides
+counts twice. Indeed, (1) for side $i$ gives
+$|H\setminus N_i|+|T_i|+1\le |E_{1-i}|$.
+Sum, using $|E|=|H|+1$ and
+$|H\setminus N_0|+|H\setminus N_1|\ge |H|-|S|$.\fin
+
+\lead{Window atoms}
+At a fixed centre $z$ an atom on side $i$ is an inclusion-minimal
+$T\subseteq S$ making $z$ overfull in $B_i(T)$. Every such $T$ is
+nonempty and contained in the closed king window centred at $z$.
+Indeed removing a site outside this
+window has no effect. Every illegal release contains an atom, by
+minimizing the release at one offending centre. Conversely, restoring
+any superset preserves that overload.
+
+View the colour of a shared hole as the side on which it is restored,
+\emph{not} the side that pays with it. A successful colouring forbids
+the monochromatic assignment $i$ on each side-$i$ atom. By (2) such
+a colouring cannot exist on a canonical board.
+\code{ForkLocal.base, increase, visible, occupied, atom_of_bad, deficit, block}
+
+\newpage
+\topic{6}{Two opposite implications}
+\lead{Projection}
+For each side-$i$ atom take any nonempty collection of unordered
+pairs from it. Use distinct endpoints unless the atom is a singleton;
+then use a loop. No other pairs are added. Every pair has distance
+at most two. Prohibit assigning both endpoints colour $i$, which
+is stronger than the original constraint for a large atom. Introduce
+two arcs per pair:
+\[
+           (x,i)\to(y,1-i),\qquad (y,i)\to(x,1-i).
+\]
+A contradiction at $q$ consists of directed walks both ways between
+$(q,0)$ and $(q,1)$. Each walk has odd length; repeated sites are
+allowed. A loop means restoration of just that hole is already illegal.
+
+\lead{Theorem 6 (exact alternative)}
+For any legal board and cut, a complete legal colouring exists if and
+only if \emph{some} projection has no contradiction. On a canonical
+board, every projection has a contradiction in the pool.
+
+\lead{Proof}
+Given a legal colouring, each side-$i$ atom contains a hole not
+coloured $i$. Take a pair including that hole. The colouring respects
+each implication, so a contradiction is impossible.
+
+Conversely suppose a projection has no contradiction. Maintain a set
+of chosen literals closed under reachability and containing no opposite
+pair. When neither literal of $q$ is present, choose one, $a$, from
+which its opposite cannot be reached. Include its entire forward
+closure. Every walk reverses to a walk on complementary literals.
+Thus a conflict with an old literal would put the opposite of $a$
+in the old set. A conflict within the new closure would give a path
+from $a$ to its opposite. Both are impossible. Iteration colours every
+hole. Each projected pair is respected, so no atom is monochromatic
+in its prohibited colour. Apply (2) for the last assertion.\fin
+
+\lead{Quantifiers}
+A contradiction in one arbitrarily chosen projection need not prevent
+a legal colouring. Nor does failure of all projections imply a positive
+Hall defect, as the order-120 example will show.
+\code{Fork.Walk.back, paint, double, consistent; ForkLocal.geometry, chains, alternative}
+
+\newpage
+\topic{7}{A charge for unresolved sites}
+\lead{Theorem 7}
+Leave $X\subseteq S$ missing on \emph{both} sides and delete its
+literals from one projection. If there is no contradiction in the
+remaining graph, the rest of $S$ can be coloured so that both child
+boards are legal. With $g_i$ the children,
+\[
+                 \HD(f)\le |X|+\HD(g_0)+\HD(g_1).    \tag{3}
+\]
+Here the defects use distance, even if $R$ did not.
+
+\lead{Proof}
+Use Theorem 6's forward-closure construction on the surviving
+literals. An atom touching $X$ cannot be fully restored, and every
+other atom still has a representative pair. For any request subset
+$Q$, split its requests between the children. Their neighbourhoods
+are subsets of the original neighbourhood of $Q$. Only a hole in $X$
+can occur in both. Add the two child inequalities and maximize over
+$Q$. This proves (3) without choosing compatible child matchings.\fin
+
+\lead{A direct exclusion on a given square}
+Suppose each side's regular requests lie in a single region from
+Section 2 or number at most six. No restrictions are needed on
+the positions of the other additions. By Note X and the small-set
+bound below, both child defects are zero. If $\HD(f)>|X|$, every
+projection restricted off $X$ has a contradiction. This statement
+does not assume a canonical board.
+
+\lead{Iteration}
+A tree of legal splits may stop at any of those leaves. The sum $b$
+of the intersection charges over internal nodes bounds $\HD(f)$ by
+induction. One may also check the child boards directly instead of
+using a projection. In particular, if the tree has no charge anywhere,
+Hall holds without testing all request subsets. The cost need not
+equal the true defect.
+\code{ForkLocal.assign, child_request, doubled, charge, leaf, binary, tree_bound}
+
+\newpage
+\topic{7a}{Removing a whole payment class}
+\lead{Theorem 7a (one-sided reserve)}
+Return to a canonical board, an arbitrary safe relation and a
+nontrivial cut. Designate side 1; do not impose any regional
+hypothesis on side 0. Suppose that for every legal child on side 1
+obtained by leaving $X$ unrestored on both sides and colouring the
+rest of $S$, the number of its requests is at most the number of its
+holes outside $X$. Then in \emph{every} projection, even after deleting
+all literals based at $X$, there is still a contradiction.
+
+\lead{Proof}
+If not, colour the remaining sites as in (3). Write $F_0$ for
+\emph{all} holes restored on side 0, including the private holes of
+side 1. Every hole of the first child (side 1) outside $X$ lies in
+$F_0$, since only holes of $X$ can be missing on both boards.
+The first child contains exactly the additions $E_1$, all regular.
+Thus its payment inequality and (1) applied to the other child give
+\[
+ |E_1|\le |H(g_1)\setminus X|\le |F_0|\le |E_1|-1.
+\]
+No test of a matching on side 0 was used.\fin
+
+\lead{Consequences}
+Apply the independent transfer certificates of Note X to the first
+child, not to the original parent. In each row of the following table
+all sites outside the specified set may be deleted from the projection.
+Both implication walks must remain inside the indicated set.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Offsets of side 1 & Allowed shared-hole offsets\\
+\midrule
+$[-3,3]$ & $[-4,5]$\\
+$[4,8]$ & $[2,10]$ excluding $(\delta,\tau)=(9,7),(10,2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the banks of Section 8, one may delete any one non-special hole
+of offset five through ten. More generally one may delete a list of
+such holes if they belong to distinct active bank components on every
+legal side-1 child in the test. This follows by the component reservation
+lemma used below. The single-site assertion needs no connectivity test.
+\code{ForkLocal.reserve, central, interface, bank, avoid_one}
+
+\newpage
+\topic{8}{After independent restorations}
+For a test set $Q$ return to Note X's different partition: the core
+$K$ at $-2,\ldots,3$, the belt at $4,\ldots,8$, and both banks at
+$\delta\le-3$ or $\delta\ge9$. Keep the bank or the belt requests
+of $Q$ alone, restoring holes not actively reached from that side.
+
+A shared ordinary payment is reached on both sides, belongs to the
+belt payment range, and is not one of the two special types
+$(\delta,\tau)=(9,7),(10,2)$ of Note X. Here $\tau$ is the smaller
+coordinate depth modulo ten, shifted by five in the northeast and
+southwest quadrants of even boards. Restore disjoint subsets of these
+payments on the two sides, preserving legality. Call the untouched
+ordinary overlap $L$.
+
+\lead{Theorem 8}
+Choose $Z\subseteq L$ with at most one per active bank component
+\emph{after} the restorations. Then
+\[
+             |Q|-|N_{\act}(Q)|\le |K\cap Q|+|L\setminus Z|.
+\]
+Indeed the bank can still reserve each chosen representative by the
+tight-cut lemma, applied separately in each component. The belt
+certificate avoids the two special types. Counting their available
+payments back on the original board leaves only $L\setminus Z$
+doubly charged. The core is charged in full.
+
+\lead{Locked pair}
+Extend any legal pair of releases until inclusion-maximal. If the
+shortfall exceeds the core term, there are distinct $q,t\in L$ linked
+on the bank board. Restoring either alone fails on each side. The
+bank failure for $q$ and the belt failure for $t$ have no common
+overfull centre. Indeed if the centre was missing, being occupied on
+both boards forces it to be both new restorations. Otherwise the two
+overloads require a combined excess of at least two over $f,W_n$;
+disjoint releases allow at most one extra neighbour in total. Even
+for the same hole a common witness must be that hole itself, with
+$7\le\delta\le10$ and adjacent additions from both sides.
+\code{Thaw.extend, saved, price, linked, Maximal.blocked, separation, self_contact, obstruction}
+
+\newpage
+\topic{9}{A finite counterexample to the converse}
+Take $W_{120}$ and change exactly eight cells. Below, $1,0$ are
+unchanged occupancies, $+$ denotes addition and $-$ deletion.
+The columns are $x$ and rows are $y$.
+\newcommand{\ad}[1]{\textcolor{sea}{{+}_{#1}}}
+\newcommand{\rmv}[1]{\textcolor{cross}{{-}_{#1}}}
+\begin{center}
+\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$y\backslash x$ &22&23&24&25&26&27\\
+\midrule
+14 &$\rmv{}$&0&1&0&1&0\\
+15 &1&1&1&$\rmv q$&1&$\rmv{}$\\
+16 &0&0&$\ad p$&0&$\ad r$&0\\
+17 &$\rmv{}$&1&1&$\rmv t$&1&$\rmv{}$\\
+18 &1&0&1&0&1&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Theorem 9}
+The full square is legal. Its two regular requests have offsets eight
+and ten. Its only ordinary shared holes are $q=(25,15)$ and
+$t=(25,17)$. There exists a maximal legal pair of releases; for
+\emph{every} such pair, even without maximality, these two holes
+remain locked and are connected through $r$ in the active bank graph.
+
+\lead{Direct check}
+Both $q$ and $t$ see four unchanged occupied neighbours and both
+additions. Keeping just one addition and restoring either hole gives
+five occupied neighbours at that restored centre. Further restorations
+cannot help. The legal-board check includes the entire boundary;
+the two active edges through $r$ also hold on the bank child.
+
+\lead{A stronger failure}
+For every nontrivial binary cut and every safe relation, both holes
+must be shared: otherwise one legal base board would already restore
+one. Each is a singleton atom on each side. Every projection therefore
+has two opposite loops at each site. Yet $p\mapsto q,\ r\mapsto t$
+is a valid active matching. The edit loses four occupants. It does
+not disprove regular Hall or realize the one-unit excess.
+
+An independent count gives 8,659 occupied cells in the reference
+and 8,655 in this example.
+In the displayed block all four of the deletions not labelled $q,t$
+are private in the active graph. The two shared sites require only
+the single intermediate request $r$ for their bank connection.
+\code{ForkExample.five, jam, live, paid, sharpness, loop, converse_fails; ThawExample.obstruction}
+
+\newpage
+\topic{10}{Searching without a board-size cap}
+\lead{Reverse expansion}
+Take an inclusion-minimal deficient set $Q$ of the active graph on
+an arbitrary board. It is a circuit. Every nonempty $J\subseteq N(Q)$
+has strictly more than $|J|$ neighbours in $Q$. Indeed remove all
+those neighbours; the remaining proper subset has at most
+$|N(Q)|-|J|$ available payments, yet satisfies Hall. This argument
+does not assume (1) for an arbitrary board.
+
+Keep only $Q$ and its active-neighbour holes, then pack the regular
+corner edits in a northwest square as in Note IX. Each retained request
+maps to an addition; every packed hole comes from a retained hole.
+The packing is injective and preserves close pairs on these supports.
+Consequently each nonempty group of packed holes has strictly more
+close additions than its size. This weaker property suffices below.
+
+\lead{Search state}
+Start at a marked addition $p$. Marking is the 33-type exception list
+of Note IX, indexed by signed offset and phase. For offsets $-2$
+through $7$ the bit masks, with phase zero in the low bit, are
+\[
+      (72,80,72,153,722,274,597,338,586,258).
+\]
+The local reference
+is periodic under $(10,10)$; the table normalizes the root and
+works with two lists of confirmed additions $I$ and holes $J$.
+Initially $I=\{p\}$ and $J=\varnothing$. Use the following branching
+rules under a hypothesized local budget of $b$ holes.
+
+\begin{enumerate}
+\item If $(W\setminus J)\cup I$ has an overfull centre seeing a
+member of $I$, some still unknown reference site in that closed
+window must be missing, possibly the centre. Branch over all those
+candidates. At $|J|=b$ this branch is excluded.
+\item Otherwise use a single known hole with at most one known close
+addition, if available; if not, use the whole of $J$. For this nonempty
+group $F$, if at most $|F|$ known additions are close to it, reverse
+expansion forces a fresh addition. Branch over all such blank sites.
+\end{enumerate}
+An inapplicable second rule or exhausted search depth returns failure
+to certify, never success. The depth budget is $2b+1$.
+\code{Cluster.reverse_cut, of_circuit, forced_hole, forced_peer, refute}
+
+\newpage
+\topic{11}{From a local gap to six payments}
+\lead{Lemma 10 (four-step growth)}
+Suppose the packed root has at least $b$ holes within radius $d$.
+A successful budget-$b$ search at all marked types forces at least
+$b+1$ within radius $d+4$.
+
+Indeed, otherwise the inner box contains exactly $b$ holes and the
+outer annulus contains none. All encountered additions lie within
+radius $d+2$: each new one must be close to a known hole. Centres
+tested by the first rule are within $d+3$, so all holes it discovers
+are within $d+4$, and therefore within $d$. A genuine edit always
+follows at least one branch. Success of the finite search contradicts
+its existence.\fin
+
+\lead{Theorem 11}
+Each marked request in any active circuit has at least the following
+numbers of \emph{neighbourhood} holes within the indicated radii:
+\[
+\begin{array}{c|ccc}
+ \text{radius}& 6&10&14\\\hline
+ \text{minimum number of holes}&4&5&6
+\end{array}
+\]
+For the start, the two-hole probe of Note X and reverse expansion
+force two further requests near the root. The four-hole probe applies
+to these three additions. Use Lemma 10 twice with budgets four and
+five. Reflecting the close packed holes back preserves the two radii;
+distinct packed corner tags cannot occur that close. Each counted
+hole came from $N_{\act}(Q)$.
+
+Every active circuit contains a marked request by Note IX. Its
+neighbourhood therefore has size at least six and its request set
+size at least seven. Every deficient set contains such a circuit.
+Hall's theorem now gives simultaneous active, hence distance,
+payments for any six requests, without limiting the other edits on
+the board. A canonical profitable edit needs at least thirteen changes.
+
+\lead{Finite inputs}
+The Lean checks use all offset/phase indices, skipping non-marked
+types. The independent Python traversal visits 240,962 and 2,530,402
+distinct states summed over roots. These are implementation counts,
+not an enumeration of possible square boards.
+\code{Cluster.certified, certified_six, upgrade, crowded_cut, six_local, match_six, seven}
+
+\newpage
+\topic{12}{What remains for the square}
+Write $a(f)$ for the number of additions with $|\delta|>17$.
+Retain the hot-site test from Note X, then require at least five holes
+within radius ten and six within radius fourteen. Write $h(f)$ for
+the number passing all tests. Every request not counted by $h$ can be
+matched simultaneously: a deficient subset would contain a circuit
+with a marked request passing all tests. Thus with $\lambda_j$ the
+price after $j$ rounds in Note X,
+\[
+        \HD(f)\le b_j(f)=\min\{h(f),\lambda_j(f)\}\le\lambda_j(f).
+\]
+The earlier area estimate yields, for $b=b_j(f)$ or the cost of any
+legal release tree of Section 7,
+\[
+    \big[P(f)-P(W_n)-b-10920\big]_+^2\le 9984\,a(f).
+\]
+Consequently along a sequence within $o(n)$ of optimality,
+$a=o(n^2)$ and tree cost $o(n)$ would suffice for the fifth. We have
+not constructed such a sequence. Even proving universal regular Hall
+would still leave the near-optimal area condition in this route.
+The unrestricted bounds for $n\ge20$ remain
+\[
+                  3n^2+n-34\le5P_n\le3n^2+2n.
+\]
+\code{Cluster.cost_bound, area_price; ForkLocal.area_tree, fifth_tree; Bridge.near_iff}
+
+\lead{Reproduction}
+Run \file{lake build} and \file{lake env lean scripts/Audit.lean}.
+The search tables, order-120 board tests and earlier certificates use
+Lean native evaluation. For separate computations use
+\file{python scripts/cluster.py 4}, repeat with argument 5, then
+\file{python scripts/fork_check.py --detail}. These programs are
+not assumptions of the Lean proofs.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, Notes V--X, especially
+\file{paper/reservations.pdf}. The inherited density tables credit
+J.~Cruz Cabrera, \href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{Lattice density in Lean};
+see \file{docs/CABRERA-LICENSE.txt}.
+
+\hypertarget{ref3}{[3]} P.~Hall,
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On Representatives of Subsets},
+\emph{J. London Math. Soc.} s1-10 (1935), 26--30.\par}
+\end{document}

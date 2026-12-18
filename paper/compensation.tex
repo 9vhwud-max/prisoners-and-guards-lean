@@ -1,0 +1,527 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1.00in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{muted}{HTML}{426273}
+\definecolor{stone}{HTML}{E3EBEB}
+\definecolor{light}{HTML}{EBEFF6}
+\definecolor{cross}{HTML}{B7431A}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Signed compensation on square kings graphs},
+ pdfsubject={Cylinder deficits, exchange cuts and a sharp diagonal charge}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.3pt plus 0.5pt minus 0.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1em}
+\makeatletter
+\def\ps@note{%
+ \def\@oddhead{\color{muted}\sffamily\footnotesize
+   EXTREMAL COMBINATORICS\hfill KING GRAPHS\quad/\quad SIGNED COMPENSATION}%
+ \def\@oddfoot{\color{muted}\sffamily\footnotesize
+   Cylinder deficits\quad\textbar\quad 18 December 2026\hfill\textbf{\thepage}}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\raggedbottom
+\newcommand{\topic}[2]{\noindent{\sffamily\LARGE\bfseries\color{ink}%
+  {\color{sea}#1}\quad #2\par}\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\tagline}[1]{\textsf{\small\bfseries\color{sea}#1}}
+\newcommand{\src}[1]{\hyperlink{ref#1}{[#1]}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\PP}{P_n}
+\newcommand{\D}{\mathcal D}
+\newcommand{\wet}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+
+
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\hp}{H_+}
+\newcommand{\hm}{H_-}
+\newcommand{\debt}{R_{\rm loc}}
+\begin{document}
+\tagline{PRISONERS AND GUARDS \quad / \quad RESEARCH NOTE 7}\par
+{\sffamily\color{ink}\fontsize{24}{28}\selectfont\bfseries
+ Signed compensation on square\\king graphs\par}
+{\large\color{muted} Cylinder deficits, exchange cuts and a sharp diagonal charge\par}
+\vspace{5pt}
+\lead{Abstract}
+In a legal set of vertices of the square king graph, each selected vertex
+has at most half its actual neighbours selected. We study the boundary term
+of the maximum size. A comparison with four cylinders gives an exact signed
+identity. A local exchange on those cylinders then bounds their deficits
+from below without reading the whole square. On a second, independent
+route, a common potential for two transfers gives a sharp amortized charge
+of seven per failed diagonal test. Finally we construct legal sets for
+which ignoring negative steps gives a linear error even after the cylinder
+rebate. These results do not determine the unrestricted boundary term.
+
+\lead{Problem}
+Write $P$ for the population of a legal $n\times n$ square and $P_n$
+for the maximum. We use the static problem in \src{1}, not a play sequence.
+The earlier notes \src{2} give, for $n\ge20$,
+\[
+  3n^2+n-34\le 5P_n\le 3n^2+2n.
+\]
+Our target is $5P_n=3n^2+n+o(n)$. The following three results explain
+which estimates suffice, and why the old tests can be too strong.
+
+\lead{A. Signed compensation}
+Let $C$ be the total deficit of the four grafted cylinders, $X$ the
+occupants discarded at their ends before clearing, and $\hp,\hm$ the
+positive and negative parts of the local diagonal charges, summed
+separately. Definitions are on p.~2. For any sequence with
+$P_n-P=o(n)$ and \emph{any} choice of templates, the target is equivalent to
+\[
+                 R=\pos{\hp+2X-\hm-2C}=o(n).
+\]
+This equivalence alone is an accounting identity. The exchange bound
+on p.~4 makes a sufficient test local.
+
+\lead{B. Improved finite bound}
+For $M$ missing end occupants we prove
+\[
+ \boxed{\quad 5P+5C\le 3n^2+n+618+35M+5X.\quad}
+\]
+The previous estimate had $748+65M+5X$. Sharpness below concerns the
+diagonal charge $7$, not the constants $618$ or $35$.
+
+\lead{C. Separation}
+We can make linearly many switches without changing $P$. The signed
+local test can vanish while the old unsigned test grows linearly, for
+every template. The examples meet the target rate, not necessarily $P_n$.
+
+\newpage
+\topic{1}{What is charged?}
+Use zero-based coordinates, $k=\lfloor(n-20)/10\rfloor$ and $s=n-10k$.
+Then $20\le s\le29$. Peel $5k$ layers, grouped into blocks of five.
+Reflect coordinates towards a chosen corner. At depth $t=\min(x,y)$
+record the nine positions $d=x-y=-4,\ldots,4$ as a word $u_t$, bit $d+4$
+first in increasing significance. Across all four corners the $5k$
+words per corner contain $S$ occupants. The same rule reads two lookahead
+words in the central square, never charged to $S$.
+
+\lead{Arms}
+Each of four oriented sides has intervals $I_t=[t+5,n-6-t]$ in absolute
+side coordinates. The template on rows $t\bmod 5=0,\ldots,4$ is
+$F,E,F,H,H$: full, empty, full and twice the bit $(1+x+p)\bmod 2$.
+The phase $p$ may vary independently by side and block. With $A,T$
+the actual and template counts on the intervals and $K$ the central
+$s\times s$ population,
+\[
+  P=S+A+K,\qquad T+104k=12sk+60k^2,\qquad 5K\le3(s+1)^2.
+\]
+The last bound comes from embedding copies with an empty line between
+them. On the first and last four sites of each interval, called its
+\emph{rim}, count template-only occupants $M$ and actual-only occupants
+$X$. Thus $E_{\rm rim}=M+X$. These are offsets $5$ through $8$.
+
+\lead{Graft}
+For each side take a cylinder of height $5k+3$ and circumference $2n$,
+with template population $(3k+2)2n$, the sharp capacity \src{2}.
+Begin with the template, including the last $F,E,F$. Replace each
+interval by its actual bits, intersecting with the template on the rim.
+Empty the interval at $t=5k-1$ if it exists. The V6 legality proof
+compares each occupied neighbourhood to one of the two parents. Let
+$L$ count only the occupants in the \emph{last} clearing step, and
+$C$ the sum of capacity minus actual count over the four cylinders.
+
+\lead{Diagonal tests}
+For the seven words $a,\ldots,g$ starting at $j=5b$, let $m$ denote the
+number of ones in $a,\ldots,e$. A block passes if some pair of stripe
+phases on its two flanks yields closed count at most five at every
+occupied centre of depths $j+1,\ldots,j+5$ and offsets $-6,\ldots,6$.
+Let $B$ count failures. The V5 potential $0\le\Phi\le5$ gives
+\[
+  z=\Phi(a,b)+2m-53-\Phi(f,g),\qquad
+  \hp=\sum\pos{z},\quad \hm=\sum\pos{-z}.
+\]
+A passing step has $z\le0$. Write $b_0,b_1$ for the sums of the four
+potentials at depths $0,5k$ respectively. Both lie in $[0,20]$.
+
+\newpage
+\topic{2}{An exact law and its consequences}
+\lead{Theorem 1}
+Put $D=10P-6n^2-2n$ and $Z=\hp+2X-\hm-2C$. For every legal square
+and schedule,
+\begin{align*}
+ A+C &= T+X+L,\\
+ D-5Z &= 5(b_1-b_0)+10K+10L-6s^2-2s \in[-5204,1076].
+\end{align*}
+\emph{Proof.}
+Relative to the four templates the change in population is
+$A-T-X-L=-C$. The telescoping identity is
+$b_0+2S+\hm=212k+b_1+\hp$. Substitute both identities in $P=S+A+K$
+and use the formula for $T$. For $k>0$ the last interval has length
+$s-8$, including eight end sites. At most four of these eight survive
+intersection with an alternating row. Thus $L\le4(s-12)\le68$; for
+$k=0$ it is zero. The upper error is at most
+$100+6(s+1)^2+40(s-12)-6s^2-2s=50s-374$.
+The lower error is at least $-100-6s^2-2s$.\fin
+
+\lead{Phase rigidity}
+Changing the schedule changes $X-C$ by at most $16$: the interior part
+of $L$ is independent of all phases. The other part is a sum of four
+terms in $[0,4]$, each depending only on a single final phase. Hence one
+of the $16$ constant-per-side schedules minimizes $R=\pos{Z}$, and the
+spread of $R$ is at most $32$. This does \emph{not} apply to the local
+proxy on p.~5. The signed bound $16$ is attained at every $n\ge30$:
+take the repaired template witness of V5 and flip all four phases.
+Exactly four additional rim sites per side are discarded before clearing.
+
+\lead{What the old condition costs}
+Put $J=\pos{\hp+2X-2C}$. We have $R=\pos{J-\hm}$. If
+$5P\ge3n^2+n-34$, then $D\ge-68$ and $Z\ge-228$ by integrality. Hence
+\[
+       J\le\hm+R\le J+228.
+\]
+On such a sequence, $R=o(n)$ is equivalent to the target expansion for
+$P$ itself. The old condition $J=o(n)$ additionally requires $\hm=o(n)$.
+For a sequence with $P_n-P=o(n)$ the equivalence in A follows directly
+from $5R\le\pos{D+5204}$ and $D\le1076+5R$, using the global lower bound.
+No optimizer structure has been assumed.
+
+\lead{Units}
+The V6 cylinder completion gives exactly $1040C$ as a sum of nonnegative
+$4\times5$ window residuals, using the tables in \src{3}. The following
+lower certificate for $C$ uses neither those window values nor a scan of
+the bulk of the arm.
+
+\newpage
+\topic{3}{A local exchange for cylinder credit}
+In each graft form a bipartite graph. On one side are the holes
+(template $1$, graft $0$), on the other the excess sites (template $0$,
+graft $1$). Sites in opposite classes conflict when their row and column
+differences are both at most two. Disagreements lie in the intervals;
+the padding makes wrapped conflicts between different copies impossible.
+There are no edges between cylinders.
+
+\lead{Theorem 2}
+Choose holes $U$ and a set $V$ of excess sites containing all their
+conflicts. Then
+\[
+ \boxed{\qquad |U|-|V|\le C,\qquad
+            C=\max_{U,V:\,N(U)\subseteq V}(|U|-|V|).\qquad}
+\]
+Each site is counted only once. The equality is about a maximum of
+differences of counts, not the size of a graph cut in edges.
+
+\emph{Proof.}
+Insert $U$ and delete $V$, periodically. In any three-by-three window
+containing an insertion, every potential graft-only occupant was deleted:
+the modified window is bounded pointwise by the template. A window with
+no insertion is bounded by the graft. This also works at the top and
+bottom, with the corresponding two rows. In either case an occupied
+centre remains occupied in the dominating parent. Thus the changed
+cylinder is legal, and the sharp capacity bounds the population gain by
+the deficit. Conversely, taking every hole and every excess site exactly
+recovers the four templates.\fin
+
+\lead{How to use the inequality}
+The masks in Lean select coordinates; only holes and excess sites on the
+corresponding masks contribute to the counts. For any certified cover,
+\[
+ R\le R_{U,V}:=\pos{\hp+2X+2|V|-\hm-2|U|}.
+\]
+For a sequence within $o(n)$ of the optimum the target is equivalent to
+the existence of covers with $R_{U,V}=o(n)$, since the full cover always
+works in the reverse direction. This equivalence does not guarantee
+\emph{small support}. A useful obstruction is that the full cover
+encodes the bulk counts again.
+
+\lead{A sparse implementation}
+For a chosen radius $r$, select holes at offsets at most $r$ and take
+only the union of their conflict neighbourhoods among excess sites.
+Membership can be checked by a $5\times5$ stencil. The implementation
+also reconstructs the modified cylinders and checks their populations
+and every occupied neighbourhood directly. The next page gives a
+simpler fixed-width bound that does not even require taking this union.
+
+\newpage
+\topic{4}{A fixed-width sufficient condition}
+\lead{Theorem 3}
+Let $Y$ be the number of graft-only occupants at offsets $9$ through
+$12$, taking the union of the two ends within each interval and excluding
+the cleared last row. Then
+\[
+       C\ \ge\ \pos{M-Y},\qquad
+       R\ \le\ \debt:=\pos{\hp+2X-\hm-2\pos{M-Y}}.
+\]
+Thus a purely local test bounds the entire square:
+\[
+          10P\le 6n^2+2n+1076+5\debt .
+\]
+
+\emph{Proof.}
+Select every hole on the rim. There are at least $M$, since clearing
+cannot fill a hole. A displacement of at most two in each coordinate
+changes the signed offset by at most four. Consequently every conflict
+lies within the first or last eight positions of an interval. There are
+no excess sites on the rim itself. Removing the $Y$ sites therefore
+covers all conflicts. Apply Theorems 1 and 2 and $C\ge0$.\fin
+
+\begin{center}
+\small\sffamily
+\begin{tabular}{@{}lll@{}}
+\toprule
+Offset from the corner diagonal & What to read & What it pays for\\
+\midrule
+$-4,\ldots,4$ & Nine-bit trace & $\hp$ and $\hm$\\
+$5,\ldots,8$ on each side & Missing and extra bits & $M$ and $X$\\
+$9,\ldots,12$ on each side & Graft-only bits & Conflict bound $Y$\\
+Further in & Nothing & No bulk hypothesis\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are $O(n)$ inspected sites, including the two lookahead words per
+corner. This concerns the test \emph{given legality}, not verification
+of legality of an arbitrary input. A scan of the whole board is used in
+the independent diagnostic to cross-check the identities.
+
+\lead{Restricted optimum}
+Let $Q_n(r)$ be the largest legal population with $\debt\le r$ for
+some schedule. The repaired V5 construction has $M=X=B=0$. For the
+last test, its first core row on each arm is full on the required
+interval; the next hypothetical row is empty and needs no matching
+occupants. This removes the four possible terminal exceptions in the
+general estimate $B\le 2M+4$. Hence the class is nonempty even at zero
+budget, and
+\[
+  3n^2+n-34\le5Q_n(r)\le3n^2+n+538+\tfrac52 r .
+\]
+It follows that $Q_n(r)=3n^2/5+n/5+o(n)$ for every $r=o(n)$.
+This is a theorem about a restricted maximum. A near-maximizer of the
+unrestricted problem with such a certificate would suffice.
+
+\newpage
+\topic{5}{One potential for two transfers}
+\lead{Theorem 4}
+The failed blocks of an arbitrary legal square satisfy
+\[
+ \boxed{\quad 2S\le212k+7B+24,\qquad \hp-\hm\le 7B+44.\quad}
+\]
+In contrast, the sharp single-block V6 estimate is $\hp\le13B$.
+The new coefficient applies to the \emph{net} value, not each overrun.
+
+\lead{Certificate}
+For two successive nine-bit words the data file gives a potential
+$\Psi$ in $[0,6]$. For every seven-word string arising on the board,
+\[
+ \Psi(a,b)+2m\le
+ \begin{cases}
+  53+\Psi(f,g),&\text{if it passes},\\
+  60+\Psi(f,g),&\text{otherwise}.
+ \end{cases}
+\]
+Here is a finite proof method. Use four transfers with prescribed flank
+phases and a fifth transfer with all sites beyond the band set to zero.
+For the latter, deleting exterior occupants preserves the closed-count
+inequalities. The fifth centre layer also satisfies the test in the final
+block: one can pad the two far sides with zeros, preserving the corner
+coordinates, and shift the four-layer argument of V6 by one.
+
+For each transfer start with $D_0(a,b)=\Psi(a,b)$. At step $i=1,\ldots,5$
+replace the table by
+\[
+ D_i(b,c)=\max_{a\ {\rm allowed\ at}\ i}
+          \{D_{i-1}(a,b)+2\,{\rm pop}(a)\},
+\]
+discarding unreachable states. Allowed predecessor masks enforce the
+closed-count tests on the middle word. The checks compare $D_5$ with
+$\Psi+53$ in the four fixed modes and $\Psi+60$ in the free mode.
+The Lean proof checks the table rather than assuming convergence of a
+search. Starting from $\Phi$, taking the maximum of the current table
+and all five returned tables minus their budgets changes $137373$,
+$23369$, then $0$ of the $512^2$ entries.
+
+Sum the inequalities without restarting when the mode changes. The
+four end potentials cost at most $24$; telescoping $\Phi$ then costs
+at most $20$ more. This proves Theorem 4.\fin
+
+\lead{Returning to the square}
+Use the first estimate directly with $A+C=T+X+L$. The endpoint allowance
+is $120+976=1096$, so
+\[
+  10P+10C\le 6n^2+2n+1096+35B+10X.
+\]
+Now $B\le2M+4$ gives the bound on p.~1. In particular the cost per missing
+occupant falls from $65$ to $35$ in the estimate on $5P$.
+
+\newpage
+\topic{6}{Why the seven cannot be reduced}
+\lead{Theorem 5}
+Neither inequality in Theorem 4 holds with any smaller rational
+coefficient of $B$ and any fixed additive allowance, even restricting
+to legal squares of population at least $P_n-26n$.
+
+\lead{Ribbons}
+Take $n=30q+30$, so $k=3q+1$. At all four corners occupy only
+$5\le t\le15q+6$ and $|d|\le4$ according to the following words;
+all other sites are initially empty. The leftmost character is bit zero.
+
+\begin{center}
+\begin{tabular}{@{}cccr@{}}
+\toprule
+$t\bmod3$ & Word & Occupancy at offsets $-4,\ldots,4$ & Count\\
+\midrule
+0 & 409 & \texttt{100110011} & 5\\
+1 & 319 & \texttt{111111001} & 7\\
+2 & 483 & \texttt{110001111} & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the uncropped ribbon it suffices to test three residues and nine
+centre offsets; all occupied centres have closed count at most five.
+Cropping deletes occupants. The four ribbons are away from the physical
+boundary and from each other. Each measured seam has $15q$ nonempty
+layers, contributing $90q$ occupants, so $S=360q$. The last two
+unmeasured layers are not included in $S$.
+
+\lead{High-density version}
+Start instead with any optimizing square. Write $e(x)=\min(x,n-1-x)$.
+Erase the sites with $|e(x)-e(y)|\le6$ and plant the ribbons there.
+At most $26$ sites are erased in a row. A planted site has depth
+difference at most four, so none of its king neighbours can be an old
+retained site. Thus the union is legal and has the same seam count.
+This argument gives a loss of at most $26n$ and not an $o(n)$ loss.
+
+\lead{Sharpness}
+Since $B\le4k=12q+4$,
+\[
+        2S-212k=84q-212,\qquad
+        \hp-\hm=84q-212+b_0-b_1.
+\]
+For $0\le a/b<7$ the difference $84q-(a/b)(12q+4)$ is unbounded.
+This proves both assertions.\fin
+
+The sharpness constructions, including the dense overlay, need only the
+three standard axioms in the Lean audit. The upper bound does use native
+evaluation. These examples do not rule out a better estimate on actual
+maximizers or one involving other charges.
+
+\newpage
+\topic{7}{When unsigned charging fails}
+\lead{Two switches}
+Start with the repaired V5 square. Coordinates below are $(x,y)$ from
+the upper left. In each indicated cross, swap its horizontal and vertical
+pairs of neighbours; the centre is unchanged. The two families are used
+separately.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Family & Centres, $0\le a<m$ & Initial occupied pair & Range\\
+\midrule
+Edge & $(14,6)+(10a,10a)$ & Vertical & $20m+20\le n$\\
+Seam & $(11,16)+(10a,10a)$ & Horizontal & $20m+40\le n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The radius-three frames are disjoint. For the edge switch this frame
+agrees with the straight stripe. For the seam switch it uses the actual
+corner word. After translating by $(10a,10a)$ the same finite test of
+the $5\times5$ box of potentially affected centres proves legality for
+each switch. Both preserve $P$ and $A=T$. Hence $C=X+L$ for every plan.
+
+\lead{Edge}
+The two edits at offset seven force $M,X\ge m$ independently of phase;
+the two at offset nine are outside the rim. The diagonal words are
+unchanged, so $\hp=0$ and $J=0$ in every phase. Thus the V6 compensated
+test already tolerates some linearly many rim errors.
+
+\lead{Seam}
+Each cross moves one occupant inside the seam and one inside the arm.
+At the canonical phases $M=X=m$ and $Y=0$. The northwest steps at
+$10a+5$ and $10a+10$ have $z=+3$ and $z=-3$, respectively, by direct
+evaluation of their two seven-word traces. Thus $\hp,\hm\ge3m$ and
+$B\ge m$. The seam population and both endpoint potentials are unchanged.
+The original has no positive step. Hence $\hp\le\hm$, so
+\[
+     \debt=0\ \text{at the canonical phases},\qquad R=0\
+     \text{at every phase}.
+\]
+For all phases $M,X\ge m$ and $L\le68$, giving
+\[
+   J\ge3m-136,\qquad \pos{7B+2X-2C}\ge7m-136 .
+\]
+Take $m=\max(0,\lfloor(n-40)/20\rfloor)$. The repaired population
+satisfies $0\le3n^2+n-5P\le34$. Neither of the last two tests is
+necessary for a layout to have this rate. This does not disprove the
+existence of other, globally optimal layouts passing those tests.
+
+\newpage
+\topic{8}{Reproduction and open step}
+\lead{A numerical cross-check}
+On the seam family at $n=440$, $m=20$, two runs differing only in
+the phase bits give the following. The four-bit mask flips the
+canonical schedule independently by side.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Mask & $P$ & $\hp$ & $\hm$ & $X$ & $C$ & $L$ & $Y$ & $J$ & $R$ & $\debt$\\
+\midrule
+0 & 116243 & 60 & 66 & 20 & 44 & 24 & 0 & 12 & 0 & 0\\
+15 & 116243 & 60 & 66 & 1364 & 1372 & 8 & 1324 & 44 & 0 & 2642\\
+\bottomrule
+\end{tabular}
+\end{center}
+This illustrates why optimizing the signed rebate and optimizing a
+local lower certificate for it are different problems.
+
+\lead{From the repository root}
+\begin{verbatim}
+lake build
+lake env lean scripts/Audit.lean
+python scripts/verify.py
+python scripts/compensation.py 440
+python scripts/compensation.py 440 --flip 15
+python scripts/flux_potential.py FluxData.tmp
+\end{verbatim}
+Compare the last file with \file{GuardStrips/FluxData.lean}. The audit lists
+the dependencies of each selected theorem, including the compiled checks
+used in the potential and density bounds.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Main Lean entry points\\
+\midrule
+Identity and equivalence & \file{Arms.population_identity}, \file{Arms.optimal_iff}\\
+Exchange, restricted rate & \file{Arms.Exchange.max_cut}, \file{Arms.Exchange.local_fifth}\\
+Sharp charge & \file{Band.Flux.charge}, \file{Band.Flux.dense_sharp}\\
+Switches & \file{Arms.SeamSwitch.cancellation}, \file{Arms.SeamSwitch.separation}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Open step}
+One needs covers paying $\hp+2X-\hm$ up to $o(n)$ in doubled units
+on a sequence losing $o(n)$ relative to $P_n$. No such estimate is proved
+here. The unrestricted coefficient remains between $1/5$ and $2/5$ in
+the liminf/limsup sense.
+
+\tagline{REFERENCES AND DATA}\par
+{\small\raggedright
+\hypertarget{ref1}{[1]} T.~Howard, E.~J.~Ionascu and D.~Woolbright,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the Prisoners and Guards Game},
+\emph{J. Integer Sequences} 12 (2009), Article 09.1.3.
+
+\hypertarget{ref2}{[2]} This project, V5--V6, \file{paper/rigidity.pdf}
+and \file{paper/end-control.pdf}. The older estimates are retained.
+
+\hypertarget{ref3}{[3]} J.~Cruz Cabrera,
+\href{https://github.com/joelcanary/lattice-density-lean/tree/adc1d13eaa5744517a582f0ea95fdc5073bdd54b}{\emph{Lattice density in Lean}},
+revision \file{adc1d13}. Integer tables: \file{docs/CABRERA-LICENSE.txt}.\par}
+\end{document}
